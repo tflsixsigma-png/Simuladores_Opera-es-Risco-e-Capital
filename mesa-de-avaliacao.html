@@ -153,7 +153,10 @@ svg text{font-family:var(--body)}
 .st.f{background:var(--good);border-color:var(--good)}.st.a{background:var(--warn);border-color:var(--warn)}
 .foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);z-index:4}
 .conceito .exec{border-left:3px solid var(--gold);padding-left:14px}
-.insight{border-left:4px solid var(--gold)}.insight .ins{font-family:var(--display);font-size:21px;line-height:1.45}
+.insight{border-left:4px solid var(--gold)}.ponte{border:2px solid var(--gold)}.ponte .ins{font-family:var(--display);font-size:20px;line-height:1.45}
+details.resp{margin:8px 0 6px}details.resp summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:15px}details.resp[open] summary{margin-bottom:8px}details.resp p{margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:6px;border:1px solid currentColor;margin-right:6px;vertical-align:2px}.tD{color:var(--good)}.tE{color:var(--gold)}.tH{color:var(--ink)}
+ol.q li>p{margin:0}.insight .ins{font-family:var(--display);font-size:21px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -382,11 +385,73 @@ function guess(key,pergunta,opts){const g=S.guess[key];
 function numeros(titulo,cols,rows,nota){return `<section class="card"><h3>${titulo}</h3><div class="tw"><table>${cols?`<thead><tr><th></th>${cols.map(c=>`<th class="r">${c}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="r num"><b>${v}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>${nota?`<p class="note">${nota}</p>`:''}</section>`}
 function veredito(ok,txt){return `<section class="card ${ok?'ok':'alert'}"><h3>${ok?'Seu palpite bateu':'A conta diz outra coisa'}</h3><p>${txt}</p></section>`}
 function alerta(on,txt,okTxt){return on?`<section class="card alert"><h3>Sinal de alerta aceso</h3><p>${txt}</p></section>`:`<section class="card ok"><h3>Sem alerta nesta leitura</h3><p>${okTxt}</p></section>`}
+const RESP={
+ ambev:{
+  fontes:'Release de resultados de 2025 (12/02/2026); 20-F de 2025 (fatores de risco); ITR do 3T24, nota de fornecedores; Bloomberg Línea, 15/12/2025 (fábrica de vidro de Carambeí). Contas da mesa com os dados da plataforma.',
+  cofre:{ponte:'A Ambev prende R$ 38,7 bi em fábricas e garrafas, mas os fornecedores financiam todo o estoque e o prazo ao cliente. Com margem de 25,7% e giro de 2,8, o ROCE chega a 72%, quatro vezes a régua de 18,2%: no valuation, cada real de receita nova pede só R$ 0,36 de capital.',
+   r:[['D','A promessa é disponibilidade: a marca certa, gelada, em bares e mercados pulverizados por todo o país, atendidos por distribuição própria e pelo app BEES. O cliente paga por ela: a margem operacional é de 25,7%, contra 3% a 5% dos varejistas desta mesa (Assaí e RD Saúde).'],
+      ['E','O ativo fixo (R$ 38,7 bi) é maior que todo o capital empregado (R$ 31,5 bi): cervejarias, as fábricas de vidro e de latas e, provavelmente, garrafas e engradados retornáveis. Estoque (R$ 10,5 bi) e clientes (R$ 6,4 bi) somam menos do que os fornecedores financiam (R$ 24,1 bi).'],
+      ['H','Não entre as cinco da mesa: WEG e RD vendem outra coisa, com outra promessa. O comparável certo é outra cervejaria de marca, como a controladora AB InBev ou a Heineken, que não divulga um balanço só do Brasil.']]},
+  tempo:{ponte:'Os dias de estoque caíram de 98 para 90, mas a variação de estoques no fluxo de caixa foi de apenas R$ 31 mi. A melhora não liberou caixa e não deve ser projetada como ganho de operação.',
+   r:[['E','De nenhuma espera, ao que tudo indica. O saldo caiu R$ 1,2 bi, mas o fluxo de caixa mostra variação de estoques de R$ 31 mi. A queda veio da conversão em reais das operações no exterior e de volumes menores (−3,3%), não de esperar menos.'],
+      ['H','Para uma meta real, o dono seria planejamento e logística: espera de ciclo (lotes de produção) e de antecipação (o verão e as festas). Perguntem qual dessas a empresa quer encurtar, e com que meta por região.'],
+      ['H','Cerveja tem validade curta, de alguns meses. O obsoleto aparece como produto vencido e devolução no ponto de venda. Perguntem o valor da provisão para perdas de estoque e quanto foi baixado em 2025.']]},
+  fila:{ponte:'O ciclo de caixa é de −89 dias: os fornecedores financiam o estoque, o prazo ao cliente e ainda R$ 7 bi do ativo fixo. É ótimo para o retorno, mas cada 10 dias de prazo a menos devolvem R$ 1,2 bi ao capital empregado.',
+   r:[['D','O ciclo quase não mudou: de −90 para −89 dias. O estoque caiu 8 dias, e os fornecedores caíram 9. A melhora de estoque foi anulada por pagar mais cedo, ou comprar menos, com volume menor: a conta de fornecedores consumiu R$ 1,3 bi de caixa em 2025.'],
+      ['D','Quem financia são os fornecedores, e eles cobram no preço. A própria Ambev reconhece isso: em 2025, lançou R$ 1,1 bi de juros pelo ajuste a valor presente das compras a prazo, parte do custo da mercadoria que é, na verdade, financiamento.'],
+      ['D','Não há programa relevante. Na nota de fornecedores do 3T24, a empresa diz não precisar de divulgação adicional sobre financiamento de fornecedores. Só há desconto de duplicatas de R$ 85 mi em quatro países da América Latina, por exigência legal local.']]},
+  regua:{ponte:'Na régua, R$ 1 bi de capital vale R$ 1 bi; R$ 1 de lucro por ano vale R$ 5,5. A fábrica de vidro de Carambeí (R$ 1 bi) só cria valor se economizar mais de R$ 182 mi por ano antes do imposto, cerca de R$ 0,30 por garrafa nas 600 milhões de garrafas de capacidade.',
+   r:[['E','Carambeí faz as duas coisas: prende R$ 1 bi uma vez e muda o custo de todo ano, ao trocar vidro comprado por vidro próprio. Somar na mesma base exige converter a economia anual pela régua: R$ 182 mi por ano empatam com o investimento.'],
+      ['E','No prazo de fornecedores, a Ambev paga cerca de R$ 1,1 bi por ano em juros embutidos. Pela régua, isso equivale a uns R$ 6 bi de valor, contra R$ 24 bi de capital que os fornecedores financiam. O prazo compensa, mas não é de graça.'],
+      ['H','O release não traz meta de capital de giro. O que se vê é para onde vai o caixa: R$ 21,7 bi devolvidos ao acionista em 2025, cerca de 90% do caixa operacional. Perguntem se há meta de dias de estoque e de prazo por país, com dono.']]},
+  crescimento:{ponte:'Cada real de receita nova pede R$ 0,36 de capital, e o retorno médio é de 72%. O risco não é capital demais: é volume caindo (−3,3% em 2025). O valuation deve projetar crescimento por preço e mix premium, não por volume.',
+   r:[['E','R$ 0,36 de capital por real de receita (R$ 31,5 bi ÷ R$ 88,2 bi), quase tudo fixo, porque o giro é negativo. Para crescer premium, o capital fixo novo pesa mais: Carambeí custou R$ 1 bi para 600 milhões de garrafas por ano.'],
+      ['H','Os dois anos não permitem medir: a receita caiu R$ 1,2 bi e o capital caiu R$ 3,6 bi. A expansão a medir é o premium: perguntem o retorno incremental de Carambeí e das linhas de long neck, separado do retorno médio de 72%.'],
+      ['H','O marketplace do BEES, cujo volume de vendas cresceu 70% com produtos de terceiros, vende sem fábrica e talvez sem estoque próprio. Perguntem quanto capital ele prende por real de receita, comparado à cerveja.']]},
+  relogios:{ponte:'O ano ruim da Ambev não vem dos bancos, que ela não precisa. Vem de embalagem: com latas em cerca de metade do mix e poucos fornecedores, uma parada longa corta volume, e cada dia de EBITDA consolidado vale cerca de R$ 81 mi.',
+   r:[['H','A embalagem. A própria empresa lista, nos fatores de risco do 20-F, o número limitado de fornecedores de latas de alumínio, vidro e garrafas PET. Uma linha de latas não se substitui em semanas, e as latas são cerca de metade do mix.'],
+      ['D','O último incidente foi a falta de vidro na pandemia, que motivou Carambeí. Com ela, a produção própria passa de 44% para 60% do vidro no Brasil. A maior janela pode ter migrado para a lata, onde a fábrica própria em Sete Lagoas cobre só parte.'],
+      ['E','Não pela conta do caixa. Os dias de estoque caíram 8, mas a variação de estoques no fluxo foi de R$ 31 mi: não houve corte de estoque para encurtar a sobrevivência. Ainda assim, perguntem a cobertura de latas e de garrafas, em dias.']]},
+  protecao:{ponte:'Carambeí evita parte da perda: prende R$ 1 bi para reduzir de 56% para 40% o vidro comprado de terceiros. O hedge cambial compensa a outra perda, a do custo: em 2025, o resultado com derivativos foi uma perda de R$ 1,2 bi, e carregar a proteção de US$ 1,8 bi custou cerca de 8,7% ao ano.',
+   r:[['D','Há três tipos. Carambeí evita a falta de vidro, para parte da demanda. O hedge de câmbio e de commodities compensa a alta do custo: a política é proteger substancialmente o custo das vendas. A fábrica de latas própria evita a falta em parte das latas.'],
+      ['D','O episódio citado pela empresa é a escassez de vidro de 2021. Ele sustenta a frequência de uma parada de vidro. Para latas, perguntem quantas vezes, nos últimos dez anos, um fornecedor atrasou mais do que o estoque cobria.'],
+      ['H','Padronizar ajuda: a garrafa retornável de 600 ml é um formato padrão no Brasil, e as embalagens no Brasil já são 100% retornáveis ou de conteúdo predominantemente reciclado. Perguntem se usar mais o formato padrão sai mais barato, por dia de janela, do que uma fábrica.']]},
+  bancos:{ponte:'Com caixa líquido de R$ 16,9 bi e EBITDA de R$ 29,5 bi, a parada não rompe nenhum limite: a dívida bruta é de R$ 3,4 bi. Na Ambev, o ano ruim cai no dividendo, não no banco.',
+   r:[['D','O limite padrão da mesa (2,5×) não se aplica. A Ambev tem R$ 3,4 bi de dívida e R$ 18,6 bi de caixa: a relação entre dívida líquida e EBITDA é negativa. A folga, em reais de EBITDA, é praticamente todo o EBITDA.'],
+      ['H','Nada com os bancos. O efeito de um ano ruim aparece na remuneração ao acionista: em 2025, a empresa devolveu R$ 21,7 bi, cerca de 90% do caixa operacional. Um episódio grave reduziria esse número.'],
+      ['E','Sim, com folga. Mesmo uma parada de um mês inteiro, cerca de R$ 2,5 bi de EBITDA, não aproxima a empresa de um limite. A pergunta útil para o valuation é outra: quanto do dividendo projetado depende de um ano sem paradas.']]},
+  mapa:{ponte:'A Ambev, com caixa líquido, tem o dinheiro mais barato da cadeia, e mesmo assim são os fornecedores que carregam 205 dias. O custo volta no preço: R$ 1,1 bi por ano de juros embutidos nas compras a prazo.',
+   r:[['E','Pelos números da mesa, o estoque espera 90 dias, o cliente leva 26 dias para pagar e o fornecedor espera 205 dias. A linha de fornecedores inclui partes relacionadas e outras contas, e o custo inclui depreciação: o prazo comercial real deve ser menor.'],
+      ['H','Os grandes, de latas e vidro, são multinacionais com dinheiro barato. Os pequenos, de serviços, frete e insumos agrícolas, têm dinheiro caro. Perguntem como o prazo se distribui entre os dois grupos.'],
+      ['H','Os 26 dias dados a bares e mercados pequenos são curtos para um varejo pulverizado. Perguntem se o prazo muda o preço por canal, e se o BEES oferece crédito ao cliente, com dinheiro de quem.']]},
+  prazo:{ponte:'Alongar ainda mais o prazo pouco acrescenta ao valor: a Ambev já tem caixa sobrando e paga R$ 1,1 bi por ano pelo prazo atual. Se parte disso volta no preço, o prazo longo reduz a margem projetada.',
+   r:[['E','Todos, na prática: a Ambev tem caixa líquido e rende o caixa à taxa de mercado. Qualquer fornecedor que toma crédito para esperar tem o dinheiro mais caro que o dela, sobretudo os pequenos.'],
+      ['D','Não há programa material. A empresa diz não precisar de divulgação adicional. O ganho do prazo fica com ela, e o custo aparece nos R$ 1,1 bi de juros pelo ajuste a valor presente das compras.'],
+      ['D','Sim, e são os críticos: o 20-F aponta número limitado de fornecedores de latas, vidro e PET. Esses precisam estar saudáveis. Apertar o prazo deles cria o risco da lente Risco.']]},
+  divida:{ponte:'Não há dívida escondida relevante nos fornecedores: a dívida líquida segue em −R$ 16,9 bi. Mas o retorno depende deles: sem o financiamento dos fornecedores, o capital sobe para R$ 55,6 bi, e o ROCE cai de 72% para 41%.',
+   r:[['D','Ao fornecedor. Sem programa com banco material, a linha de fornecedores é operacional. A exceção, pequena, é o desconto de duplicatas de R$ 85 mi na América Latina, que a empresa diz não gerar obrigação adicional.'],
+      ['D','Não há prazo com banco a comparar. O ponto é o tamanho: R$ 24,1 bi de fornecedores contra R$ 3,4 bi de dívida bancária. A empresa se financia com a cadeia, e não com bancos.'],
+      ['E','Não há banco para sair. O risco equivalente é o fornecedor encurtar o prazo: cada 10 dias a menos exigem cerca de R$ 1,2 bi de capital (R$ 42,9 bi de custo ÷ 365 × 10). A empresa cobriria com caixa, mas o ROCE cairia.']]},
+  painel:{ponte:'O que o mercado acompanha na Ambev é volume, preço por hectolitro, custo por hectolitro e margem. Um painel que ligue operação e capital acrescentaria dias de estoque sem câmbio, prazo de fornecedores e o custo embutido nele.',
+   r:[['E','Não. Em 2025, os dias de estoque melhoraram sem caixa. Um painel útil separa o efeito do câmbio do efeito da operação, e mostra os dias de fornecedores junto com os juros embutidos nas compras a prazo.'],
+      ['H','O volume (−3,3% em 2025) antecipa o resto: com volume menor, o caixa operacional caiu 6%. Indicadores de processo, como ruptura no ponto de venda e nível de serviço do BEES, antecipam o volume.'],
+      ['H','O release não informa. Perguntem se a remuneração variável das áreas usa caixa ou capital empregado, e não só EBITDA. Sem isso, nenhuma área responde pelos R$ 38,7 bi de ativo fixo.']]},
+  compras:{ponte:'Em embalagem, o preço de compra, o câmbio e o prazo andam juntos. Um saving só é real se sobrar depois do hedge e dos juros embutidos no prazo; o que vier de prazo entra uma vez, o que vier de preço entra todo ano e vale 5,5 vezes.',
+   r:[['H','Na Ambev, parte da variação de custo vem do hedge: a margem do 4T25 caiu pelo calendário das proteções cambiais. Perguntem que parte do saving de latas e vidro é preço, que parte é câmbio protegido e que parte é prazo.'],
+      ['D','O próprio balanço dá o preço: R$ 1,1 bi por ano de juros pelo ajuste a valor presente das compras a prazo. É o custo que o prazo de fornecedores carrega, já separado do custo da mercadoria.'],
+      ['E','Latas, vidro e PET têm poucos fornecedores (20-F). A proteção principal é fabricar parte em casa: Carambeí custou R$ 1 bi. Uma parada se mede em EBITDA perdido: cerca de R$ 81 mi por dia de operação consolidada.']]}
+ }};
+function respostas(k){const r=S.real&&!S.real.alterado?RESP[S.real.k]:null;return r&&r[k]?{x:r[k],fontes:r.fontes}:null}
+const TIPO={D:'Dado',E:'Estimativa',H:'Hipótese'};
+
 function perguntas(k){const o=calc(S),f=feita(k,o);let lic='';try{lic=f?licao(k,o):''}catch(e){}
  return `${lic?`<section class="card insight"><h3>O insight para ${esc(S.nome||'esta empresa')}</h3><p class="ins">${lic}</p></section>`:''}
  <section class="card gold"><h3>No valuation</h3><p>${L[k].ponte}</p></section>
- <section class="card"><h3>O que perguntar à gestão</h3><ol class="q">${L[k].q.map(x=>`<li>${x}</li>`).join('')}</ol>
- <label class="f" for="n-${k}">Anotações do grupo, que vão para o parecer e para o coach<textarea id="n-${k}" data-note="${k}">${esc(S.notes[k]||'')}</textarea></label></section>`}
+ ${(()=>{const rs=respostas(k);if(!rs)return `<section class="card"><h3>O que perguntar à gestão</h3><ol class="q">${L[k].q.map(x=>`<li>${x}</li>`).join('')}</ol>
+ <label class="f" for="n-${k}">Anotações do grupo, que vão para o parecer e para o coach<textarea id="n-${k}" data-note="${k}">${esc(S.notes[k]||'')}</textarea></label></section>`;
+ const nm=esc(S.real.nome);
+ return `<section class="card"><h3>O que perguntar à gestão, e o que os dados de ${nm} respondem</h3><p class="note">Pensem na resposta antes de abrir. Cada uma diz se é dado publicado, estimativa feita com os números da mesa ou hipótese a confirmar com a gestão.</p><ol class="q">${L[k].q.map((x,i)=>{const a=rs.x.r[i];return `<li><p>${x}</p>${a?`<details class="resp"><summary>Ver a resposta para ${nm}</summary><p><span class="tag t${a[0]}">${TIPO[a[0]]}</span> ${a[1]}</p></details>`:''}</li>`}).join('')}</ol></section>
+ <section class="card ponte"><h3>A ponte entre operações e finanças · ${nm}</h3><p class="ins">${rs.x.ponte}</p><p class="note">Fontes: ${rs.fontes}</p></section>`})()}`}
 const avisoReal=()=>S.real?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">Exemplo com dados públicos de ${esc(S.real.nome)}${S.real.alterado?', alterados nesta mesa':''}. Custo de capital e imposto são hipóteses do seminário. Um alerta aceso é o resultado mecânico da conta, e não uma avaliação da empresa.</p>`:'';
 function cabeca(k){const l=L[k],g=LENTES.find(x=>ehLente(x)&&x[2].includes(k)),ks=g?g[2].filter(x=>L[x]):[k],i=ks.indexOf(k)+1;
  return `<div class="eyebrow">Lente ${g?g[1]:''} · Análise ${i} de ${ks.length} · ${nome(k)}</div><h1>${l.frase}</h1>${avisoReal()}
@@ -879,6 +944,7 @@ function textoCoach(spec){const o=calc(S),ln=linhas(o);
   ls.forEach(x=>{const k=x.k,f=feita(k,o);t+=`\n### ${nome(k)} · ${L[k].frase}\n`;
    if(!f){t+=`Análise ainda não feita.${bloqueio(k,o).length?' Falta '+bloqueio(k,o).join(' e ')+'.':''}\n`;return}
    t+=`- Resultado: ${ln[k]}\n- Sinal: ${o.alert[k]?'ALERTA ACESO':'sem alerta'}\n- Leitura da plataforma: ${x.texto}\n- Ponte com o valuation: ${L[k].ponte}\n- O que perguntar à gestão:\n${L[k].q.map(q=>'  - '+q).join('\n')}\n`;
+   {const rs=respostas(k);if(rs){t+=`- Respostas de referência para ${S.real.nome}:\n${L[k].q.map((q,i)=>rs.x.r[i]?`  - ${q}\n    [${TIPO[rs.x.r[i][0]]}] ${rs.x.r[i][1]}`:'').join('\n')}\n- Ponte entre operações e finanças: ${rs.x.ponte}\n`}}
    if(S.notes[k])t+=`- Anotações do grupo: ${S.notes[k]}\n`});
   t+=`\nPergunta para levar: ${m.perg}\n`});
  if(S.tf&&S.tf.hip)t+=`\n## Dados, estimativas e hipóteses do grupo\n${S.tf.hip}\n`;
