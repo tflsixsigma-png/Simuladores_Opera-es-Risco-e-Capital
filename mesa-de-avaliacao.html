@@ -331,7 +331,8 @@ function numeros(titulo,cols,rows,nota){return `<section class="card"><h3>${titu
 function veredito(ok,txt){return `<section class="card ${ok?'ok':'alert'}"><h3>${ok?'Seu palpite bateu':'A conta diz outra coisa'}</h3><p>${txt}</p></section>`}
 function alerta(on,txt,okTxt){return on?`<section class="card alert"><h3>Sinal de alerta aceso</h3><p>${txt}</p></section>`:`<section class="card ok"><h3>Sem alerta nesta leitura</h3><p>${okTxt}</p></section>`}
 function perguntas(k){return `<section class="card gold"><h3>Ponte com o valuation</h3><p>${L[k].ponte}</p></section><section class="card"><h3>O que perguntar à gestão</h3><ol class="q">${L[k].q.map(x=>`<li>${x}</li>`).join('')}</ol>
- <label class="f" for="n-${k}">Suas anotações sobre a empresa<textarea id="n-${k}" data-note="${k}">${esc(S.notes[k]||'')}</textarea></label></section>${passo(k)}`}
+ <label class="f" for="n-${k}">Suas anotações sobre a empresa<textarea id="n-${k}" data-note="${k}">${esc(S.notes[k]||'')}</textarea></label></section>
+ <section class="card"><h3>Ponte com o coach</h3><p class="note">Levem os números desta análise para o coach do trabalho final (a skill no Claude), que ajuda a interpretar o que eles dizem sobre a operação e o valor.</p><div class="row"><button data-coach="an:${k}">Interpretar com o coach</button></div></section>${passo(k)}`}
 const avisoReal=()=>S.real?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">Exemplo com dados públicos de ${esc(S.real.nome)}${S.real.alterado?', alterados nesta mesa':''}. Custo de capital e imposto são hipóteses do seminário. Um alerta aceso é o resultado mecânico da conta, e não uma avaliação da empresa.</p>`:'';
 function cabeca(k){const l=L[k];if(S.modo!=='sessoes'){const gi=LENTES.findIndex(g=>g[2].includes(k));return `<div class="eyebrow">Lente ${gi} · ${LENTES[gi][1]} · ${nome(k)}</div><h1>${l.frase}</h1>${TEO[k]?'':'<p class="lead">'+l.lead+'</p>'}${avisoReal()}${teoria(k)}`}
  if(l.sess)return `<div class="eyebrow">Sessão ${l.sess} · Análise ${l.cod}${l.sess<4?' do guia':''}</div><h1>${l.frase}</h1>${TEO[k]?'':'<p class="lead">'+l.lead+'</p>'}${avisoReal()}${teoria(k)}`;
@@ -742,7 +743,7 @@ function vLicoes(n,o){const ls=licoesSessao(n,o),sl=metaGrupo(n),lm=S.modo!=='se
  h+=`<section class="card"><h3>O que fica para o valuation</h3><p><b>Termo da equação de valor.</b> ${sl.termo}</p>
  <p>${prontas.length?(ac.length?`Das ${prontas.length} análises feitas, ${ac.length===1?'uma acendeu':ac.length+' acenderam'} alerta: ${ac.map(x=>nome(x.k)).join(', ')}. É por ${ac.length===1?'ela':'elas'} que a conversa com a gestão deve começar.`:`Nenhuma das ${prontas.length} análises feitas acendeu alerta.`):'Nenhuma análise desta sessão foi feita ainda.'}</p>
  <p><b>Pergunta para levar.</b> ${sl.perg}</p>
- <div class="row"><button class="primary" data-act="copialic" data-n="${n}">Copiar as lições em texto</button><span class="note" id="copiado" aria-live="polite"></span></div>
+ <div class="row"><button class="primary" data-act="copialic" data-n="${n}">Copiar as lições em texto</button>${lm?`<button data-coach="lente:${grupos()[n][0]}">Interpretar com o coach</button>`:''}<span class="note" id="copiado" aria-live="polite"></span></div>
  <label class="f hide" id="copia-wrap" for="copia">Selecione e copie o texto<textarea id="copia" readonly style="min-height:220px"></textarea></label></section>`;
  return h+passo('licoes'+n)+rodape('licoes'+n)}
 
@@ -752,7 +753,18 @@ const NOME_F={raiox:'Raio X',guia:'Guia',dados:'Dados',comparar:'Exemplos reais'
 function nome(k){if(NOME_F[k])return NOME_F[k];if(/^licoes/.test(k))return S.modo==='sessoes'?'Lições da sessão':'Síntese da lente';return S.modo==='sessoes'?NOME[k]:(NOME_L[k]||NOME[k])}
 function grupos(){return S.modo==='sessoes'?SESS:LENTES}
 function gruposAn(){return grupos().filter(g=>g[2].some(k=>L[k]))}
-function views(){return [].concat(...grupos().map(g=>g[2]))}
+const LENTE_ESC={l1:'Onde está o capital da empresa e se ele rende o que custa. Abre com o balanço.',
+ l2:'Quantos dias o dinheiro espera no estoque, no recebimento e no pagamento. Abre com o balanço.',
+ l3:'Quem paga cada dia de espera, e se parte da conta de fornecedores é, na prática, dívida. Abre com o balanço; o custo do dinheiro dos fornecedores costuma ser estimado.',
+ l4:'Quanto custa a parada de um fornecedor crítico, e se a empresa aguenta o ano ruim. Pede itens críticos, em geral estimados.',
+ l5:'Quanto valem saving, prazo e estoque em uma categoria de compra. Pede dados de compras, em geral estimados.',
+ l6:'Uma decisão de operações medida na régua do valor, e o painel que o Conselho deveria ver. Pede uma decisão e os seus números.'};
+const ehLente=g=>/^l\d$/.test(g[0]);
+function escolhidas(){return ((S.tf&&S.tf.lentes)||[]).filter(k=>LENTE_ESC[k])}
+function gruposOrd(){const G=grupos();if(S.modo==='sessoes')return G;const e=escolhidas(),an=G.filter(ehLente);
+ return [G[0],...e.map(k=>an.find(g=>g[0]===k)),...an.filter(g=>!e.includes(g[0])),...G.filter(g=>!ehLente(g)&&g[0]!=='inicio')]}
+function views(){return [].concat(...gruposOrd().map(g=>g[2]))}
+function guardaLentes(f){const lz=escolhidas();f();S.tf=S.tf||{decisao:'',sel:{},hip:''};S.tf.lentes=lz}
 const LENTEINFO={1:{t:'Capital',q:'Onde está o capital, e ele rende o que custa?',termo:'O capital empregado, o investimento e a premissa de crescimento.',perg:'A projeção carrega o capital que a promessa ao cliente e o crescimento exigem?'},
  2:{t:'Tempo',q:'Quanto tempo o dinheiro espera na operação?',termo:'O capital de giro, medido em dias.',perg:'A redução de dias projetada diz qual espera encurta, ou só muda quem paga por ela?'},
  3:{t:'Quem financia',q:'Quem financia a cadeia, e a que custo?',termo:'A margem futura e a dívida, que se subtrai do valor do acionista.',perg:'Quanto do ganho de prazo vai voltar em preço, e quanto da linha de fornecedores é dívida?'},
@@ -788,21 +800,52 @@ function proximo(o){const F=k=>feita(k,o),B=k=>bloqueio(k,o).length>0;
  return{k:'resumo',t:'Parecer',d:'Todas as análises foram feitas. O parecer reúne o que a operação diz sobre o valor da empresa.'}}
 function passo(k){const o=calc(S),p=proximo(o);if(p.k===k)return '';
  return `<section class="card gold"><h3>Próximo passo sugerido</h3><p><b>${p.t}.</b> ${p.d}</p><div class="row"><button class="primary" data-go="${p.k}">Seguir</button><button data-go="guia">Voltar ao guia</button></div></section>`}
+function escolhaLentes(){const e=escolhidas(),n=e.length;
+ return `<section class="card"><h3>As lentes do grupo · ${n} escolhida${n===1?'':'s'}${n<3?` · faltam ${3-n} para o mínimo`:''}</h3>
+ <p class="note">Marquem no mínimo três. As lentes escolhidas passam para o início do guia e do menu (com ★), na ordem em que forem marcadas.${S.modo==='sessoes'?' A ordem só muda na organização por lentes.':''}</p>
+ <div style="display:flex;flex-direction:column;gap:8px">${LENTES.filter(ehLente).map((g,i)=>{const pos=e.indexOf(g[0]);return `<label class="ck" for="ln-${g[0]}"><input type="checkbox" id="ln-${g[0]}" data-lente="${g[0]}" ${pos>=0?'checked':''}><span><b>${pos>=0?(pos+1)+'ª · ':''}Lente ${i+1} · ${g[1]}</b><small>${LENTEINFO[i+1].q} ${LENTE_ESC[g[0]]}</small></span></label>`}).join('')}</div></section>`}
+function textoCoach(spec){const o=calc(S),ln=linhas(o);let ks,tit;
+ if(spec.startsWith('an:')){ks=[spec.slice(3)];tit=`Análise "${nome(ks[0])}", da lente ${lenteDe(ks[0])}`}
+ else if(spec.startsWith('lente:')){const g=LENTES.find(x=>x[0]===spec.slice(6));ks=g[2].filter(k=>L[k]);tit=`Lente ${g[1]}: ${LENTEINFO[LENTES.indexOf(g)].q}`}
+ else{const e=escolhidas(),ids=e.length?e:LENTES.filter(ehLente).map(g=>g[0]);ks=[].concat(...ids.map(id=>LENTES.find(x=>x[0]===id)[2].filter(k=>L[k])));tit=e.length?'Lentes escolhidas para o trabalho: '+e.map(id=>LENTES.find(x=>x[0]===id)[1]).join(', '):'Todas as lentes (o grupo ainda não escolheu as suas)'}
+ let t=`Estamos fazendo o trabalho final do seminário Operações, Risco e Capital (COPPEAD), na plataforma Mesa de avaliação. Use a skill do trabalho final (trabalho-final-operacoes-risco-capital) para nos ajudar a interpretar os resultados abaixo.\n\nEMPRESA: ${S.nome||'(sem nome)'}${S.real?` · exemplo com dados públicos (${S.real.fonte})${S.real.alterado?', com alterações do grupo':''}`:S.exemplo?' · empresa fictícia de exemplo':' · dados informados pelo grupo'}`;
+ if(o.hasC)t+=`\nReceita líquida de R$ ${nf(S.cur.rec)} mi; lucro operacional de R$ ${nf(S.cur.ebit)} mi; capital empregado de R$ ${nf(o.c.cap)} mi; ROCE de ${pc(o.c.roce)}.`;
+ t+=`\nHipóteses da plataforma: custo de capital de ${nf(S.wacc,1)}% e imposto de ${nf(S.imp)}%; régua: R$ 1 de lucro por ano vale R$ ${nf(o.f,2)}.\n\n${tit.toUpperCase()}\n`;
+ ks.forEach(k=>{const f=feita(k,o);t+=`\n- ${nome(k)} · ${L[k].frase}\n  Resultado: ${f?ln[k]+(o.alert[k]?' · ALERTA ACESO':' · sem alerta'):'análise ainda não feita'}\n`;if(S.notes[k])t+=`  Anotações do grupo: ${S.notes[k]}\n`});
+ if(S.tf&&S.tf.hip)t+=`\nDADOS, ESTIMATIVAS E HIPÓTESES DO GRUPO\n${S.tf.hip}\n`;
+ t+=`\nO QUE PEDIMOS\n1. O que esses números dizem sobre a operação desta empresa, em linguagem simples.\n2. O que isso muda na leitura do valor: que premissa de um valuation seria afetada, e em que direção.\n3. Quais números são dados, quais são estimativas e quais são hipóteses, e o que perguntar à gestão.\n4. Se algum resultado parecer estranho, que conta devemos conferir.\n`;return t}
+function abreCoach(spec){const t=textoCoach(spec),m=document.getElementById('modal');
+ m.innerHTML=`<div class="mcard" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="eyebrow">Ponte com o coach</div><h2 id="mt">Interpretar com o coach</h2><p>Copiem o texto abaixo e colem numa conversa com o Claude em que a skill do trabalho final esteja ativa. O texto leva os números desta tela; o coach explica o que eles dizem sobre a operação e o valor. A leitura final é do grupo.</p><label class="f" for="mtexto">Texto para o coach<textarea id="mtexto" readonly style="min-height:260px;font-size:15px">${esc(t)}</textarea></label><div class="row"><button class="primary" id="mcopia">Copiar o texto</button><button id="mfecha">Fechar</button><span class="note" id="mmsg" aria-live="polite"></span></div></div>`;
+ m.classList.add('on');document.getElementById('mcopia').focus()}
 const CHIP={feita:['o','Feita'],alerta:['a','Alerta'],aberta:['n','A fazer'],bloq:['n','Faltam dados']};
 function vGuia(o){const p=proximo(o),fe=ORDEM.filter(k=>feita(k,o)),al=fe.filter(k=>o.alert[k]),ln=o.hasC?linhas(o):{},gs=gruposAn();
  let h=`<div class="eyebrow">Guia</div><h1>Explore uma empresa pelas lentes de operações e supply chain</h1>
  <p class="lead">Traga os dados que tiver. Cada lente abre uma pergunta sobre a empresa, explica o conceito, faz a conta com os seus números e diz o que perguntar à gestão. Quanto mais dados, mais análises se abrem.</p>
+ <section class="card gold"><h3>Trabalho final · 05/12, em sala</h3><p>Explorem como as variáveis financeiras ajudam a entender os aspectos operacionais que afetam o valor da empresa. No mínimo três lentes. Ao final, 8 minutos de apresentação, projetando o parecer da plataforma.</p>
+ <details class="teo" style="background:none;border:0;padding:0"><summary>Ler o enunciado completo</summary>
+ <p><b>Trabalho final · Operações, Risco e Capital.</b> Atividade em grupo, realizada em sala em 05/12, das 15h30 às 17h30. Vale 60% da nota do seminário.</p>
+ <p><b>Objetivo.</b> Mostrar que entender a operação ajuda a entender o valor de uma empresa.</p>
+ <p><b>O que fazer, em sala</b></p><ol class="q"><li>Utilizem a plataforma para explorar como as variáveis financeiras ajudam a entender os aspectos operacionais que afetam o valor de uma empresa. Ela apoia a análise em seis lentes: capital, tempo, quem financia a cadeia, risco, compras e decisão.</li><li>Explorem o máximo que puderem, e no mínimo três lentes.</li><li>Apresentem à turma o que encontraram, em 8 minutos, projetando o parecer que a própria plataforma monta.</li></ol>
+ <p style="margin-top:10px"><b>Antes da aula: a decisão do grupo</b></p><p>O tempo em sala é para explorar e apresentar. A escolha da empresa precisa ser feita antes. Até 04/12, véspera da aula, cada grupo decide qual empresa vai analisar, entre três caminhos:</p>
+ <ol class="q"><li><b>A empresa de um dos integrantes.</b> É a opção mais rica, porque o grupo conhece a operação. Exige trazer os dados de dois anos e confirmar o que pode ser mostrado em sala usando a planilha disponível no AVA.</li><li><b>Uma empresa de capital aberto.</b> Os dados estão nos demonstrativos publicados. O grupo precisa levantá-los antes e estimar o que a empresa não divulga.</li><li><b>Uma das cinco empresas de exemplo da plataforma</b> (Ambev, WEG, RD Saúde, Assaí e MRV&amp;Co). O balanço já está carregado, e o grupo chega pronto para explorar.</li></ol>
+ <p style="margin-top:10px">Para os dois primeiros caminhos, tragam os dados de dois anos: receita líquida, custo das vendas, lucro operacional, estoque, contas a receber, fornecedores, ativo fixo, EBITDA e dívida líquida. Eles podem ser colados ou enviados à plataforma em planilha.</p>
+ <p>Em qualquer caminho, tragam também o que souberem sobre a operação: fornecedores críticos, prazos e principais categorias de compra.</p>
+ <p>O grupo que chegar sem empresa definida trabalha com um dos exemplos da plataforma.</p></details></section>
  <section class="card"><h3>A empresa</h3>${o.hasC?`<p><b>${esc(S.nome||'Empresa sem nome')}</b>${S.real?' · exemplo com dados públicos':S.exemplo?' · exemplo fictício':''}. Receita de ${mi(S.cur.rec)}, capital empregado de ${mi(o.c.cap)}, ROCE de ${pc(o.c.roce)}.</p>`:'<p>Nenhuma empresa informada ainda.</p>'}
- <div class="row"><button ${o.hasC?'':'class="primary"'} data-go="dados">${o.hasC?'Ver ou alterar os dados':'Informar os dados'}</button><button data-go="comparar">Exemplos reais</button><button data-go="glossario">Glossário</button></div></section>
+ <div class="row"><button ${o.hasC?'':'class="primary"'} data-go="dados">${o.hasC?'Ver ou alterar os dados':'Informar os dados'}</button><button data-go="comparar">Comparar os exemplos</button><button data-go="glossario">Glossário</button></div>
+ <p class="note" style="margin-top:4px">Ou carreguem uma das empresas de exemplo. O balanço de 2024 e 2025 entra na hora:</p>
+ <div class="opts">${Object.entries(REAIS).map(([k,r])=>`<button class="opt" data-real="${k}" aria-pressed="${!!(S.real&&S.real.k===k)}">${r.nome} <span class="note">· ${r.setor}</span></button>`).join('')}<button class="opt" data-act="exemplo" aria-pressed="${!!S.exemplo}">Distribuidora Exemplo <span class="note">· fictícia</span></button></div></section>
+ ${escolhaLentes()}
  <section class="card"><h3>Dois jeitos de usar</h3><div class="lin"><div><b>Raio X</b><br><span class="note">Direto, para quem quer o diagnóstico. Traga os dados que a empresa publica e veja as seis lentes de uma vez.</span></div><button data-go="raiox">Abrir</button></div>
  <div class="lin"><div><b>Percurso guiado</b><br><span class="note">Para quem quer aprender a fazer a conta. Cada análise explica o conceito e pede um palpite antes do resultado.</span></div><button data-go="${p.k}">Seguir</button></div></section>
  <section class="card gold"><h3>Próximo passo do percurso guiado</h3><p><b>${p.t}.</b> ${p.d}</p><div class="row"><button class="primary" data-go="${p.k}">Seguir</button></div></section>
  <div class="kpis">${kpi('Análises feitas',fe.length+' de '+ORDEM.length)}${kpi('Alertas acesos',String(al.length))}${kpi('Régua da empresa','R$ '+nf(o.f,2),'por R$ 1 de lucro ao ano')}</div>
  <div class="row"><span class="note">Organizar por</span><button data-modo="lentes" aria-pressed="${S.modo!=='sessoes'}" class="opt" style="width:auto">Lentes</button><button data-modo="sessoes" aria-pressed="${S.modo==='sessoes'}" class="opt" style="width:auto">Sessões do seminário</button></div>`;
- gs.forEach((g,gi)=>{const n=gi+1,m=metaGrupo(n),ks=g[2].filter(k=>L[k]);
-  h+=`<section class="card"><div class="eyebrow">${m.rot} · ${S.modo==='sessoes'?m.t:g[1]}</div><h2>${S.modo==='sessoes'?g[1].replace(/^Sessão \d · /,''):m.q}</h2>
+ const ord=S.modo==='sessoes'?gs:gruposOrd().filter(ehLente),es=escolhidas();
+ ord.forEach((g,gi)=>{const n=S.modo==='sessoes'?gi+1:LENTES.indexOf(g),m=metaGrupo(n),ks=g[2].filter(k=>L[k]),esc3=S.modo!=='sessoes'&&es.includes(g[0]),algum=ks.some(k=>feita(k,o));
+  h+=`<section class="card${esc3?' gold':''}"><div class="eyebrow">${m.rot} · ${S.modo==='sessoes'?m.t:g[1]}${esc3?' · escolhida para o trabalho':''}</div><h2>${S.modo==='sessoes'?g[1].replace(/^Sessão \d · /,''):m.q}</h2>
   ${ks.map(k=>{const e=estado(k,o),c=CHIP[e];return `<div class="lin"><div><b>${nome(k)}</b><span class="chip ${c[0]}">${c[1]}</span><br><span class="note">${e==='feita'||e==='alerta'?esc(ln[k]||''):e==='bloq'?'Falta '+bloqueio(k,o).join(' e ')+'.':NIVELTXT[NIVEL[k]]+'.'}</span></div><button data-go="${e==='bloq'&&!o.hasC?'dados':k}">${e==='feita'||e==='alerta'?'Rever':e==='bloq'?(o.hasC?'Ver':'Dados'):'Abrir'}</button></div>`}).join('')}
-  <div class="row"><button data-go="${g[2][g[2].length-1]}">${S.modo==='sessoes'?'Lições da sessão':'Síntese da lente'}</button></div></section>`});
+  <div class="row"><button data-go="${g[2][g[2].length-1]}">${S.modo==='sessoes'?'Lições da sessão':'Síntese da lente'}</button>${S.modo!=='sessoes'&&algum?`<button data-coach="lente:${g[0]}">Interpretar com o coach</button>`:''}</div></section>`});
  h+=`<section class="card"><h3>Ao final</h3><p>O parecer reúne o que a operação diz sobre o valor da empresa: as sínteses de cada lente, os alertas, as perguntas à gestão e as hipóteses usadas.</p><div class="row"><button class="primary" data-go="resumo">Ver o parecer</button></div></section>`;
  return h}
 const TEO={
@@ -1041,7 +1084,7 @@ function vResumo(o){const ln=linhas(o),feitas=KS.filter(k=>S.guess[k]),acesos=fe
   ${on?`<ol class="q">${L[k].q.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
   ${S.notes[k]?`<p class="note"><b>Anotações:</b> ${esc(S.notes[k])}</p>`:''}
   ${feito?`<label class="ck" for="u-${k}"><input type="checkbox" id="u-${k}" data-tf="${k}" ${S.tf.sel[k]?'checked':''}><span>Levar para a apresentação</span></label>`:`<div class="row"><button data-go="${k}">Fazer esta análise</button></div>`}</section>`})});
- h+=`<div class="row"><button class="primary" data-act="copiar">Copiar o ${sel.length?'roteiro':'parecer'} em texto</button>${window.self===window.top?'<button data-act="imprimir">Imprimir ou salvar em PDF</button>':''}<span class="note" id="copiado" aria-live="polite"></span></div>
+ h+=`<div class="row"><button class="primary" data-act="copiar">Copiar o ${sel.length?'roteiro':'parecer'} em texto</button>${window.self===window.top?'<button data-act="imprimir">Imprimir ou salvar em PDF</button>':''}<button data-coach="todas">Interpretar com o coach</button><span class="note" id="copiado" aria-live="polite"></span></div>
  <label class="f hide" id="copia-wrap" for="copia">Selecione e copie o texto<textarea id="copia" readonly style="min-height:220px"></textarea></label>
  <p class="note">Conceitos do seminário Operações, Risco e Capital (EMBA COPPEAD/UFRJ, Prof. Dr. Thiago Fernandes Lima). As contas usam os números informados, que ficam guardados apenas neste navegador.</p>`;
  return h+rodape('resumo')}
@@ -1051,8 +1094,8 @@ const app=document.getElementById('app'),nav=document.getElementById('nav'),sub=
 function view(){const h=location.hash.replace('#','');return views().includes(h)?h:'guia'}
 function render(keep){const o=calc(S),v=view();
  const act=keep&&document.activeElement&&document.activeElement.id?document.activeElement.id:null;
- const on=k=>L[k]&&feita(k,o)&&o.alert[k],G=grupos(),ses=G.find(x=>x[2].includes(v))||G[0];
- nav.innerHTML=G.map(([k,t,ks])=>`<a href="#${ks[0]}" ${ks.includes(v)?'aria-current="page"':''}>${t}${ks.some(on)?'<span class="dot" title="Alerta aceso"></span>':''}</a>`).join('');
+ const on=k=>L[k]&&feita(k,o)&&o.alert[k],G=gruposOrd(),ses=G.find(x=>x[2].includes(v))||G[0],esc2=escolhidas();
+ nav.innerHTML=G.map(([k,t,ks])=>`<a href="#${ks[0]}" ${ks.includes(v)?'aria-current="page"':''}>${S.modo!=='sessoes'&&esc2.includes(k)?'★ ':''}${t}${ks.some(on)?'<span class="dot" title="Alerta aceso"></span>':''}</a>`).join('');
  sub.innerHTML=ses[2].length>1?ses[2].map(k=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${nome(k)}${on(k)?'<span class="dot" title="Alerta aceso"></span>':''}</a>`).join(''):'';
  sub.style.display=ses[2].length>1?'':'none';
  document.getElementById('regua-top').textContent=`${S.nome?S.nome+' · ':''}R$ 1 de lucro por ano = R$ ${nf(o.f,2)}`;
@@ -1070,27 +1113,29 @@ app.addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.ck){setp(S,t.dataset.ck,t.checked);touch();render(true)}
  else if(t.dataset.pk){const i=+t.dataset.pk;S.painel=t.checked?[...new Set(S.painel.concat(i))]:S.painel.filter(x=>x!==i);if(S.painel.length>4){S.painel=S.painel.filter(x=>x!==i)}save();render(true)}
  else if(t.dataset.tf){S.tf.sel[t.dataset.tf]=t.checked;save();render(true)}
+ else if(t.dataset.lente){S.tf=S.tf||{decisao:'',sel:{},hip:''};const e=escolhidas().filter(x=>x!==t.dataset.lente);if(t.checked)e.push(t.dataset.lente);S.tf.lentes=e;save();render(true)}
  else if(t.dataset.area){setp(S,t.dataset.area,t.value);save()}
  else if(t.dataset.grow){S.grow[t.dataset.grow]=parse(t.value);delete S.guess.crescimento;save();render(true)}
  else if(t.dataset.note){S.notes[t.dataset.note]=t.value;save()}});
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.rx==='txt'||t.dataset.rx==='nome'){RX[t.dataset.rx]=t.value;return}if(t.dataset.r){setp(S,t.dataset.r,+t.value);save();render(true)}});
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.ex){abreConta(b.dataset.ex);return}
- if(b.dataset.rxreal){carregaReal(b.dataset.rxreal);RX.prev=null;RX.op=null;RX.msg='';render();window.scrollTo(0,0);return}
+ if(b.dataset.coach){abreCoach(b.dataset.coach);return}
+ if(b.dataset.rxreal){guardaLentes(()=>carregaReal(b.dataset.rxreal));save();RX.prev=null;RX.op=null;RX.msg='';render();window.scrollTo(0,0);return}
  if(b.dataset.act==='rxler'){if(RX.txt!==RX.opTxt)RX.op=null;RX.prev=leLinhas(RX.txt);if(RX.prev.empresa&&!RX.nome)RX.nome=RX.prev.empresa;RX.msg='';render();return}
  if(b.dataset.act==='rxmodelo'){RX.op=null;RX.txt=MODELO;RX.unit=1;RX.ordem='ca';if(!RX.nome)RX.nome='Empresa modelo';RX.prev=null;RX.msg='';render();return}
- if(b.dataset.act==='rxaplica'){aplicaRX();render();return}
+ if(b.dataset.act==='rxaplica'){guardaLentes(aplicaRX);save();render();return}
  if(b.dataset.act==='rxcancela'){RX.op=null;RX.prev=null;RX.msg='';render();return}
  if(b.dataset.modo){S.modo=b.dataset.modo;save();if(!views().includes(view()))location.hash='guia';render()}
  else if(b.dataset.cat){S.compras.i=+b.dataset.cat;delete S.guess.compras;save();render()}
  else if(b.dataset.act==='catnova'){S.compras.cats.push({direto:true});S.compras.i=S.compras.cats.length-1;delete S.guess.compras;save();render()}
  else if(b.dataset.act==='catdel'){S.compras.cats.splice(S.compras.i,1);S.compras.i=0;delete S.guess.compras;save();render()}
  else if(b.dataset.act==='catquad'||b.dataset.act==='catzero'){const ct=S.compras.cats[S.compras.i],q=b.dataset.act==='catquad'?QUAD[ct.quad]:{};['saving','dpo','precoPrazo','estoque','custoProt'].forEach(k=>{ct[k]=q[k]==='2%'?Math.round((N(ct.spend)||0)*2)/100:(q[k]||0)});delete S.guess.compras;save();render()}
- else if(b.dataset.real){carregaReal(b.dataset.real);if(view()==='dados'){render()}else{location.hash='dados'}window.scrollTo(0,0)}
+ else if(b.dataset.real){guardaLentes(()=>carregaReal(b.dataset.real));save();if(view()==='dados'||view()==='guia'){render()}else{location.hash='dados'}}
  else if(b.dataset.g){S.guess[b.dataset.g]=b.dataset.v;save();render()}
  else if(b.dataset.go){location.hash=b.dataset.go}
- else if(b.dataset.act==='limpar'){const md=S.modo;S=JSON.parse(JSON.stringify(VAZIO));S.modo=md;save();location.hash='dados';render();window.scrollTo(0,0)}
- else if(b.dataset.act==='exemplo'){const md=S.modo;S=JSON.parse(JSON.stringify(EXEMPLO));S.modo=md;save();render();window.scrollTo(0,0)}
+ else if(b.dataset.act==='limpar'){const md=S.modo;guardaLentes(()=>{S=JSON.parse(JSON.stringify(VAZIO))});S.modo=md;save();location.hash='dados';render();window.scrollTo(0,0)}
+ else if(b.dataset.act==='exemplo'){const md=S.modo;guardaLentes(()=>{S=JSON.parse(JSON.stringify(EXEMPLO))});S.modo=md;save();render()}
  else if(b.dataset.act==='painelok'){if(S.painel.length===4){S.guess.painel='ok';save();render()}}
  else if(b.dataset.act==='painelreset'){delete S.guess.painel;S.painel=[];save();render()}
  else if(b.dataset.act==='growreset'){S.grow={cap:null,lucro:null};delete S.guess.crescimento;save();render()}
@@ -1098,7 +1143,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  else if(b.dataset.act==='copiar'||b.dataset.act==='copialic'||b.dataset.act==='rxcopia'){const txt=b.dataset.act==='copiar'?textoResumo(calc(S)):b.dataset.act==='rxcopia'?textoRaioX(calc(S)):textoLicoes(+b.dataset.n,calc(S)),msg=document.getElementById('copiado');
   const fallback=()=>{const w=document.getElementById('copia-wrap'),a=document.getElementById('copia');w.classList.remove('hide');a.value=txt;a.focus();a.select();msg.textContent='Não foi possível copiar sozinho. O texto está abaixo.'};
   try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Texto copiado.'},fallback)}catch(err){fallback()}}});
-document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.id==='mfecha')fechaConta()});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.id==='mfecha')fechaConta();
+ if(e.target.id==='mcopia'){const a=document.getElementById('mtexto'),msg=document.getElementById('mmsg'),fb=()=>{a.focus();a.select();msg.textContent='Selecione o texto e copie (Ctrl+C).'};try{navigator.clipboard.writeText(a.value).then(()=>{msg.textContent='Texto copiado.'},fb)}catch(err){fb()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaConta()});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 render();
