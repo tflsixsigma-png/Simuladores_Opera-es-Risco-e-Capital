@@ -441,7 +441,8 @@ const RESP={
       ['D','O próprio balanço dá o preço: R$ 1,1 bi por ano de juros pelo ajuste a valor presente das compras a prazo. É o custo que o prazo de fornecedores carrega, já separado do custo da mercadoria.'],
       ['E','Latas, vidro e PET têm poucos fornecedores (20-F). A proteção principal é fabricar parte em casa: Carambeí custou R$ 1 bi. Uma parada se mede em EBITDA perdido: cerca de R$ 81 mi por dia de operação consolidada.']]}
  }};
-function respostas(k){const r=S.real&&!S.real.alterado?RESP[S.real.k]:null;return r&&r[k]?{x:r[k],fontes:r.fontes}:null}
+function chaveReal(){if(!S.real)return null;if(S.real.k&&REAIS[S.real.k])return S.real.k;const n=(S.real.nome||S.nome||'').toLowerCase();return Object.keys(REAIS).find(k=>REAIS[k].nome.toLowerCase()===n)||null}
+function respostas(k){const ck=chaveReal(),r=ck?RESP[ck]:null;return r&&r[k]?{x:r[k],fontes:r.fontes,nome:REAIS[ck].nome}:null}
 const TIPO={D:'Dado',E:'Estimativa',H:'Hipótese'};
 
 function perguntas(k){const o=calc(S),f=feita(k,o);let lic='';try{lic=f?licao(k,o):''}catch(e){}
@@ -449,8 +450,8 @@ function perguntas(k){const o=calc(S),f=feita(k,o);let lic='';try{lic=f?licao(k,
  <section class="card gold"><h3>No valuation</h3><p>${L[k].ponte}</p></section>
  ${(()=>{const rs=respostas(k);if(!rs)return `<section class="card"><h3>O que perguntar à gestão</h3><ol class="q">${L[k].q.map(x=>`<li>${x}</li>`).join('')}</ol>
  <label class="f" for="n-${k}">Anotações do grupo, que vão para o parecer e para o coach<textarea id="n-${k}" data-note="${k}">${esc(S.notes[k]||'')}</textarea></label></section>`;
- const nm=esc(S.real.nome);
- return `<section class="card"><h3>O que perguntar à gestão, e o que os dados de ${nm} respondem</h3><p class="note">Pensem na resposta antes de abrir. Cada uma diz se é dado publicado, estimativa feita com os números da mesa ou hipótese a confirmar com a gestão.</p><ol class="q">${L[k].q.map((x,i)=>{const a=rs.x.r[i];return `<li><p>${x}</p>${a?`<details class="resp"><summary>Ver a resposta para ${nm}</summary><p><span class="tag t${a[0]}">${TIPO[a[0]]}</span> ${a[1]}</p></details>`:''}</li>`}).join('')}</ol></section>
+ const nm=esc(rs.nome);
+ return `<section class="card"><h3>O que perguntar à gestão, e o que os dados de ${nm} respondem</h3>${S.real.alterado?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">O grupo alterou dados nesta mesa. As respostas abaixo usam os dados públicos originais de ${nm}.</p>`:''}<p class="note">Pensem na resposta antes de abrir. Cada uma diz se é dado publicado, estimativa feita com os números da mesa ou hipótese a confirmar com a gestão.</p><ol class="q">${L[k].q.map((x,i)=>{const a=rs.x.r[i];return `<li><p>${x}</p>${a?`<details class="resp"><summary>Ver a resposta para ${nm}</summary><p><span class="tag t${a[0]}">${TIPO[a[0]]}</span> ${a[1]}</p></details>`:''}</li>`}).join('')}</ol></section>
  <section class="card ponte"><h3>A ponte entre operações e finanças · ${nm}</h3><p class="ins">${rs.x.ponte}</p><p class="note">Fontes: ${rs.fontes}</p></section>`})()}`}
 const avisoReal=()=>S.real?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">Exemplo com dados públicos de ${esc(S.real.nome)}${S.real.alterado?', alterados nesta mesa':''}. Custo de capital e imposto são hipóteses do seminário. Um alerta aceso é o resultado mecânico da conta, e não uma avaliação da empresa.</p>`:'';
 function cabeca(k){const l=L[k],g=LENTES.find(x=>ehLente(x)&&x[2].includes(k)),ks=g?g[2].filter(x=>L[x]):[k],i=ks.indexOf(k)+1;
@@ -944,7 +945,7 @@ function textoCoach(spec){const o=calc(S),ln=linhas(o);
   ls.forEach(x=>{const k=x.k,f=feita(k,o);t+=`\n### ${nome(k)} · ${L[k].frase}\n`;
    if(!f){t+=`Análise ainda não feita.${bloqueio(k,o).length?' Falta '+bloqueio(k,o).join(' e ')+'.':''}\n`;return}
    t+=`- Resultado: ${ln[k]}\n- Sinal: ${o.alert[k]?'ALERTA ACESO':'sem alerta'}\n- Leitura da plataforma: ${x.texto}\n- Ponte com o valuation: ${L[k].ponte}\n- O que perguntar à gestão:\n${L[k].q.map(q=>'  - '+q).join('\n')}\n`;
-   {const rs=respostas(k);if(rs){t+=`- Respostas de referência para ${S.real.nome}:\n${L[k].q.map((q,i)=>rs.x.r[i]?`  - ${q}\n    [${TIPO[rs.x.r[i][0]]}] ${rs.x.r[i][1]}`:'').join('\n')}\n- Ponte entre operações e finanças: ${rs.x.ponte}\n`}}
+   {const rs=respostas(k);if(rs){t+=`- Respostas de referência para ${rs.nome}:\n${L[k].q.map((q,i)=>rs.x.r[i]?`  - ${q}\n    [${TIPO[rs.x.r[i][0]]}] ${rs.x.r[i][1]}`:'').join('\n')}\n- Ponte entre operações e finanças: ${rs.x.ponte}\n`}}
    if(S.notes[k])t+=`- Anotações do grupo: ${S.notes[k]}\n`});
   t+=`\nPergunta para levar: ${m.perg}\n`});
  if(S.tf&&S.tf.hip)t+=`\n## Dados, estimativas e hipóteses do grupo\n${S.tf.hip}\n`;
