@@ -433,8 +433,8 @@ function plano(o){const c=o.c,p=o.p,pts=[['Empresa',c.giro,c.margem,'#F0C35A']];
  <text x="${(W+l)/2}" y="${H-6}" fill="#F6F3EC" font-size="14" text-anchor="middle">Giro (receita ÷ capital empregado)</text>
  <text transform="translate(15 ${(H-b+t)/2}) rotate(-90)" fill="#F6F3EC" font-size="14" text-anchor="middle">Margem operacional</text>
  <path d="${d}" fill="none" stroke="#F0C35A" stroke-width="2" stroke-dasharray="6 5"/>
- ${refs.map(q=>`<circle cx="${X(q[1])}" cy="${Y(q[2])}" r="5" fill="none" stroke="#BAC3D2" stroke-width="1.5"/><text x="${X(q[1])+(X(q[1])>W*0.75?-9:9)}" y="${Y(q[2])+5}" text-anchor="${X(q[1])>W*0.75?'end':'start'}" fill="#BAC3D2" font-size="12">${q[0]}</text>`).join('')}
- ${pts.map(q=>`<circle cx="${X(q[1])}" cy="${Y(q[2])}" r="8" fill="${q[3]}" stroke="#0B111D" stroke-width="2"/><text x="${X(q[1])+(X(q[1])>W*0.7?-13:13)}" y="${Y(q[2])+(q[0]==='Ano anterior'?24:-12)}" text-anchor="${X(q[1])>W*0.7?'end':'start'}" fill="${q[3]}" font-size="15" font-weight="600">${q[0]}</text>`).join('')}
+ ${refs.map(q=>`<circle cx="${X(q[1])}" cy="${Y(q[2])}" r="5" fill="none" stroke="#BAC3D2" stroke-width="1.5"/><text x="${X(q[1])+(X(q[1])>W*0.75?-9:9)}" y="${Y(q[2])+5}" text-anchor="${X(q[1])>W*0.75?'end':'start'}" fill="#BAC3D2" font-size="12" stroke="#0B111D" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${q[0]}</text>`).join('')}
+ ${pts.map(q=>`<circle cx="${X(q[1])}" cy="${Y(q[2])}" r="8" fill="${q[3]}" stroke="#0B111D" stroke-width="2"/><text x="${X(q[1])+(X(q[1])>W*0.7?-13:13)}" y="${Y(q[2])+(q[0]==='Ano anterior'?24:-12)}" text-anchor="${X(q[1])>W*0.7?'end':'start'}" fill="${q[3]}" font-size="15" font-weight="600" stroke="#0B111D" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${q[0]}</text>`).join('')}
  </svg></div><p class="note">A linha tracejada reúne as combinações de margem e giro que dão o mesmo ROCE da empresa (${pc(c.roce)}). Quem está sobre ela cria o mesmo retorno com outro desenho de cadeia.${refs.length?' Os círculos vazados são empresas abertas, com dados públicos de 2025, para referência.':''}</p>`}
 
 function vCofre(o){if(!o.hasC)return cabeca('cofre')+falta()+rodape('cofre');
@@ -682,10 +682,11 @@ function vPainel(o){let h=cabeca('painel');const feito=S.guess.painel,n=S.painel
 
 function vComparar(o){const rows=Object.entries(REAIS).map(([k,r])=>({k,nome:r.nome,setor:r.setor,a:ano(r.cur),real:true}));
  if(o.hasC&&!S.real)rows.push({k:'_',nome:S.nome||'Sua empresa',setor:S.exemplo?'Fictícia':'Sua empresa',a:o.c,real:false});
- const gx=Math.max(...rows.map(r=>r.a.giro))*1.15,my=Math.max(...rows.map(r=>r.a.margem))*1.2,W=480,H=360,l=56,r=16,t=20,b=52;
+ const gx=Math.max(...rows.map(r=>r.a.giro))*1.15,my=Math.max(...rows.map(r=>r.a.margem))*1.2,W=480,H=376,l=56,r=16,t=36,b=52;
  const X=g=>l+(g/gx)*(W-l-r),Y=m=>H-b-(m/my)*(H-t-b);
  const curva=R=>{let d='';for(let i=0;i<=60;i++){const g=gx*(0.03+0.97*i/60),m=R/g;if(m<=my)d+=(d?'L':'M')+X(g).toFixed(1)+' '+Y(m).toFixed(1)}return d};
  const tx=[0.25,0.5,0.75,1].map(k=>gx*k),ty=[0.25,0.5,0.75,1].map(k=>my*k);
+ const rl=[0.1,0.2,0.4].map(R=>({R,x:X(Math.max(R/my,gx*0.03))}));for(let i=1;i<rl.length;i++)rl[i].x=Math.max(rl[i].x,rl[i-1].x+38);
  let h=`<div class="eyebrow">Exemplos reais · dados públicos de 2025</div><h1>Cinco empresas, cinco desenhos de cadeia</h1>
  <p class="lead">Cada setor ocupa um ponto diferente do plano de margem e giro, e financia a fila de um jeito. Comparar o giro de uma com o de outra é comparar negócios diferentes.</p>
  <section class="card"><h3>Margem e giro</h3><div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:300px;max-width:640px" role="img" aria-label="Margem e giro das cinco empresas">
@@ -694,9 +695,10 @@ function vComparar(o){const rows=Object.entries(REAIS).map(([k,r])=>({k,nome:r.n
  <line x1="${l}" x2="${W-r}" y1="${H-b}" y2="${H-b}" stroke="#BAC3D2"/><line x1="${l}" x2="${l}" y1="${t}" y2="${H-b}" stroke="#BAC3D2"/>
  <text x="${(W+l)/2}" y="${H-6}" fill="#F6F3EC" font-size="14" text-anchor="middle">Giro (receita ÷ capital empregado)</text>
  <text transform="translate(15 ${(H-b+t)/2}) rotate(-90)" fill="#F6F3EC" font-size="14" text-anchor="middle">Margem operacional</text>
- ${[0.1,0.2,0.4].map(R=>`<path d="${curva(R)}" fill="none" stroke="#8A6412" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${X(R/(my*0.96))+6}" y="${Y(my*0.96)+4}" fill="#F0C35A" font-size="12">ROCE ${nf(R*100,0)}%</text>`).join('')}
- ${rows.map(q=>`<circle cx="${X(q.a.giro)}" cy="${Y(q.a.margem)}" r="7" fill="${q.real?'#F0C35A':'#7ADBA4'}" stroke="#0B111D" stroke-width="2"/><text x="${X(q.a.giro)+(X(q.a.giro)>W*0.72?-12:12)}" y="${Y(q.a.margem)+(q.k==='assai'?22:-10)}" text-anchor="${X(q.a.giro)>W*0.72?'end':'start'}" fill="#F6F3EC" font-size="14" font-weight="600">${esc(q.nome)}</text>`).join('')}
- </svg></div><p class="note">As linhas tracejadas são linhas da indiferença: combinações de margem e giro que dão o mesmo ROCE.</p></section>`;
+ ${rl.map(q=>`<path d="${curva(q.R)}" fill="none" stroke="#8A6412" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${q.x}" y="${t-8}" fill="#F0C35A" font-size="13" font-weight="600" text-anchor="middle">${nf(q.R*100,0)}%</text>`).join('')}
+ <text x="${W-r}" y="${t-8}" fill="#F0C35A" font-size="13" text-anchor="end">ROCE de cada linha</text>
+ ${rows.map(q=>`<circle cx="${X(q.a.giro)}" cy="${Y(q.a.margem)}" r="7" fill="${q.real?'#F0C35A':'#7ADBA4'}" stroke="#0B111D" stroke-width="2"/><text x="${X(q.a.giro)+(X(q.a.giro)>W*0.72?-12:12)}" y="${Y(q.a.margem)+(q.k==='assai'?22:-10)}" text-anchor="${X(q.a.giro)>W*0.72?'end':'start'}" fill="#F6F3EC" font-size="14" font-weight="600" stroke="#0B111D" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${esc(q.nome)}</text>`).join('')}
+ </svg></div><p class="note">As linhas tracejadas são linhas da indiferença: combinações de margem e giro que dão o mesmo ROCE, de 10%, 20% e 40%, como indicado no topo.</p></section>`;
  h+=`<section class="card"><h3>Retorno e dias da fila</h3><div class="tw"><table><thead><tr><th>Empresa</th><th class="r">Margem</th><th class="r">Giro</th><th class="r">ROCE</th><th class="r">Estoque</th><th class="r">Receber</th><th class="r">Fornecedor</th><th class="r">Ciclo</th></tr></thead><tbody>
  ${rows.map(q=>`<tr><td><b>${esc(q.nome)}</b><br><span class="note">${q.setor}</span></td><td class="r num">${pc(q.a.margem)}</td><td class="r num">${nf(q.a.giro,2)}×</td><td class="r num"><b>${pc(q.a.roce)}</b></td><td class="r num">${nf(q.a.dio)}</td><td class="r num">${nf(q.a.dso)}</td><td class="r num">${nf(q.a.dpo)}</td><td class="r num"><b>${nf(q.a.dio+q.a.dso-q.a.dpo)}</b></td></tr>`).join('')}</tbody></table></div>
  <p class="note">Dias de estoque e de fornecedor sobre o custo das vendas; dias de recebimento sobre a receita líquida. Ciclo de caixa = estoque + recebimento − fornecedor. ROCE antes do imposto, com o capital empregado definido como nesta mesa; difere dos indicadores que cada empresa divulga.</p></section>`;
