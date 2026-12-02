@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de avaliação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: coluna única de leitura, barra de etapas fixa no topo, uma leitura por tela. Tema escuro único, por escolha. */
+  --bg:#0B111D; --surface:#141C2C; --raise:#1B2538; --line:#33405C;
+  --ink:#F6F3EC; --mut:#BAC3D2; --gold:#F0C35A; --good:#7ADBA4; --warn:#FF9478;
+  --display:"Lora",Georgia,"Times New Roman",serif;
+  --body:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.55;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.15}
+h2{font-size:clamp(24px,4.6vw,30px);line-height:1.2}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--gold)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:880px;margin:0 auto;padding:10px 16px 0}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand b{font-family:var(--display);font-weight:400;font-size:21px}
+.brand span{font-size:13px;color:var(--mut)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0 10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--mut);font-size:14px;font-weight:500;padding:8px 13px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;display:flex;gap:7px;align-items:center}
+nav a[aria-current="page"]{background:var(--gold);color:#101624;border-color:var(--gold);font-weight:600}
+.lin{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.lin .chip{margin-left:10px;font-size:11px;padding:3px 9px}
+.lin button{flex:none}
+details.teo{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 20px;display:flex;flex-direction:column}
+details.teo summary{cursor:pointer;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+details.teo[open] summary{margin-bottom:12px}
+details.teo p{margin-bottom:10px}
+details.teo section{margin-top:6px}
+nav.sub a{font-size:13px;padding:6px 11px}
+nav.sub{padding-top:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);flex:none}
+label.ck{display:flex;gap:12px;align-items:flex-start;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--raise);cursor:pointer}
+label.ck small{display:block;color:var(--mut);font-size:14px}
+td input.nm{width:100%;min-width:150px;text-align:left}
+.tag{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--gold);border:1px solid var(--gold);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:middle}
+nav a .dot{width:9px;height:9px;border-radius:50%;background:var(--warn)}
+nav a[aria-current="page"] .dot{background:#8C2F1B}
+main{max-width:880px;margin:0 auto;padding:26px 16px 80px;display:flex;flex-direction:column;gap:22px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.frase{font-family:var(--display);font-size:clamp(26px,5.4vw,36px);line-height:1.2;display:flex;gap:18px;align-items:flex-start}
+.frase i{font-style:normal;color:var(--gold);font-size:1.9em;line-height:.9}
+.lead{color:var(--mut);max-width:65ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card.gold{border-left:4px solid var(--gold)}
+.card.alert{border-left:4px solid var(--warn)}
+.card.ok{border-left:4px solid var(--good)}
+.card h3{font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.card.alert h3{color:var(--warn)} .card.ok h3{color:var(--good)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:15px;color:var(--mut)}
+input[type=text],select,textarea{font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%}
+textarea{min-height:92px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--gold);height:30px}
+button{font:inherit;font-weight:600;font-size:16px;border-radius:8px;padding:12px 16px;cursor:pointer;border:1px solid var(--line);background:var(--raise);color:var(--ink)}
+button.primary{background:var(--gold);border-color:var(--gold);color:#101624}
+button.opt{text-align:left;font-weight:500;font-size:17px;width:100%}
+button.opt[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--raise);border-radius:8px;padding:14px}
+button.lk{background:none;border:0;padding:0;margin-top:2px;color:var(--gold);font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer}
+button.kpi{text-align:left;font:inherit;color:var(--ink);border:1px solid var(--line);cursor:pointer;width:100%;font-weight:400}
+button.kpi:hover{border-color:var(--gold)}
+.kpi .ver{display:block;margin-top:8px;font-size:13px;font-weight:600;color:var(--gold)}
+#modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(5,8,14,.82);padding:16px;overflow-y:auto}
+#modal.on{display:flex;align-items:flex-start;justify-content:center}
+.mcard{background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:22px;max-width:620px;width:100%;margin:6vh 0;display:flex;flex-direction:column;gap:12px}
+.mcard h3{font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:6px}
+.kpi small{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.kpi b{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.2}
+.kpi em{font-style:normal;font-size:13px;color:var(--mut)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);text-align:left;font-weight:600}
+th,td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;padding-right:16px}
+td:last-child,th:last-child{padding-right:0}
+td input[type=text]{width:88px;padding:8px 10px;text-align:right}
+.bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(120px,170px) 1fr auto;gap:12px;align-items:center;font-size:15px}
+.track{height:16px;background:var(--raise);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--gold);border-radius:4px}
+.fill.neg{background:var(--warn)} .fill.pos{background:var(--good)}
+.calc{font-family:var(--display);font-size:21px;line-height:1.5}
+.calc b{color:var(--gold);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid}
+.chip.a{color:var(--warn);border-color:var(--warn)} .chip.o{color:var(--good);border-color:var(--good)} .chip.n{color:var(--mut);border-color:var(--line)}
+ol.q{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:8px}
+ol.q li::marker{color:var(--gold);font-weight:700}
+.note{font-size:15px;color:var(--mut)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+svg text{font-family:var(--body)}
+.hide{display:none!important}
+@media (max-width:640px){table.inputs thead{display:none}table.inputs tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}table.inputs td{border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:4px}table.inputs td:first-child{grid-column:1/-1}table.inputs td::before{content:attr(data-l);font-size:13px;color:var(--mut)}table.inputs td input[type=text]{width:100%;text-align:left}}
+@media (max-width:480px){body{font-size:17px}.card{padding:16px}.barrow{grid-template-columns:1fr auto}.barrow>span:first-child{grid-column:1/-1;margin-bottom:-6px}}
+@media print{header.top,.foot,button{display:none!important}body{background:#fff;color:#000}.card{border-color:#999;background:#fff}.kpi{background:#f2f2f2}.eyebrow,.card h3,.frase i{color:#6b4c00}.lead,.note,.kpi small,.kpi em,th,label.f{color:#333}}
+@media (prefers-reduced-motion:no-preference){.fill{transition:width .25s}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <div class="brand"><b>Mesa de avaliação</b><span id="regua-top"></span></div>
+  <nav id="nav" aria-label="Sessões"></nav>
+  <nav id="sub" class="sub" aria-label="Análises da sessão"></nav>
+</div></header>
+<main id="app"></main>
+<div id="modal"></div>
+
+<script>
+/* ---------- conteúdo fixo ---------- */
+const BASE=['guia','dados','comparar','glossario'];
+const LENTES=[['inicio','Guia',BASE],['l1','Capital',['cofre','crescimento','licoes1']],['l2','Tempo',['tempo','fila','licoes2']],['l3','Quem financia',['mapa','prazo','divida','licoes3']],['l4','Risco',['relogios','protecao','bancos','licoes4']],['l5','Compras',['compras','licoes5']],['l6','Decisão',['regua','painel','licoes6']],['rx','Raio X',['raiox']],['resumo','Parecer',['resumo']]];
+const SESS=[['inicio','Guia',BASE],['s1','Sessão 1 · Capital',['cofre','tempo','fila','regua','crescimento','licoes1']],['s2','Sessão 2 · Risco',['relogios','protecao','bancos','licoes2']],['s3','Sessão 3 · Quem financia',['mapa','prazo','divida','painel','licoes3']],['s4','Sessão 4 · Compras',['compras','licoes4']],['rx','Raio X',['raiox']],['resumo','Parecer',['resumo']]];
+const NOME={compras:'D1 · Compras',licoes4:'Lições da sessão',licoes1:'Lições da sessão',licoes2:'Lições da sessão',licoes3:'Lições da sessão',comparar:'Exemplos reais',dados:'Dados da empresa',cofre:'1 · Cofre',tempo:'2 · Tempo',fila:'3 · Fila',regua:'4 · Régua',crescimento:'5 · Crescimento',relogios:'B1 · Dois relógios',protecao:'B2 · Proteção',bancos:'B3 · Bancos',mapa:'C1 · Quem financia',prazo:'C2 · Prazo',divida:'C3 · Dívida',painel:'C4 · Painel',resumo:'Resumo'};
+
+const BLOCO={cofre:'A',tempo:'A',fila:'A',regua:'A',crescimento:'A',relogios:'B',protecao:'B',bancos:'B',mapa:'C',prazo:'C',divida:'C',painel:'C',compras:'D'};
+const L={
+ cofre:{n:1,cod:'A1',ponte:'Margem e capital empregado: a premissa de capital por real de receita.',frase:'Quem desenha a cadeia decide o tamanho do cofre.',
+  lead:'O cofre é o capital empregado: estoque, mais contas a receber, menos fornecedores, mais ativo fixo. O retorno sobre ele (ROCE) é margem vezes giro, e o tamanho do cofre vem do produto e da promessa feita ao cliente.',
+  q:['Que promessa ao cliente este capital sustenta: prazo, variedade ou disponibilidade? O cliente paga por ela?','Onde está o capital (ativo fixo, estoque ou prazo ao cliente) e que decisão de desenho criou cada parcela?','Os comparáveis usados vendem o mesmo tipo de produto e fazem a mesma promessa?']},
+ tempo:{n:2,cod:'A2',ponte:'A premissa de dias de estoque no capital de giro.',frase:'Só há dois jeitos de reduzir estoque: vender menos ou esperar menos.',
+  lead:'Estoque é produto esperando. Em reais, é o custo das vendas por dia vezes os dias de espera. Há cinco esperas sob a mesma palavra, cada uma criada por uma decisão e por uma área diferente.',
+  q:['A redução de dias projetada vem de qual das cinco esperas?','Quem é o dono dessa espera, e o que essa área vai fazer de diferente?','Quanto do estoque é obsoleto, e por quanto ele sairia se fosse vendido hoje?']},
+ fila:{n:3,cod:'ver C1 e C2',ponte:'A qualidade da melhora do capital de giro: o que veio de prazo não se repete e pode custar margem.',frase:'Trocar quem paga a fila não encurta a fila.',
+  lead:'O capital de giro melhora de dois jeitos. Um encurta a espera da mercadoria. O outro mantém a espera e muda quem a financia, e quem financia cobra ao seu próprio custo de capital.',
+  q:['Da melhora de capital de giro, quanto veio de dias de estoque e quanto de dias de fornecedor?','Qual é o custo de capital de quem passou a financiar a espera, e por onde ele cobra?','Existe programa de risco sacado? Como está classificado no balanço, e como o credor o enxerga?']},
+ regua:{n:4,cod:'A3',ponte:'Capital entra uma vez no fluxo; custo ou ganho entra todo ano e no valor terminal.',frase:'Capital vale um por um; lucro recorrente vale cinco por um.',
+  lead:'Capital liberado entra no caixa uma vez. Lucro a mais, ou a menos, repete-se todo ano. A régua põe os dois na mesma base, com o custo de capital e o imposto desta empresa.',
+  q:['A decisão libera capital uma vez ou muda o lucro de todo ano? As duas coisas foram somadas na mesma base?','Quanto lucro recorrente foi sacrificado por real de capital liberado?','O capital liberado tem meta, dono e data de revisão, ou pode voltar em dois anos?']},
+ crescimento:{n:5,cod:'A4',ponte:'A premissa de crescimento: só acrescenta valor se o capital novo render mais do que custa.',frase:'Uma empresa pode crescer, lucrar e ficar mais pobre.',
+  lead:'Crescer exige capital novo. O crescimento cria valor quando o retorno desse capital novo supera o custo de capital, e o retorno médio da empresa pode esconder isso por anos.',
+  q:['Quanto capital, fixo e de giro, cada real de receita nova exige? Esse número está na projeção?','Qual foi o retorno incremental das últimas expansões, separado do retorno médio?','O que na operação permitiria crescer com menos capital por unidade: formato, estoque de abertura, prazo?']}
+};
+Object.assign(L,{
+ relogios:{cod:'B1',sess:2,frase:'Onde estão as maiores janelas de exposição da cadeia, em dias?',
+  lead:'Cada item crítico tem dois relógios: o tempo para recuperar o fornecimento e o tempo que a empresa sobrevive sem ele. A janela é a diferença, quando positiva. O episódio é a janela em reais: dias × receita por dia da linha afetada × margem de contribuição.',
+  ponte:'O fluxo de caixa do ano ruim, que a projeção pela média não mostra. É a base de um cenário de estresse.',
+  q:['Qual fornecedor, instalação ou sistema, se parasse amanhã, levaria mais tempo para substituir do que o estoque dura?','A maior janela está onde ocorreu o último incidente, ou em outro lugar?','Algum corte recente de estoque encurtou o tempo de sobrevivência sem que alguém medisse a janela?']},
+ protecao:{cod:'B2',sess:2,frase:'A proteção vale o que custa, mesmo na estimativa mais baixa de risco?',
+  lead:'Toda proteção evita, adia ou compensa a perda, e tem um custo que se repete todo ano. A conta devolve uma frequência: a proteção se paga se a parada ocorrer ao menos uma vez a cada N anos. A decisão boa não depende de acertar a probabilidade.',
+  ponte:'Um custo recorrente, que reduz a margem projetada, contra uma perda evitada.',
+  q:['A proteção proposta evita, adia ou compensa a perda? Quantos dias de janela ela elimina?','Qual é o histórico de paradas da empresa e do setor que sustenta a estimativa de frequência?','Existe proteção mais barata por dia de janela eliminado, como padronizar o item na origem?']},
+ bancos:{cod:'B3',sess:2,frase:'Uma parada típica caberia na folga da empresa com os bancos?',
+  lead:'A média esconde o ano da parada. Nesse ano, o EBITDA cai pelo valor do episódio e a relação dívida ÷ EBITDA sobe. Se passar do limite contratual, a operação atravessa a linha e vira um problema de dívida.',
+  ponte:'O risco de dívida que a média não mostra: o ano ruim é o ano em que o banco reavalia a linha.',
+  q:['Qual é o limite contratual de dívida ÷ EBITDA, e qual a folga hoje, em reais de EBITDA?','O que acontece se o limite for rompido: taxa maior, garantia adicional, vencimento antecipado?','As proteções em discussão reduzem o episódio o suficiente para caber na folga?']},
+ mapa:{cod:'C1',sess:3,frase:'Quem financia a cadeia hoje, e a que custo cada um?',
+  lead:'Todo real parado na cadeia é financiado por algum elo, ao custo do dinheiro desse elo. A cadeia paga menos quando o real fica com quem o tem mais barato, e o preço entre os elos paga quem carrega.',
+  ponte:'O custo de capital da cadeia e o preço de compra: um elo caro cobra a espera no preço.',
+  q:['Quantos dias cada elo carrega, e quanto custa o dinheiro de cada um?','Os fornecedores que mais financiam a empresa são os que têm o dinheiro mais caro?','O prazo dado aos clientes está no preço, ou é um financiamento que ninguém cobra?']},
+ prazo:{cod:'C2',sess:3,frase:'Pagar os fornecedores mais tarde cria valor, ou só empurra o custo para eles?',
+  lead:'Prazo é empréstimo. Alongar o prazo transfere capital para o fornecedor, que passa a financiá-lo ao custo do dinheiro dele. A conta é feita grupo a grupo, e o resultado depende de quanto desse custo volta no preço.',
+  ponte:'A margem futura: o capital liberado entra uma vez, o repasse de preço reduz o lucro todo ano. E há o risco, se o fornecedor for de fonte única.',
+  q:['Quais grupos de fornecedores têm o dinheiro mais caro que o da empresa? O prazo foi alongado também para eles?','Há programa com banco? De onde vem o ganho dele, e quem fica com a diferença de taxa?','Algum fornecedor apertado pelo prazo é de fonte única? (Volte à análise B1.)']},
+ divida:{cod:'C3',sess:3,frase:'Alguma parte da linha de fornecedores é, na prática, dívida?',
+  lead:'Quando um banco entra entre a empresa e o fornecedor, ou o prazo fica muito acima do usual do setor, o credor pode ler parte da conta de fornecedores como dívida. Vale calcular os indicadores nas duas leituras.',
+  ponte:'A dívida líquida que se subtrai do valor do acionista, e o retorno sobre o capital empregado sem o financiamento da cadeia.',
+  q:['A quem a empresa deve, de fato: ao fornecedor ou ao banco?','Até quando? O prazo com o banco é maior do que o prazo original com o fornecedor?','O que acontece se o banco sair do programa de uma hora para outra?']},
+ painel:{cod:'C4',sess:3,frase:'Que painel o Conselho deveria ver para ligar operação e capital?',
+  lead:'O Conselho só enxerga o que o painel mostra. Um bom painel tem indicadores de quatro frentes, ligados por causa e efeito: quem financia, financeira, operacional e de processo. Escolha quatro entre dez.',
+  ponte:'A governança das premissas do valuation: cada indicador vigia uma premissa.',
+  q:['Os indicadores do painel atual distinguem uma fila que encurtou de uma fila que mudou de mãos?','Qual indicador de processo antecipa o problema, antes de ele chegar ao resultado?','Os bônus das áreas incluem o capital que a decisão de cada uma prende?']}});
+Object.assign(L,{compras:{cod:'D1',sess:4,frase:'A estratégia de compras desta categoria cria valor?',
+ lead:'Compras ganha de dois jeitos: pagando menos, o que se repete todo ano, ou reduzindo o dinheiro parado em prazo e em estoque, o que acontece uma vez. A conta converte os dois em valor criado por ano e mostra de qual alavanca ele vem.',
+ ponte:'A margem projetada (saving e preço do prazo) e o capital de giro (prazo e estoque), com cada efeito na linha certa: o que se repete e o que entra uma vez.',
+ q:['O saving negociado é de preço, ou veio junto com prazo, lote maior ou frete que aparecem em outra linha?','Qual é o preço do prazo: o desconto à vista perdido, a cotação em duas condições ou o custo de financiamento do fornecedor?','A categoria tem fornecedor de fonte única? Quanto custa protegê-la, e quanto custaria uma parada?']}});
+const IND=[['Capital de giro total','x','Cai tanto quando a fila encurta quanto quando muda de mãos. Não distingue desenho de financiamento.'],
+ ['Prazo médio de pagamento, comparado ao do setor','q','Mostra se a melhora do capital de giro veio de esticar prazo.'],
+ ['Preço médio de compra','x','Premia o comprador pelo preço e ignora o prazo e o capital que o lote prende.'],
+ ['Dívida ÷ EBITDA nas duas leituras','f','A distância até o limite, pelo número que o credor usaria.'],
+ ['Ciclo de caixa, por componente','o','Mostra qual espera mudou: estoque, recebimento ou pagamento.'],
+ ['EBITDA do trimestre','x','Não se altera quando a fila muda de mãos nem quando a exposição cresce.'],
+ ['Parcela das contas a pagar em programas com bancos','q','Mostra quanto do financiamento da cadeia depende de um banco.'],
+ ['Janela de exposição dos fornecedores críticos, em dias','o','Liga o capital ao risco: é o indicador da Sessão 2.'],
+ ['Custo do dinheiro dos fornecedores de fonte única','p','Antecipa o problema: fornecedor apertado é o primeiro a parar.'],
+ ['Faturas contestadas pelos clientes','p','Antecipa o recebimento que atrasa por erro da própria empresa.']];
+const FRENTE={q:'Quem financia',f:'Financeira',o:'Operacional',p:'Processo',x:'Armadilha'};
+const FORMAS=[['ciclo','De ciclo','Tamanho do lote e frequência de pedido','Compras e produção'],['transito','Em trânsito','Distância do fornecedor e modal','Compras e logística'],['seg','De segurança','Nível de serviço prometido; precisão da previsão','Planejamento e comercial'],['antec','De antecipação','Produzir antes de um pico conhecido','Planejamento de produção'],['obs','Obsoleto','Portfólio, previsão, ciclo de vida','Comercial e planejamento']];
+const EXEMPLO={exemplo:true,nome:'Distribuidora Exemplo S.A.',
+ cur:{rec:1200,cmv:900,ebit:96,est:222,cr:164,forn:148,fixo:300},
+ prev:{rec:1050,cmv:787,ebit:89,est:194,cr:144,forn:86,fixo:250},
+ wacc:12,imp:34,comp:{margem:15,giro:1.1},
+ guess:{},formas:{ciclo:30,transito:15,seg:25,antec:0,obs:10},meta:20,
+ sup:{taxa:20,rep:100},dec:{nome:'Alongar o prazo dos fornecedores',lib:90,inv:0,lucro:-18,anos:0},
+ grow:{cap:null,lucro:null},notes:{},modo:'lentes',
+ fin:{ebitda:130,divida:290,limite:2.5,romp:6},
+ itens:[{nome:'Centro de distribuição único',rec:45,sob:15,rd:3.3,mc:25},{nome:'Linha importada, fornecedor único',rec:90,sob:35,rd:0.9,mc:30},{nome:'Sistema de pedidos',rec:5,sob:1,rd:3.3,mc:25},{}],
+ prot:{item:0,nome:'Contrato com operador logístico de contingência',tipo:'adia',custo:1.2,inv:0,dias:20,fBaixa:30,fAlta:7},
+ elos:{cli:25},prog:14,grupos:[{nome:'Multinacionais',share:50,taxa:8,dias:20,banco:false},{nome:'Fornecedores médios',share:30,taxa:18,dias:20,banco:false},{nome:'Fornecedores pequenos',share:20,taxa:28,dias:20,banco:false}],
+ sacado:{saldo:40,setor:45},compras:{i:0,cats:[{nome:'Linha importada',spend:250,direto:true,quad:'Estratégico',saving:3,dpo:20,precoPrazo:0.8,estoque:-5,custoProt:1.2,prejParada:24.8}]},painel:[],tf:{decisao:'',sel:{},hip:''}};
+const REAIS={
+ ambev:{nome:'Ambev',setor:'Bebidas',cur:{rec:88242,cmv:42864,ebit:22674,est:10520,cr:6352,forn:24056,fixo:38687},prev:{rec:89453,cmv:43615,ebit:21903,est:11690,cr:6270,forn:25551,fixo:42701},fin:{ebitda:29506,divida:-16933},
+  fonte:'Release de resultados do 4T25 e de 2025, de 12/02/2026',url:'https://api.mziq.com/mzfilemanager/v2/d/c8182463-4b7e-408c-9d0f-42797662435e/1a1e8efd-a3e3-5748-b60d-136136626c2e?origin=2',
+  notas:['Lucro operacional normalizado.','Fornecedores: contas a pagar do circulante e do não circulante, somadas.','Ativo fixo: imobilizado e intangível, sem o ágio (R$ 41.538 mi em 2025).','A empresa tem caixa líquido de R$ 16.933 mi; por isso a dívida líquida aparece negativa.']},
+ weg:{nome:'WEG',setor:'Bens de capital',cur:{rec:40804,cmv:27122,ebit:7999,est:9911,cr:7837,forn:2789,fixo:14297},prev:{rec:37987,cmv:25173,ebit:7691,est:9904,cr:7394,forn:3778,fixo:12754},fin:{ebitda:9000,divida:-2652},
+  fonte:'Release de resultados do 4T25, de 25/02/2026',url:'https://api.mziq.com/mzfilemanager/v2/d/50c1bd3e-8ac6-42d9-884f-b9d69f690602/e93d71d4-7174-addd-7179-527d63dc51ce?origin=2',
+  notas:['Lucro operacional calculado: EBITDA menos depreciação e amortização. O release não traz essa linha.','Ativo fixo: imobilizado e intangível, sem direito de uso.','A empresa tem caixa líquido de R$ 2.652 mi; por isso a dívida líquida aparece negativa.']},
+ rd:{nome:'RD Saúde',setor:'Farmácias',cur:{rec:44250,cmv:31293,ebit:2332,est:9576,cr:3401,forn:6923,fixo:4994},prev:{rec:38872,cmv:27315,ebit:2083,est:8407,cr:2667,forn:5825,fixo:4708},fin:{ebitda:3375,divida:4174},
+  fonte:'Release de resultados do 4T25, de 03/03/2026',url:'https://investidor10.com.br/acoes/link_comunicado/RADL3/32839',
+  notas:['Lucro operacional e EBITDA ajustados, antes do IFRS 16 (sem os arrendamentos das lojas no balanço).','Fornecedores conforme o balanço do release.','Dívida líquida ajustada, a mesma que a empresa usa no indicador de 1,2× o EBITDA.','Ativo fixo: imobilizado e intangível.']},
+ assai:{nome:'Assaí',setor:'Atacarejo',cur:{rec:77307,cmv:64243,ebit:2817,est:7504,cr:3056,forn:11437,fixo:18275},prev:{rec:73819,cmv:61582,ebit:3073,est:7127,cr:2210,forn:10709,fixo:18747},fin:{ebitda:4432,divida:11339},sacado:{saldo:990},
+  fonte:'Release de resultados do 4T25 e de 2025',url:'https://api.mziq.com/mzfilemanager/v2/d/ec14f0ab-c5d4-4b12-a413-b6cc7475ed98/8c5ea83a-f5fc-f241-2850-0b0e49b50600?origin=2',
+  notas:['Lucro operacional e EBITDA antes do IFRS 16; balanço divulgado depois do IFRS 16, sem incluir aqui o direito de uso.','Dívida líquida somada aos recebíveis descontados, como a empresa calcula a alavancagem (2,56×).','Saldo em programa com banco: linha "Fornecedores – Convênios" do balanço, que a empresa não trata como dívida.','Ativo fixo: imobilizado e intangível.']},
+ mrv:{nome:'MRV&Co',setor:'Construção',cur:{rec:10906,cmv:7706,ebit:201,est:8891,cr:7847,forn:4256,fixo:5783},prev:{rec:9009,cmv:6633,ebit:434,est:8664,cr:6703,forn:4247,fixo:7759},fin:{ebitda:453,divida:6335},
+  fonte:'Demonstrações financeiras consolidadas de 31/12/2025',url:'https://api.mziq.com/mzfilemanager/v2/d/4b56353d-d5d9-435f-bf63-dcbf0a6c25d5/e64805ee-b6c4-24b3-0e24-05b39cf5d53a?origin=2',
+  notas:['Consolidado, com a operação nos Estados Unidos (Resia), que pesa no resultado.','Estoque: imóveis a comercializar, circulante e não circulante, o que inclui terrenos.','Contas a receber: clientes por incorporação (curto e longo prazo) e por serviços.','Fornecedores: fornecedores mais contas a pagar por aquisição de terrenos (R$ 3.391 mi em 2025).','Ativo fixo: imobilizado, intangível e propriedades para investimento, inclusive as mantidas para venda.','EBITDA e dívida líquida calculados a partir das demonstrações; diferem dos indicadores ajustados que a empresa divulga.']}};
+const VAZIO={modo:'lentes',exemplo:false,nome:'',cur:{},prev:{},wacc:12,imp:34,comp:{},guess:{},formas:{},meta:20,sup:{taxa:20,rep:100},dec:{nome:'',anos:0},grow:{cap:null,lucro:null},notes:{},fin:{},itens:[{},{},{},{}],prot:{item:0,nome:'',tipo:'',fBaixa:30,fAlta:7},elos:{cli:25},prog:14,grupos:[{},{},{}],sacado:{},compras:{i:0,cats:[{direto:true}]},painel:[],tf:{decisao:'',sel:{},hip:''}};
+
+/* ---------- estado ---------- */
+let S=JSON.parse(JSON.stringify(EXEMPLO));
+try{const t=localStorage.getItem('mesa-avaliacao-v2');if(t){const o=JSON.parse(t);if(o&&o.cur){S=Object.assign(JSON.parse(JSON.stringify(VAZIO)),o);if(!S.compras||!S.compras.cats||!S.compras.cats.length)S.compras={i:0,cats:[{direto:true}]}}}}catch(e){}
+function save(){try{localStorage.setItem('mesa-avaliacao-v2',JSON.stringify(S))}catch(e){}}
+
+/* ---------- contas (funções puras) ---------- */
+const N=v=>(typeof v==='number'&&isFinite(v))?v:NaN;
+function ano(y){const cap=N(y.est)+N(y.cr)+N(y.fixo)-N(y.forn);const dia=N(y.cmv)/365,rdia=N(y.rec)/365;
+ return{cap,margem:N(y.ebit)/N(y.rec),giro:N(y.rec)/cap,roce:N(y.ebit)/cap,dia,rdia,dio:N(y.est)/dia,dso:N(y.cr)/rdia,dpo:N(y.forn)/dia}}
+function fator(w,t,n){w=w/100;t=t/100;return n>0?(1-t)*(1-Math.pow(1+w,-n))/w:(1-t)/w}
+function calc(S){
+ const c=ano(S.cur),p=ano(S.prev),w=S.wacc/100,t=S.imp/100,f=fator(S.wacc,S.imp,0);
+ const hasC=isFinite(c.cap)&&isFinite(c.roce)&&c.cap>0, hasP=isFinite(p.cap)&&isFinite(p.roce)&&p.cap>0;
+ const o={c,p,w,t,f,hasC,hasP,alert:{}};
+ // 1 cofre
+ const cm=N(S.comp.margem)/100,cg=N(S.comp.giro);o.comp=isFinite(cm)&&isFinite(cg)&&cg>0?{margem:cm,giro:cg,roce:cm*cg}:null;
+ o.maior=hasC?[['fixo',S.cur.fixo],['est',S.cur.est],['cr',S.cur.cr]].sort((a,b)=>b[1]-a[1])[0][0]:null;
+ o.compLonge=!!(o.comp&&hasC&&(o.comp.giro/c.giro>=1.5||o.comp.giro/c.giro<=1/1.5));
+ o.giroSobeMargemCai=!!(hasC&&hasP&&c.giro>p.giro*1.05&&c.margem<p.margem-0.005);
+ o.alert.cofre=o.compLonge||o.giroSobeMargemCai;
+ // 2 tempo
+ let soma=0;FORMAS.forEach(([k])=>soma+=(N(S.formas[k])||0));o.somaFormas=soma;o.semExpl=hasC?c.dio-soma:NaN;
+ o.carrego=hasC?S.cur.est*(w+0.05):NaN;o.metaRS=hasC?S.cur.est*S.meta/100:NaN;
+ o.segRS=(N(S.formas.seg)||0)*c.dia;o.obsDias=N(S.formas.obs)||0;
+ o.alert.tempo=!!(hasC&&soma>0&&(o.semExpl>c.dio*0.15||o.obsDias>=c.dio*0.10));
+ // 3 fila
+ if(hasC&&hasP){o.eEst=(p.dio-c.dio)*c.dia;o.eCr=(p.dso-c.dso)*c.rdia;o.eForn=(c.dpo-p.dpo)*c.dia;
+  o.ciclo=c.dio+c.dso-c.dpo;o.cicloP=p.dio+p.dso-p.dpo;
+  const arr=[['est',o.eEst],['cr',o.eCr],['forn',o.eForn]].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  o.maiorFila=Math.abs(arr[0][1])<c.cap*0.02?'nada':arr[0][0];
+  o.repasse=Math.max(o.eForn,0)*S.sup.taxa/100*S.sup.rep/100;o.repasseVP=o.repasse*f;
+  o.alert.fila=o.eForn>c.cap*0.02&&o.eEst<o.eForn*0.5;}
+ // 4 régua
+ const d=S.dec,fn=fator(S.wacc,S.imp,N(d.anos)||0);o.fn=fn;
+ o.decOK=isFinite(N(d.lucro))&&(isFinite(N(d.lib))||isFinite(N(d.inv)));
+ o.liq=(N(d.lib)||0)-(N(d.inv)||0);o.vp=(N(d.lucro)||0)*fn;o.valor=o.liq+o.vp;
+ o.alert.regua=o.decOK&&o.valor<0;
+ // 5 crescimento
+ const dc=S.grow.cap!=null?S.grow.cap:(hasC&&hasP?c.cap-p.cap:NaN), dl=S.grow.lucro!=null?S.grow.lucro:(hasC&&hasP?S.cur.ebit-S.prev.ebit:NaN);
+ o.dc=dc;o.dl=dl;o.ri=dl/dc;o.riAT=o.ri*(1-t);o.aluguel=dc*w;o.lucroAT=dl*(1-t);o.criado=o.lucroAT-o.aluguel;
+ o.dRec=hasC&&hasP?S.cur.rec-S.prev.rec:NaN;o.capPorVenda=dc/o.dRec;
+ o.growOK=isFinite(dc)&&isFinite(dl);o.roceCai=!!(hasC&&hasP&&S.cur.ebit>S.prev.ebit&&c.roce<p.roce-0.002);
+ o.semCapNovo=o.growOK&&(dc<=0||(hasC&&dc<c.cap*0.01));o.alert.crescimento=o.growOK&&!o.semCapNovo&&(o.riAT<w||o.roceCai);
+ // B1 dois relógios
+ o.its=S.itens.map((it,i)=>{const ok=!!(it&&it.nome&&isFinite(N(it.rec))&&isFinite(N(it.sob))&&isFinite(N(it.rd))&&isFinite(N(it.mc)));
+  const jan=ok?Math.max(it.rec-it.sob,0):0;return{i,ok,nome:it&&it.nome,jan,dia:ok?it.rd*it.mc/100:0,epi:ok?jan*it.rd*it.mc/100:0}});
+ o.itsOK=o.its.filter(x=>x.ok);o.maiorItem=o.itsOK.length?o.itsOK.slice().sort((a,b)=>b.epi-a.epi)[0]:null;
+ o.maiorJan=o.itsOK.length?o.itsOK.slice().sort((a,b)=>b.jan-a.jan)[0]:null;
+ o.alert.relogios=!!(o.maiorItem&&o.maiorItem.epi>0&&(!hasC||o.maiorItem.epi>=S.cur.ebit*0.10));
+ // B2 proteção
+ const pr=S.prot,pit=o.its[pr.item]&&o.its[pr.item].ok?o.its[pr.item]:null;o.pit=pit;
+ o.pDias=pit?Math.min(N(pr.dias)||0,pit.jan):0;o.pEvit=pit?o.pDias*pit.dia:0;o.pCusto=(N(pr.custo)||0)+(N(pr.inv)||0)/f;
+ o.protOK=!!(pit&&o.pEvit>0&&o.pCusto>0);o.pN=o.pEvit/o.pCusto;o.pPorDia=o.pCusto/o.pDias;
+ o.pBaixa=o.pEvit/(N(pr.fBaixa)||30)-o.pCusto;o.pAlta=o.pEvit/(N(pr.fAlta)||7)-o.pCusto;
+ o.alert.protecao=o.protOK&&o.pBaixa<0;
+ // B3 bancos
+ const fi=S.fin;o.finOK=N(fi.ebitda)>0&&N(fi.divida)>=0&&N(fi.limite)>0;
+ if(o.finOK){o.rel=fi.divida/fi.ebitda;o.ebMin=fi.divida/fi.limite;o.folga=fi.ebitda-o.ebMin;o.epiB=o.maiorItem?o.maiorItem.epi:NaN;
+  o.ebRuim=fi.ebitda-o.epiB;o.relRuim=fi.divida/o.ebRuim;o.rompe=isFinite(o.epiB)&&o.epiB>o.folga;o.rompEsp=(N(fi.romp)||0)/(N(pr.fAlta)||7);}
+ o.alert.bancos=!!(o.finOK&&(o.folga<0||o.rompe));
+ // C1 mapa
+ const tf=S.sup.taxa/100,tc=(N(S.elos.cli)||25)/100;o.tf=tf;o.tc=tc;
+ if(hasC){o.filaRS=S.cur.est+S.cur.cr;o.shareForn=S.cur.forn/o.filaRS;o.empRS=o.filaRS-S.cur.forn;
+  o.cForn=S.cur.forn*tf;o.cEmp=o.empRS*w;o.extra=S.cur.forn*(tf-w);o.mapaFx=o.shareForn>2/3?'c':o.shareForn>=1/3?'b':'a';
+  o.dpoSobe=hasP?c.dpo-p.dpo:0;}
+ o.alert.mapa=!!(hasC&&tf>w&&o.dpoSobe>=5);
+ // C2 prazo
+ o.grs=S.grupos.map((g,i)=>{const ok=!!(g&&g.nome&&N(g.share)>0&&isFinite(N(g.taxa))&&N(g.dias)>0&&hasC);if(!ok)return{i,ok:false};
+  const cap=g.dias*c.dia*g.share/100,te=(g.banco?Math.min(g.taxa,N(S.prog)||14):g.taxa)/100,custo=cap*te;
+  return{i,ok,nome:g.nome,cap,te,custo,ganho:cap*w,saldo:cap*(w-te),vp:cap-custo*f,banco:!!g.banco&&(N(S.prog)||14)<g.taxa}});
+ o.grOK=o.grs.filter(x=>x.ok);o.gCap=o.grOK.reduce((a,x)=>a+x.cap,0);o.gCusto=o.grOK.reduce((a,x)=>a+x.custo,0);
+ o.gReg=r=>o.gCap-r*o.gCusto*f;o.gPior=o.grOK.filter(x=>x.vp<0);
+ o.alert.prazo=o.grOK.length>0&&(o.gPior.length>0||o.gReg(0.5)<0);
+ // C3 dívida
+ const sc=S.sacado;o.acima=hasC&&isFinite(N(sc.setor))?Math.max(c.dpo-sc.setor,0)*c.dia:0;
+ o.parcela=N(sc.saldo)>0?sc.saldo:o.acima;o.parcOrig=N(sc.saldo)>0?'saldo no programa':'dias acima do prazo usual do setor';
+ o.divOK=hasC&&o.parcela>0;
+ if(o.divOK){o.capAj=c.cap+o.parcela;o.roceAj=S.cur.ebit/o.capAj;if(o.finOK){o.divAj=fi.divida+o.parcela;o.relAj=o.divAj/fi.ebitda;o.foraAj=o.relAj>fi.limite;}}
+ o.alert.divida=!!(o.divOK&&((o.finOK&&o.foraAj)||(c.roce-o.roceAj)>=0.01));
+ // D1 compras
+ o.cats=((S.compras&&S.compras.cats)||[]).map(x=>impactoCat(x,o));o.cp=o.cats[Math.min((S.compras&&S.compras.i)||0,o.cats.length-1)]||{ok:false};
+ o.alert.compras=!!(o.cp.ok&&o.cp.temAlav&&(o.cp.dV<0||(o.cp.taxa!==null&&o.cp.taxa>o.cp.taxaLim)||(o.cp.prazoGratis&&o.cp.maior==='prazo')));
+ // C4 painel
+ const sel=(S.painel||[]).map(i=>IND[i]);o.traps=sel.filter(x=>x[1]==='x');o.frentes=[...new Set(sel.filter(x=>x[1]!=='x').map(x=>x[1]))];
+ o.alert.painel=S.painel.length===4&&(o.traps.length>0||o.frentes.length<3);
+ return o}
+
+/* ---------- formatação ---------- */
+const nf=(v,d=0)=>isFinite(v)?(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−'):'—';
+const pc=(v,d=1)=>isFinite(v)?nf(v*100,d)+'%':'—';
+const mi=(v,d=0)=>isFinite(v)?'R$ '+nf(v,Math.abs(v)>=1000?0:d)+' mi':'—';
+const sg=(v,d=0)=>isFinite(v)?(v>=0.5*Math.pow(10,-d)?'+':'')+nf(v,d):'—';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const val=v=>(v==null||!isFinite(v))?'':String(v).replace('.',',');
+function parse(s){s=String(s).trim().replace(/\s/g,'').replace(/−/g,'-');if(s==='')return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)?v:null}
+function getp(o,path){return path.split('.').reduce((a,k)=>a==null?a:a[k],o)}
+function setp(o,path,v){const ks=path.split('.');const last=ks.pop();const t=ks.reduce((a,k)=>(a[k]=a[k]||{}),o);t[last]=v}
+
+/* ---------- peças de tela ---------- */
+const inp=(path,label,hint)=>`<label class="f" for="i-${path}">${label}<input type="text" inputmode="decimal" id="i-${path}" data-k="${path}" value="${val(getp(S,path))}" autocomplete="off">${hint?`<span class="note">${hint}</span>`:''}</label>`;
+const kpi=(l,v,s)=>{const ex=(EXPLICA[view()]||{})[l];return ex?`<button class="kpi" data-ex="${l}"><small>${l}</small><b class="num">${v}</b>${s?`<br><em>${s}</em>`:''}<span class="ver">Ver a conta</span></button>`:`<div class="kpi"><small>${l}</small><b class="num">${v}</b>${s?`<br><em>${s}</em>`:''}</div>`};
+function guess(key,pergunta,opts){const g=S.guess[key];
+ return `<section class="card gold"><h3>Antes de ver a conta</h3><p>${pergunta}</p><p class="note">Estime de cabeça, com os números que estão na tela. A conta aparece depois da escolha.</p><div class="opts">${opts.map(([v,t])=>`<button class="opt" data-g="${key}" data-v="${v}" aria-pressed="${g===v}">${t}</button>`).join('')}</div></section>`}
+function numeros(titulo,cols,rows,nota){return `<section class="card"><h3>${titulo}</h3><div class="tw"><table>${cols?`<thead><tr><th></th>${cols.map(c=>`<th class="r">${c}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="r num"><b>${v}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>${nota?`<p class="note">${nota}</p>`:''}</section>`}
+function veredito(ok,txt){return `<section class="card ${ok?'ok':'alert'}"><h3>${ok?'Seu palpite bateu':'A conta diz outra coisa'}</h3><p>${txt}</p></section>`}
+function alerta(on,txt,okTxt){return on?`<section class="card alert"><h3>Sinal de alerta aceso</h3><p>${txt}</p></section>`:`<section class="card ok"><h3>Sem alerta nesta leitura</h3><p>${okTxt}</p></section>`}
+function perguntas(k){return `<section class="card gold"><h3>Ponte com o valuation</h3><p>${L[k].ponte}</p></section><section class="card"><h3>O que perguntar à gestão</h3><ol class="q">${L[k].q.map(x=>`<li>${x}</li>`).join('')}</ol>
+ <label class="f" for="n-${k}">Suas anotações sobre a empresa<textarea id="n-${k}" data-note="${k}">${esc(S.notes[k]||'')}</textarea></label></section>${passo(k)}`}
+const avisoReal=()=>S.real?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">Exemplo com dados públicos de ${esc(S.real.nome)}${S.real.alterado?', alterados nesta mesa':''}. Custo de capital e imposto são hipóteses do seminário. Um alerta aceso é o resultado mecânico da conta, e não uma avaliação da empresa.</p>`:'';
+function cabeca(k){const l=L[k];if(S.modo!=='sessoes'){const gi=LENTES.findIndex(g=>g[2].includes(k));return `<div class="eyebrow">Lente ${gi} · ${LENTES[gi][1]} · ${nome(k)}</div><h1>${l.frase}</h1>${TEO[k]?'':'<p class="lead">'+l.lead+'</p>'}${avisoReal()}${teoria(k)}`}
+ if(l.sess)return `<div class="eyebrow">Sessão ${l.sess} · Análise ${l.cod}${l.sess<4?' do guia':''}</div><h1>${l.frase}</h1>${TEO[k]?'':'<p class="lead">'+l.lead+'</p>'}${avisoReal()}${teoria(k)}`;
+ return `<div class="eyebrow">Sessão 1 · Leitura ${l.n} de 5 · ${l.cod.length<3?'Análise '+l.cod+' do guia':'A frase do quadro'}</div><div class="frase"><i>${l.n}</i><span>${l.frase}</span></div>${TEO[k]?'':'<p class="lead">'+l.lead+'</p>'}${avisoReal()}${teoria(k)}`}
+const txt=(path,label,ph)=>`<label class="f" for="t-${path}">${label}<input type="text" id="t-${path}" data-s="${path}" value="${esc(getp(S,path)||'')}" placeholder="${ph||''}" autocomplete="off"></label>`;
+const cel=(path,al,cls)=>`<input type="text" ${cls?'class="nm"':'inputmode="decimal"'} id="c-${path}" ${cls?'data-s':'data-k'}="${path}" value="${cls?esc(getp(S,path)||''):val(getp(S,path))}" aria-label="${al}" autocomplete="off">`;
+function rodape(k){const V=views().map(x=>[x,nome(x)]),i=V.findIndex(v=>v[0]===k);const a=V[i-1],b=V[i+1];
+ return `<div class="foot">${a?`<button data-go="${a[0]}">← ${a[1]}</button>`:'<span></span>'}${b?`<button class="primary" data-go="${b[0]}">${b[1]} →</button>`:''}</div>`}
+function falta(){return `<section class="card alert"><h3>Faltam dados</h3><p>Preencha os números da empresa na primeira etapa para ver esta leitura.</p><div class="row"><button class="primary" data-go="dados">Ir para Dados</button></div></section>`}
+function bar(label,v,max,cls,txt){const w=max>0?Math.min(Math.abs(v)/max*100,100):0;return `<div class="barrow"><span>${label}</span><div class="track"><div class="fill ${cls||''}" style="width:${w}%"></div></div><span class="num">${txt}</span></div>`}
+
+/* ---------- telas ---------- */
+function vDados(o){
+ const campos=y=>`<div class="grid">${inp(y+'.rec','Receita líquida')}${inp(y+'.cmv','Custo das vendas')}${inp(y+'.ebit','Lucro operacional','Antes dos juros e do imposto')}${inp(y+'.est','Estoque')}${inp(y+'.cr','Contas a receber')}${inp(y+'.forn','Fornecedores')}${inp(y+'.fixo','Ativo fixo')}</div>`;
+ return `<div class="eyebrow">Dados</div>
+ <h1>Os dados da empresa, em três níveis</h1>
+ <p class="lead">Comece pelo que você tem. O balanço já abre as primeiras lentes; os dados de gestão e da cadeia são pedidos dentro de cada análise, quando você chega nela. Dados estimados servem, desde que declarados.</p>
+ <section class="card"><h3>O que cada nível abre</h3><div class="lin"><div><b>Nível 1 · O balanço</b><br><span class="note">Sete números por ano, informados nesta tela. Abre o cofre, o estoque, o ciclo de caixa, o capital novo, quem carrega cada dia e a régua.</span></div><span class="chip ${o.hasC?'o':'n'}">${o.hasC?(o.hasP?'Dois anos':'Um ano'):'A informar'}</span></div>
+ <div class="lin"><div><b>Nível 2 · A gestão</b><br><span class="note">Dias de estoque por forma, itens críticos e categorias de compra. Abre os dois relógios, a proteção e as compras.</span></div><button data-go="relogios">Abrir</button></div>
+ <div class="lin"><div><b>Nível 3 · A cadeia e os bancos</b><br><span class="note">Custo do dinheiro dos fornecedores, programas com bancos e limite contratual. Abre o prazo, fornecedor ou dívida e o ano da parada.</span></div><button data-go="prazo">Abrir</button></div></section>
+ ${S.real?`<section class="card gold"><h3>Exemplo com dados públicos · ${esc(S.real.nome)}</h3><p>${esc(S.real.fonte)}. Valores em R$ milhões, de 2025 e 2024${S.real.alterado?', com alterações feitas nesta mesa':''}.</p><ol class="q">${S.real.notas.map(n=>`<li>${n}</li>`).join('')}</ol><p class="note">Custo de capital de 12% e imposto de 34% são hipóteses do seminário. Janelas de exposição, proteções e custo do dinheiro dos fornecedores não são divulgados: esses campos ficam em branco e, se preenchidos, são hipóteses de quem preenche. <a href="${S.real.url}" target="_blank" rel="noopener">Abrir a fonte</a></p><div class="row"><button class="primary" data-act="limpar">Usar a minha empresa</button><button data-go="comparar">Comparar os exemplos</button></div></section>`
+ :S.exemplo?`<section class="card gold"><h3>Você está vendo um exemplo</h3><p>Os números abaixo são de uma empresa fictícia, para mostrar como a mesa funciona.</p><div class="row"><button class="primary" data-act="limpar">Usar a minha empresa</button></div></section>`:''}
+ <section class="card"><h3>Carregar um exemplo</h3><p class="note">Uma empresa fictícia, com todas as análises preenchidas, ou cinco empresas abertas de setores diferentes, com os dados que elas publicam.</p><div class="opts"><button class="opt" data-act="exemplo">Distribuidora Exemplo S.A. <span class="note">· fictícia</span></button>${Object.entries(REAIS).map(([k,r])=>`<button class="opt" data-real="${k}">${r.nome} <span class="note">· ${r.setor}</span></button>`).join('')}</div><div class="row"><button data-go="comparar">Ver as cinco lado a lado</button></div></section>
+ <section class="card"><h3>A empresa</h3><label class="f" for="i-nome">Nome<input type="text" id="i-nome" data-s="nome" value="${esc(S.nome)}" autocomplete="off"></label>
+ <div class="grid">${inp('wacc','Custo de capital, % ao ano','Depois do imposto')}${inp('imp','Imposto sobre o lucro, %')}</div></section>
+ <section class="card"><h3>Nível 1 · Ano mais recente · R$ milhões</h3>${campos('cur')}</section>
+ <section class="card"><h3>Nível 1 · Ano anterior · R$ milhões</h3>${campos('prev')}</section>
+ <section class="card"><h3>Nível 3 · Dívida e bancos</h3><div class="grid">${inp('fin.ebitda','EBITDA do ano, R$ milhões')}${inp('fin.divida','Dívida líquida, R$ milhões')}${inp('fin.limite','Limite contratual de dívida ÷ EBITDA','Deixe em branco se não houver ou não souber')}</div></section>
+ <section class="card"><h3>Um comparável, se houver</h3><div class="grid">${inp('comp.margem','Margem operacional do comparável, %')}${inp('comp.giro','Giro do capital do comparável','Receita ÷ capital empregado')}</div></section>
+ <div class="row"><button data-act="limpar">Limpar tudo</button></div>
+ ${rodape('dados')}`}
+
+function plano(o){const c=o.c,p=o.p,pts=[['Empresa',c.giro,c.margem,'#F0C35A']];
+ if(o.hasP)pts.push(['Ano anterior',p.giro,p.margem,'#BAC3D2']);if(o.comp)pts.push(['Comparável',o.comp.giro,o.comp.margem,'#7ADBA4']);
+ const refs=Object.entries(REAIS).filter(([k])=>!(S.real&&S.real.k===k)).map(([k,r])=>{const a=ano(r.cur);return[r.nome,a.giro,a.margem]}).filter(q=>q[1]<=Math.max(c.giro*2.2,3)&&q[2]<=Math.max(c.margem*2.5,0.15));
+ const gx=Math.max(...pts.concat(refs).map(q=>q[1]))*1.3,my=Math.max(...pts.concat(refs).map(q=>q[2]))*1.35,W=480,H=330,l=56,r=16,t=26,b=52;
+ const X=g=>l+(g/gx)*(W-l-r),Y=m=>H-b-(m/my)*(H-t-b);let d='';
+ for(let i=0;i<=60;i++){const g=gx*(0.04+0.96*i/60),m=c.roce/g;if(m<=my)d+=(d?'L':'M')+X(g).toFixed(1)+' '+Y(m).toFixed(1)}
+ const ticksX=[0.25,0.5,0.75,1].map(k=>gx*k),ticksY=[0.25,0.5,0.75,1].map(k=>my*k);
+ return `<div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:300px;max-width:620px" role="img" aria-label="Margem e giro da empresa sobre a linha da indiferença">
+ ${ticksY.map(m=>`<line x1="${l}" x2="${W-r}" y1="${Y(m)}" y2="${Y(m)}" stroke="#33405C" stroke-width="1"/><text x="${l-8}" y="${Y(m)+5}" fill="#BAC3D2" font-size="14" text-anchor="end">${nf(m*100,0)}%</text>`).join('')}
+ ${ticksX.map(g=>`<text x="${X(g)}" y="${H-b+20}" fill="#BAC3D2" font-size="14" text-anchor="middle">${nf(g,1)}</text>`).join('')}
+ <line x1="${l}" x2="${W-r}" y1="${H-b}" y2="${H-b}" stroke="#BAC3D2"/><line x1="${l}" x2="${l}" y1="${t}" y2="${H-b}" stroke="#BAC3D2"/>
+ <text x="${(W+l)/2}" y="${H-6}" fill="#F6F3EC" font-size="14" text-anchor="middle">Giro (receita ÷ capital empregado)</text>
+ <text transform="translate(15 ${(H-b+t)/2}) rotate(-90)" fill="#F6F3EC" font-size="14" text-anchor="middle">Margem operacional</text>
+ <path d="${d}" fill="none" stroke="#F0C35A" stroke-width="2" stroke-dasharray="6 5"/>
+ ${refs.map(q=>`<circle cx="${X(q[1])}" cy="${Y(q[2])}" r="5" fill="none" stroke="#BAC3D2" stroke-width="1.5"/><text x="${X(q[1])+(X(q[1])>W*0.75?-9:9)}" y="${Y(q[2])+5}" text-anchor="${X(q[1])>W*0.75?'end':'start'}" fill="#BAC3D2" font-size="12">${q[0]}</text>`).join('')}
+ ${pts.map(q=>`<circle cx="${X(q[1])}" cy="${Y(q[2])}" r="8" fill="${q[3]}" stroke="#0B111D" stroke-width="2"/><text x="${X(q[1])+(X(q[1])>W*0.7?-13:13)}" y="${Y(q[2])+(q[0]==='Ano anterior'?24:-12)}" text-anchor="${X(q[1])>W*0.7?'end':'start'}" fill="${q[3]}" font-size="15" font-weight="600">${q[0]}</text>`).join('')}
+ </svg></div><p class="note">A linha tracejada reúne as combinações de margem e giro que dão o mesmo ROCE da empresa (${pc(c.roce)}). Quem está sobre ela cria o mesmo retorno com outro desenho de cadeia.${refs.length?' Os círculos vazados são empresas abertas, com dados públicos de 2025, para referência.':''}</p>`}
+
+function vCofre(o){if(!o.hasC)return cabeca('cofre')+falta()+rodape('cofre');
+ const c=o.c,g=S.guess.cofre,nomes={fixo:'ativo fixo',est:'estoque',cr:'prazo ao cliente'};let h=cabeca('cofre');
+ h+=numeros('Os números da empresa · R$ milhões',null,[['Receita líquida',nf(S.cur.rec)],['Lucro operacional',nf(S.cur.ebit)],['Estoque',nf(S.cur.est)],['Contas a receber',nf(S.cur.cr)],['Fornecedores',nf(S.cur.forn)],['Ativo fixo',nf(S.cur.fixo)]],'O cofre é o capital que a operação prende: estoque, mais contas a receber, mais ativo fixo, menos o que os fornecedores financiam.');
+ h+=guess('cofre','Para cada real de receita, quanto capital esta empresa prende no cofre?',[['a','Menos de R$ 0,30'],['b','Entre R$ 0,30 e R$ 0,60'],['c','Mais de R$ 0,60']]);
+ if(!g)return h+rodape('cofre');
+ const mx=Math.max(S.cur.fixo,S.cur.est,S.cur.cr,S.cur.forn);
+ const cpr=1/c.giro,fxc=cpr<0.30?'a':cpr<=0.60?'b':'c';
+ h+=veredito(g===fxc,`Cada real de receita prende <b>R$ ${nf(cpr,2)}</b> de capital: ${mi(c.cap)} de cofre para ${mi(S.cur.rec)} de receita. A maior parcela está em ${nomes[o.maior]}, e é por essa decisão de desenho que a conversa com a gestão deve começar. O erro mais comum nessa conta é esquecer de subtrair os fornecedores.`);
+ h+=`<section class="card"><h3>O cofre de ${esc(S.nome||'a empresa')}</h3><div class="bars">
+  ${bar('Ativo fixo',S.cur.fixo,mx,'',mi(S.cur.fixo))}${bar('Estoque',S.cur.est,mx,'',mi(S.cur.est))}${bar('Contas a receber',S.cur.cr,mx,'',mi(S.cur.cr))}${bar('Fornecedores',S.cur.forn,mx,'neg','− '+mi(S.cur.forn))}</div>
+  <div class="kpis">${kpi('Capital empregado',mi(c.cap))}${kpi('Margem operacional',pc(c.margem),o.hasP?'antes: '+pc(o.p.margem):'')}${kpi('Giro',nf(c.giro,2)+'×',o.hasP?'antes: '+nf(o.p.giro,2)+'×':'')}${kpi('ROCE',pc(c.roce),'margem × giro')}</div>
+  <p class="note">Cada real de receita prende R$ ${nf(1/c.giro,2)} de capital. O ROCE usa o lucro operacional antes dos juros e do imposto. Depois do imposto, o retorno é de ${pc(c.roce*(1-o.t))}, contra um custo de capital de ${pc(o.w)}.</p></section>`;
+ h+=`<section class="card"><h3>A linha da indiferença</h3>${plano(o)}</section>`;
+ let a=[];if(o.compLonge)a.push(`O comparável gira o capital ${nf(o.comp.giro,2)} vezes, contra ${nf(c.giro,2)} da empresa. São desenhos de cadeia diferentes. Aplicar o giro de um ao outro é avaliar um negócio que não existe.`);
+ if(o.giroSobeMargemCai)a.push('O giro subiu e a margem caiu de um ano para o outro. Vale verificar se o cofre encolheu às custas da promessa ao cliente.');
+ h+=alerta(o.alert.cofre,a.join(' '),o.comp?'O comparável está em um ponto próximo da linha, e margem e giro não andaram em sentidos opostos.':'Margem e giro não andaram em sentidos opostos. Informe um comparável em Dados para testar a comparação de giro.');
+ return h+perguntas('cofre')+rodape('cofre')}
+
+function vTempo(o){if(!o.hasC)return cabeca('tempo')+falta()+rodape('tempo');
+ const c=o.c,g=S.guess.tempo;let h=cabeca('tempo');
+ const faixa=d=>d<30?'a':d<60?'b':d<90?'c':'d';
+ h+=numeros('Os números da empresa · R$ milhões',null,[['Estoque',nf(S.cur.est)],['Custo das vendas no ano',nf(S.cur.cmv)],['Receita líquida no ano',nf(S.cur.rec)]],'Dias de estoque medem por quanto tempo o estoque atual sustenta as vendas, ao ritmo do ano.');
+ h+=guess('tempo','Quantos dias de estoque esta empresa carrega?',[['a','Menos de 30 dias'],['b','De 30 a 60 dias'],['c','De 60 a 90 dias'],['d','90 dias ou mais']]);
+ if(!g)return h+rodape('tempo');
+ h+=veredito(g===faixa(c.dio),`A empresa carrega <b>${nf(c.dio)} dias</b> de estoque: ${nf(S.cur.est)} ÷ (${nf(S.cur.cmv)} ÷ 365). Cada dia são ${mi(c.dia,1)} parados. A conta usa o custo das vendas; dividir pela receita daria ${nf(S.cur.est/(S.cur.rec/365))} dias, um erro comum.`);
+ h+=`<section class="card"><h3>Estoque é tempo</h3><div class="kpis">${kpi('Dias de estoque',nf(c.dio),o.hasP?'antes: '+nf(o.p.dio):'')}${kpi('Um dia de espera',mi(c.dia,1),'custo das vendas ÷ 365')}${kpi('Custo de carregar',mi(o.carrego,1)+'/ano','custo de capital + 5% de armazenagem e perda')}</div></section>`;
+ h+=`<section class="card"><h3>Distribua os ${nf(c.dio)} dias entre as cinco esperas</h3><p class="note">Use a sua melhor estimativa. O que você não souber explicar fica na última linha.</p><div class="tw"><table><thead><tr><th>Forma</th><th class="r">Dias</th><th class="r">R$ mi</th><th>Quem decide</th></tr></thead><tbody>
+ ${FORMAS.map(([k,n,dec,dono])=>`<tr><td><b>${n}</b><br><span class="note">${dec}</span></td><td class="r"><input type="text" inputmode="decimal" id="i-formas.${k}" data-k="formas.${k}" value="${val(S.formas[k])}" aria-label="Dias de estoque ${n}"></td><td class="r num">${nf((N(S.formas[k])||0)*c.dia)}</td><td>${dono}</td></tr>`).join('')}
+ <tr><td><b>${o.semExpl>=0?'Sem explicação':'Dias a mais do que o estoque'}</b></td><td class="r num">${nf(Math.abs(o.semExpl))}</td><td class="r num">${nf(Math.abs(o.semExpl)*c.dia)}</td><td>${o.semExpl>=0?'Ninguém':'Reveja a distribuição'}</td></tr></tbody></table></div></section>`;
+ const cob=o.segRS>0?o.metaRS/o.segRS:Infinity;
+ h+=`<section class="card"><h3>E se a diretoria pedir uma meta de redução?</h3><label class="f" for="r-meta">Meta de redução do estoque: <b class="num" style="color:var(--ink)">${S.meta}%</b><input type="range" id="r-meta" data-r="meta" min="5" max="50" step="5" value="${S.meta}"></label>
+ <p class="calc">A meta pede <b>${mi(o.metaRS)}</b>. ${o.segRS>0?(cob>=1?`Isso é mais do que toda a reserva de segurança (${mi(o.segRS)}).`:`Isso equivale a <b>${pc(cob,0)}</b> da reserva de segurança (${mi(o.segRS)}).`):'Informe os dias de segurança para ver o que a meta faz com a reserva.'}</p>
+ <p class="note">Uma meta que não diz qual espera encurta só pode ser cumprida cortando a reserva, a única forma que cede por decreto. O capital entra uma vez. A venda perdida por falta de produto se repete todo ano e pesa ${nf(o.f,1)} vezes mais.</p></section>`;
+ let a=[];if(o.semExpl>c.dio*0.15)a.push(`${nf(o.semExpl)} dias de estoque (${mi(o.semExpl*c.dia)}) estão sem explicação. Estoque sem dono não cai por meta.`);
+ if(o.obsDias>=c.dio*0.10)a.push(`O obsoleto soma ${nf(o.obsDias)} dias (${mi(o.obsDias*c.dia)}). É uma perda ainda não reconhecida no resultado.`);
+ h+=alerta(o.alert.tempo,a.join(' '),'Os dias de estoque estão explicados por forma e por dono, e o obsoleto é pequeno.');
+ return h+perguntas('tempo')+rodape('tempo')}
+
+function vFila(o){if(!o.hasC||!o.hasP)return cabeca('fila')+falta()+rodape('fila');
+ const c=o.c,p=o.p,g=S.guess.fila;let h=cabeca('fila');
+ h+=numeros('Os números da empresa · R$ milhões',['Antes','Agora'],[['Receita líquida',nf(S.prev.rec),nf(S.cur.rec)],['Custo das vendas',nf(S.prev.cmv),nf(S.cur.cmv)],['Estoque',nf(S.prev.est),nf(S.cur.est)],['Contas a receber',nf(S.prev.cr),nf(S.cur.cr)],['Fornecedores',nf(S.prev.forn),nf(S.cur.forn)]],'Saldos crescem junto com as vendas. O que importa é se cresceram mais ou menos do que elas, ou seja, se os dias mudaram.');
+ h+=guess('fila','Em dias, de onde veio a maior mudança no ciclo de caixa entre um ano e outro?',[['est','Do estoque: a mercadoria passou a esperar mais ou menos'],['forn','Do fornecedor: o prazo de pagamento mudou'],['cr','Do cliente: o prazo de recebimento mudou'],['nada','Quase nada mudou']]);
+ if(!g)return h+rodape('fila');
+ const nomes={est:'dos dias de estoque',forn:'do prazo de fornecedor',cr:'do prazo ao cliente',nada:'de lugar nenhum: o ciclo quase não mudou'};
+ h+=veredito(g===o.maiorFila,`A maior mudança veio <b>${nomes[o.maiorFila]}</b>.`);
+ const mx=Math.max(Math.abs(o.eEst),Math.abs(o.eCr),Math.abs(o.eForn),1);const cls=v=>v>=0?'pos':'neg';
+ h+=`<section class="card"><h3>O ciclo de caixa em dois anos</h3><div class="tw"><table><thead><tr><th>Dias</th><th class="r">Antes</th><th class="r">Agora</th><th class="r">Variação</th></tr></thead><tbody>
+ <tr><td>Estoque</td><td class="r num">${nf(p.dio)}</td><td class="r num">${nf(c.dio)}</td><td class="r num">${sg(c.dio-p.dio)}</td></tr>
+ <tr><td>Recebimento</td><td class="r num">${nf(p.dso)}</td><td class="r num">${nf(c.dso)}</td><td class="r num">${sg(c.dso-p.dso)}</td></tr>
+ <tr><td>Fornecedor</td><td class="r num">${nf(p.dpo)}</td><td class="r num">${nf(c.dpo)}</td><td class="r num">${sg(c.dpo-p.dpo)}</td></tr>
+ <tr><td><b>Ciclo de caixa</b></td><td class="r num"><b>${nf(o.cicloP)}</b></td><td class="r num"><b>${nf(o.ciclo)}</b></td><td class="r num"><b>${sg(o.ciclo-o.cicloP)}</b></td></tr></tbody></table></div>
+ <p class="note">Estoque e fornecedor em dias de custo das vendas, que aqui aproxima as compras. Recebimento em dias de receita.</p></section>`;
+ h+=`<section class="card"><h3>Quanto capital cada mudança liberou ou prendeu</h3><div class="bars">
+ ${bar('Estoque (desenho)',o.eEst,mx,cls(o.eEst),sg(o.eEst)+' mi')}${bar('Fornecedor (financiamento)',o.eForn,mx,cls(o.eForn),sg(o.eForn)+' mi')}${bar('Cliente (promessa)',o.eCr,mx,cls(o.eCr),sg(o.eCr)+' mi')}</div>
+ <p class="note">Valores no volume do ano mais recente. Positivo libera capital; negativo prende. Só a linha do estoque encurta a fila. A do fornecedor muda quem paga por ela.</p></section>`;
+ if(o.eForn>0)h+=`<section class="card"><h3>E se o fornecedor apresentar a conta?</h3>
+ <div class="grid"><label class="f" for="r-taxa">Custo de capital do fornecedor: <b class="num" style="color:var(--ink)">${S.sup.taxa}% ao ano</b><input type="range" id="r-taxa" data-r="sup.taxa" min="8" max="35" step="1" value="${S.sup.taxa}"></label>
+ <label class="f" for="r-rep">Quanto ele repassa no preço: <b class="num" style="color:var(--ink)">${S.sup.rep}%</b><input type="range" id="r-rep" data-r="sup.rep" min="0" max="100" step="10" value="${S.sup.rep}"></label></div>
+ <p class="calc">O prazo liberou <b>${mi(o.eForn)}</b>, uma vez. O repasse custa ${mi(o.repasse,1)} por ano. Na régua, ${nf(o.repasse,1)} × ${nf(o.f,1)} = <b>${mi(o.repasseVP)}</b>.</p>
+ <p>${o.repasseVP>o.eForn?`O prazo entrega ${nf(o.eForn)} e custa ${nf(o.repasseVP)}. A transferência destrói valor nessas premissas.`:`O prazo entrega ${nf(o.eForn)} e custa ${nf(o.repasseVP)}. A transferência compensa nessas premissas, o que acontece quando o fornecedor tem capital barato ou repassa pouco.`}</p></section>`;
+ h+=alerta(o.alert.fila,`O prazo de fornecedor liberou ${mi(o.eForn)} e o estoque, ${mi(o.eEst)}. A melhora do capital de giro veio de financiamento. Se a margem bruta ceder nos próximos anos, o fornecedor terá apresentado a conta.`,'A melhora do capital de giro não se apoia em prazo de fornecedor.');
+ return h+perguntas('fila')+rodape('fila')}
+
+function vRegua(o){const d=S.dec,g=S.guess.regua;let h=cabeca('regua');
+ h+=`<section class="card"><h3>A régua desta empresa</h3>
+ <div class="grid">${inp('wacc','Custo de capital da empresa, % ao ano','Depois do imposto. Mude para testar outra hipótese')}${inp('imp','Imposto sobre o lucro, %')}</div>
+ <p class="calc">R$ 1 de capital liberado = <b>R$ 1</b>, uma vez.<br>R$ 1 de lucro operacional por ano = (1 − ${nf(S.imp)}%) ÷ ${nf(S.wacc,1)}% = <b>R$ ${nf(o.f,2)}</b> hoje.</p>
+ <div class="tw"><table><thead><tr><th>Se o custo de capital for</th>${[8,10,12,15,18].map(w=>`<th class="r">${w}%</th>`).join('')}</tr></thead><tbody><tr><td>R$ 1 de lucro por ano vale</td>${[8,10,12,15,18].map(w=>`<td class="r num">${Math.abs(w-S.wacc)<0.05?'<b style="color:var(--gold)">':''}R$ ${nf(fator(w,S.imp,0),2)}${Math.abs(w-S.wacc)<0.05?'</b>':''}</td>`).join('')}</tr></tbody></table></div>
+ <p class="note">Quanto mais caro o capital, menos vale o lucro futuro e mais pesa o capital liberado hoje. O custo de capital e o imposto informados aqui valem para todas as análises. Limite: liberar R$ 1 de capital só compensa se custar menos de R$ ${nf(1/o.f,2)} de lucro operacional por ano. Para comparar com o ROCE, o custo de capital antes do imposto é de ${pc(o.w/(1-o.t))}.</p></section>`;
+ h+=`<section class="card"><h3>Uma decisão para medir · R$ milhões</h3><label class="f" for="i-dnome">Nome da decisão<input type="text" id="i-dnome" data-s="dec.nome" value="${esc(d.nome)}" autocomplete="off"></label>
+ <div class="grid">${inp('dec.lib','Capital liberado, uma vez')}${inp('dec.inv','Investimento exigido, uma vez')}${inp('dec.lucro','Mudança no lucro operacional por ano','Negativo se a decisão sacrifica lucro')}
+ <label class="f" for="s-anos">Horizonte de projeção do efeito no lucro<select id="s-anos" data-sel="dec.anos">${[[0,'Perpetuidade'],[5,'5 anos'],[10,'10 anos'],[15,'15 anos']].map(([v,t])=>`<option value="${v}" ${(+d.anos||0)===v?'selected':''}>${t}</option>`).join('')}</select></label></div></section>`;
+ if(!o.decOK)return h+rodape('regua');
+ const an=+d.anos||0;
+ const liq1=1-o.t,pv=n=>liq1/Math.pow(1+o.w,n),anosL=an>5?[1,2,3,an]:Array.from({length:an},(_,i)=>i+1);
+ h+=`<section class="card"><h3>A régua para esta decisão</h3><p>${an>0?`Com horizonte de projeção de ${an} anos, cada R$ 1 de lucro por ano vale <b>R$ ${nf(o.fn,2)}</b> hoje. Na perpetuidade, valeria R$ ${nf(o.f,2)}.`:`Na perpetuidade, cada R$ 1 de lucro por ano vale <b>R$ ${nf(o.f,2)}</b> hoje.`}</p>
+ <ol class="q"><li>De cada R$ 1 de lucro operacional, o imposto de ${nf(S.imp)}% leva uma parte. Sobram <b>R$ ${nf(liq1,2)}</b> por ano.</li>
+ ${an>0?`<li>Cada parcela futura vale menos hoje, porque é descontada ao custo de capital de ${nf(S.wacc,1)}% ao ano:<br>${anosL.map((n,i)=>`${an>5&&i===3?'… ':''}ano ${n}: ${nf(liq1,2)} ÷ ${nf(1+o.w,2)}${n>1?`<sup>${n}</sup>`:''} = ${nf(pv(n),2)}`).join('<br>')}</li><li>A soma das ${an} parcelas dá <b>R$ ${nf(o.fn,2)}</b>.</li>`:`<li>Uma parcela que se repete para sempre vale, hoje, a parcela dividida pelo custo de capital: ${nf(liq1,2)} ÷ ${nf(S.wacc,1)}% = <b>R$ ${nf(o.f,2)}</b>.</li>`}</ol>
+ <div class="tw"><table><thead><tr><th>Horizonte de projeção</th><th class="r">R$ 1 por ano vale hoje</th></tr></thead><tbody>${[[5,'5 anos'],[10,'10 anos'],[15,'15 anos'],[0,'Perpetuidade']].map(([n,t])=>`<tr><td>${n===an?'<b>'+t+' (selecionado)</b>':t}</td><td class="r num">${n===an?'<b style="color:var(--gold)">':''}R$ ${nf(fator(S.wacc,S.imp,n),2)}${n===an?'</b>':''}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note">Quanto mais curto o horizonte, menos o lucro recorrente vale. O capital liberado ou investido não muda com o horizonte: vale R$ 1 por R$ 1. <button class="lk" data-ex="A régua para a duração escolhida">Ver a fórmula</button></p></section>`;
+ h+=guess('regua',`Cada R$ 1 de lucro por ano vale R$ ${nf(o.fn,2)} hoje${an>0?`, com horizonte de projeção de ${an} anos`:', na perpetuidade'}. Com os números acima, a decisão cria ou destrói valor?`,[['cria','Cria valor'],['destroi','Destrói valor']]);
+ if(!g)return h+rodape('regua');
+ h+=veredito((g==='cria')===(o.valor>=0),`Na régua, a decisão ${o.valor>=0?'cria':'destrói'} <b>${mi(Math.abs(o.valor),1)}</b>.`);
+ h+=`<section class="card"><h3>A conta</h3><div class="kpis">${kpi('Entra ou sai uma vez',sg(o.liq,1),'capital liberado − investimento')}${kpi('Lucro por ano, a valor de hoje',sg(o.vp,1),nf(d.lucro,1)+' × '+nf(o.fn,2))}${kpi('Valor da decisão',sg(o.valor,1),'R$ milhões')}</div>
+ ${o.liq>0&&d.lucro<0?`<p>O sacrifício é de R$ ${nf(Math.abs(d.lucro)/o.liq,2)} de lucro por ano para cada real liberado. O limite desta empresa é R$ ${nf(1/o.fn,2)}.</p>`:''}
+ ${(+d.anos||0)>0?`<p class="note">Com horizonte de projeção de ${d.anos} anos, cada real de lucro por ano vale R$ ${nf(o.fn,2)}, em vez de R$ ${nf(o.f,2)}.</p>`:''}
+ <p class="note">O payback não registra o capital que um projeto devolve. No fluxo descontado, a liberação entra em um ano; a mudança de lucro entra em todos e no valor terminal.</p></section>`;
+ h+=alerta(o.alert.regua,'A decisão libera capital, mas o lucro recorrente sacrificado vale mais do que o capital liberado.','A decisão passa na régua com as premissas informadas. Vale perguntar se o capital liberado tem meta e data de revisão.');
+ return h+perguntas('regua')+rodape('regua')}
+
+function vCresc(o){if(!o.hasC||!o.hasP)return cabeca('crescimento')+falta()+rodape('crescimento');
+ const g=S.guess.crescimento;let h=cabeca('crescimento');
+ h+=`<section class="card"><h3>O crescimento a medir · R$ milhões</h3><p class="note">Os campos partem da diferença entre os dois anos informados. Troque pelos números de um plano de expansão, se quiser.</p>
+ <div class="grid"><label class="f" for="i-gcap">Capital novo exigido<input type="text" inputmode="decimal" id="i-gcap" data-grow="cap" value="${val(Math.round(o.dc*10)/10)}"></label>
+ <label class="f" for="i-gluc">Lucro operacional novo por ano<input type="text" inputmode="decimal" id="i-gluc" data-grow="lucro" value="${val(Math.round(o.dl*10)/10)}"></label></div>
+ ${S.grow.cap!=null||S.grow.lucro!=null?'<div class="row"><button data-act="growreset">Voltar aos dois anos</button></div>':''}</section>`;
+ if(!o.growOK)return h+rodape('crescimento');
+ if(o.semCapNovo){h+=`<section class="card ok"><h3>Sem capital novo relevante</h3><p>O capital empregado variou ${sg(o.dc,1)} e o lucro operacional, ${sg(o.dl,1)}. Com uma variação de capital tão pequena, ou negativa, o retorno incremental não tem leitura. ${o.dl<0?'O lucro operacional caiu: a pergunta passa a ser o que aconteceu com a margem.':'Vale perguntar de onde veio a folga e se ela se repete.'}</p></section>`;return h+perguntas('crescimento')+rodape('crescimento')}
+ h+=guess('crescimento',`O capital novo foi de ${mi(o.dc,1)} e trouxe ${mi(o.dl,1)} de lucro operacional por ano. Com imposto de ${nf(S.imp)}% e custo de capital de ${nf(S.wacc,1)}%, esse crescimento criou valor?`,[['sim','Sim: o capital novo rende mais do que custa'],['nao','Não: rende menos do que custa']]);
+ if(!g)return h+rodape('crescimento');
+ const cria=o.riAT>=o.w;
+ h+=veredito((g==='sim')===cria,`O capital novo rende <b>${pc(o.riAT)}</b> depois do imposto, contra um custo de capital de ${pc(o.w)}.`);
+ h+=`<section class="card"><h3>A conta</h3><p class="calc">Retorno incremental = ${nf(o.dl,1)} ÷ ${nf(o.dc,1)} = <b>${pc(o.ri)}</b> antes do imposto, <b>${pc(o.riAT)}</b> depois.</p>
+ <div class="kpis">${kpi('Aluguel do capital novo',mi(o.aluguel,1)+'/ano',nf(o.dc,1)+' × '+pc(o.w))}${kpi('Lucro novo depois do imposto',mi(o.lucroAT,1)+'/ano')}${kpi(o.criado>=0?'Valor criado':'Valor destruído',mi(Math.abs(o.criado),1)+'/ano')}${isFinite(o.capPorVenda)&&o.dRec>0?kpi('Capital por real de venda nova','R$ '+nf(o.capPorVenda,2)):''}</div>
+ <p class="note">ROCE médio: ${pc(o.p.roce)} antes, ${pc(o.c.roce)} agora. O retorno médio mistura o capital antigo com o novo.</p></section>`;
+ let a=[];if(o.riAT<o.w)a.push(`Cada ano dessa expansão custa ${mi(o.aluguel,1)} de aluguel e traz ${mi(o.lucroAT,1)} de lucro depois do imposto. A empresa cresce, lucra e fica mais pobre.`);
+ if(o.roceCai)a.push('O lucro subiu e o ROCE caiu de um ano para o outro.');
+ h+=alerta(o.alert.crescimento,a.join(' '),'O capital novo rende mais do que custa. Vale conferir se a projeção mantém o mesmo capital por real de venda nova.');
+ return h+perguntas('crescimento')+rodape('crescimento')}
+
+function vRelogios(o){let h=cabeca('relogios');const g=S.guess.relogios;
+ h+=`<section class="card"><h3>De três a quatro itens críticos</h3><p class="note">Fornecedores, insumos, instalações ou sistemas de fonte única. Tempo para recuperar: quanto leva para restabelecer o fornecimento. Tempo para sobreviver: estoque e alternativas, em dias. Sem o dado, use uma faixa obtida com quem conhece a operação e, na dúvida, o valor que enfraquece a sua tese.</p>
+ <div class="tw"><table class="inputs"><thead><tr><th>Item crítico</th><th class="r">Recuperar (dias)</th><th class="r">Sobreviver (dias)</th><th class="r">Receita por dia da linha (R$ mi)</th><th class="r">Margem de contribuição (%)</th></tr></thead><tbody>
+ ${S.itens.map((it,i)=>`<tr><td data-l="Item crítico ${i+1}">${cel('itens.'+i+'.nome','Nome do item '+(i+1),true)}</td><td class="r" data-l="Recuperar (dias)">${cel('itens.'+i+'.rec','Dias para recuperar')}</td><td class="r" data-l="Sobreviver (dias)">${cel('itens.'+i+'.sob','Dias para sobreviver')}</td><td class="r" data-l="Receita por dia (R$ mi)">${cel('itens.'+i+'.rd','Receita por dia')}</td><td class="r" data-l="Margem de contribuição (%)">${cel('itens.'+i+'.mc','Margem de contribuição')}</td></tr>`).join('')}</tbody></table></div></section>`;
+ if(o.itsOK.length<2)return h+`<p class="note">Preencha pelo menos dois itens para continuar.</p>`+rodape('relogios');
+ h+=guess('relogios','Olhando a tabela acima, qual desses itens carrega o maior episódio, em reais?',o.itsOK.map(x=>[String(x.i),esc(x.nome)]));
+ if(!g)return h+rodape('relogios');
+ const m=o.maiorItem,mx=Math.max(...o.itsOK.map(x=>x.epi),0.001),ord=o.itsOK.slice().sort((a,b)=>b.epi-a.epi);
+ h+=veredito(g===String(m.i),`O maior episódio está em <b>${esc(m.nome)}</b>: ${nf(m.jan)} dias de janela, ${mi(m.epi,1)}.${o.maiorJan.i!==m.i?` A maior janela em dias é a de ${esc(o.maiorJan.nome)}, mas ela pesa menos em reais.`:''}`);
+ h+=`<section class="card"><h3>Janelas e episódios</h3><div class="tw"><table><thead><tr><th>Item</th><th class="r">Recuperar</th><th class="r">Sobreviver</th><th class="r">Janela (dias)</th><th class="r">Episódio (R$ mi)</th></tr></thead><tbody>
+ ${ord.map(x=>`<tr><td>${esc(x.nome)}</td><td class="r num">${nf(S.itens[x.i].rec)}</td><td class="r num">${nf(S.itens[x.i].sob)}</td><td class="r num"><b>${nf(x.jan)}</b></td><td class="r num"><b>${nf(x.epi,1)}</b></td></tr>`).join('')}</tbody></table></div>
+ <div class="bars">${ord.map(x=>bar(esc(x.nome),x.epi,mx,'neg',mi(x.epi,1))).join('')}</div>
+ <p class="note">Janela = tempo para recuperar − tempo para sobreviver, quando positiva. Episódio = janela × receita por dia × margem de contribuição.${o.hasC?` O maior episódio equivale a ${pc(m.epi/S.cur.ebit,0)} do lucro operacional do ano.`:''}</p></section>`;
+ h+=alerta(o.alert.relogios,`Uma parada em ${esc(m.nome)} custaria ${mi(m.epi,1)}${o.hasC?`, ou ${pc(m.epi/S.cur.ebit,0)} do lucro operacional`:''}. A projeção pela média não mostra esse ano.`,'Nenhum item tem janela relevante diante do lucro operacional.');
+ return h+perguntas('relogios')+rodape('relogios')}
+
+function vProtecao(o){let h=cabeca('protecao');const g=S.guess.protecao,pr=S.prot;
+ if(!o.itsOK.length)return h+`<section class="card alert"><h3>Esta análise parte da B1</h3><p>Meça primeiro as janelas de exposição.</p><div class="row"><button class="primary" data-go="relogios">Ir para B1</button></div></section>`+rodape('protecao');
+ h+=`<section class="card"><h3>Uma proteção para medir</h3>
+ <div class="grid"><label class="f" for="s-pitem">Item protegido<select id="s-pitem" data-sel="prot.item" data-gk="protecao">${o.itsOK.map(x=>`<option value="${x.i}" ${+pr.item===x.i?'selected':''}>${esc(x.nome)} · janela de ${nf(x.jan)} dias</option>`).join('')}</select></label>
+ ${txt('prot.nome','Nome da proteção','Segunda fonte, estoque estratégico, seguro...')}
+ <label class="f" for="s-ptipo">A proteção<select id="s-ptipo" data-sel="prot.tipo"><option value="">Classifique</option>${[['evita','Evita a perda: a parada não chega ao cliente'],['adia','Adia a perda: compra tempo'],['compensa','Compensa a perda: paga depois que ela ocorre']].map(([v,t])=>`<option value="${v}" ${pr.tipo===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ ${inp('prot.dias','Dias de janela que ela elimina')}${inp('prot.custo','Custo por ano, R$ milhões')}${inp('prot.inv','Investimento único, R$ milhões',`Convertido em custo anual: ÷ ${nf(o.f,1)}`)}</div></section>`;
+ if(!o.pit)return h+`<p class="note">Escolha um item com dados completos.</p>`+rodape('protecao');
+ if(!o.protOK)return h+`<p class="note">Informe os dias eliminados e o custo da proteção para continuar.</p>`+rodape('protecao');
+ h+=numeros('Os números para a pergunta · R$ milhões',null,[['Janela do item, em dias',nf(o.pit.jan)],['Perda por dia de janela',nf(o.pit.dia,2)],['Dias que a proteção elimina',nf(o.pDias)],['Custo da proteção por ano',nf(o.pCusto,2)]],'A perda por dia é a receita diária da linha vezes a margem de contribuição, informadas na análise dos dois relógios.');
+ h+=guess('protecao','Essa proteção se paga se a parada ocorrer ao menos uma vez a cada quantos anos?',[['a','Menos de 5 anos'],['b','De 5 a 10 anos'],['c','De 10 a 20 anos'],['d','Mais de 20 anos']]);
+ if(!g)return h+rodape('protecao');
+ const fx=o.pN<5?'a':o.pN<10?'b':o.pN<20?'c':'d';
+ h+=veredito(g===fx,`A proteção se paga se a parada ocorrer ao menos <b>uma vez a cada ${nf(o.pN,1)} anos</b>.`);
+ h+=`<section class="card"><h3>A conta</h3><div class="kpis">${kpi('Episódio evitado',mi(o.pEvit,1),nf(o.pDias)+' dias × '+nf(o.pit.dia,2)+' por dia')}${kpi('Custo da proteção',mi(o.pCusto,2)+'/ano')}${kpi('Custo por dia eliminado',mi(o.pPorDia,2),'por ano')}</div>
+ <p class="calc">Frequência mínima = ${nf(o.pEvit,1)} ÷ ${nf(o.pCusto,2)} = <b>uma parada a cada ${nf(o.pN,1)} anos</b>.</p>
+ ${pr.dias>o.pit.jan?`<p class="note">A proteção elimina mais dias do que a janela tem. A conta considera os ${nf(o.pit.jan)} dias da janela.</p>`:''}</section>`;
+ h+=`<section class="card"><h3>O teste com duas crenças</h3><p class="note">Informe a estimativa mais baixa e a mais alta de frequência que o histórico da empresa e do setor sustenta.</p>
+ <div class="grid">${inp('prot.fBaixa','Estimativa baixa: uma parada a cada quantos anos')}${inp('prot.fAlta','Estimativa alta: uma parada a cada quantos anos')}</div>
+ <div class="kpis">${kpi('Na estimativa baixa',sg(o.pBaixa,2)+' mi/ano',o.pBaixa>=0?'se paga':'não se paga')}${kpi('Na estimativa alta',sg(o.pAlta,2)+' mi/ano',o.pAlta>=0?'se paga':'não se paga')}</div>
+ <p>${o.pBaixa>=0?'A proteção se paga nas duas estimativas. A decisão não depende de acertar a probabilidade.':o.pAlta>=0?'A proteção se paga em uma estimativa e não na outra. A decisão depende de em qual crença o Conselho aposta, e do que a média deixa de fora (análise B3).':'Pela média, a proteção não se paga em nenhuma das duas estimativas. O que pode justificá-la está fora da média: o ano da parada e os bancos (análise B3).'}</p></section>`;
+ h+=alerta(o.alert.protecao,o.pAlta>=0?'O resultado muda conforme a frequência adotada. Quem defende e quem recusa a proteção estão discutindo uma probabilidade que ninguém conhece.':'A régua, pela média, reprova a proteção. Antes de cortá-la, teste o ano da parada na análise B3.','A proteção se paga mesmo na estimativa mais baixa de risco.');
+ return h+perguntas('protecao')+rodape('protecao')}
+
+function vBancos(o){let h=cabeca('bancos');const g=S.guess.bancos,fi=S.fin;
+ h+=`<section class="card"><h3>A empresa e os bancos · R$ milhões</h3><div class="grid">${inp('fin.ebitda','EBITDA do ano')}${inp('fin.divida','Dívida líquida')}${inp('fin.limite','Limite contratual de dívida ÷ EBITDA')}${inp('fin.romp','Custo de romper o limite, se souber','Taxa maior, garantia, renegociação')}</div></section>`;
+ if(N(fi.divida)<0)return h+`<section class="card ok"><h3>Empresa com caixa líquido</h3><p>O caixa supera a dívida em ${mi(-fi.divida)}. Não há limite de endividamento a testar: uma parada reduz o lucro do ano, mas não aproxima a empresa dos bancos.</p></section>`+perguntas('bancos')+rodape('bancos');
+ if(!o.finOK)return h+`<p class="note">Informe EBITDA, dívida líquida e o limite para continuar. Sem limite contratual conhecido, esta análise fica sem número.</p>`+rodape('bancos');
+ if(!o.maiorItem)return h+`<section class="card alert"><h3>Falta o episódio</h3><p>O teste usa o maior episódio medido na análise B1.</p><div class="row"><button class="primary" data-go="relogios">Ir para B1</button></div></section>`+rodape('bancos');
+ h+=guess('bancos',`Uma parada em ${esc(o.maiorItem.nome)} tiraria ${mi(o.epiB,1)} do EBITDA do ano. Com os números acima, ela caberia na folga da empresa com os bancos?`,[['sim','Sim: a empresa continua dentro do limite'],['nao','Não: o limite é rompido no ano da parada']]);
+ if(!g)return h+rodape('bancos');
+ h+=veredito((g==='nao')===o.rompe,o.rompe?`O episódio de ${mi(o.epiB,1)} é maior do que a folga de <b>${mi(o.folga,1)}</b>. No ano da parada, o limite é rompido.`:`O episódio de ${mi(o.epiB,1)} cabe na folga de <b>${mi(o.folga,1)}</b>.`);
+ h+=`<section class="card"><h3>O ano normal e o ano da parada</h3><div class="tw"><table><thead><tr><th></th><th class="r">Ano normal</th><th class="r">Ano da parada</th></tr></thead><tbody>
+ <tr><td>EBITDA</td><td class="r num">${nf(fi.ebitda,1)}</td><td class="r num">${nf(o.ebRuim,1)}</td></tr>
+ <tr><td>Dívida líquida</td><td class="r num">${nf(fi.divida,1)}</td><td class="r num">${nf(fi.divida,1)}</td></tr>
+ <tr><td><b>Dívida ÷ EBITDA</b></td><td class="r num"><b>${nf(o.rel,2)}×</b></td><td class="r num"><b style="color:${o.rompe?'var(--warn)':'var(--good)'}">${nf(o.relRuim,2)}×</b></td></tr>
+ <tr><td>Limite</td><td class="r num">${nf(fi.limite,2)}×</td><td class="r num">${nf(fi.limite,2)}×</td></tr></tbody></table></div>
+ <p class="calc">EBITDA mínimo = ${nf(fi.divida,1)} ÷ ${nf(fi.limite,2)} = ${nf(o.ebMin,1)}. Folga = ${nf(fi.ebitda,1)} − ${nf(o.ebMin,1)} = <b>${mi(o.folga,1)}</b>.</p>
+ ${N(fi.romp)>0?`<p class="note">Com custo de rompimento de ${mi(fi.romp,1)} e uma parada a cada ${nf(S.prot.fAlta||7)} anos, o custo esperado é de ${mi(o.rompEsp,2)} por ano, que a conta da média na análise B2 não inclui.</p>`:''}
+ <p class="note">A conta mantém a dívida constante no ano da parada. Na prática, a perda de caixa também aumenta a dívida, o que piora a relação.</p></section>`;
+ h+=alerta(o.alert.bancos,o.folga<0?'A empresa já está acima do limite no ano normal.':`No ano da parada, a relação vai a ${nf(o.relRuim,2)}×, acima do limite de ${nf(fi.limite,2)}×. O ano ruim é o ano em que o banco reavalia a linha.`,'O maior episódio cabe na folga com os bancos.');
+ return h+perguntas('bancos')+rodape('bancos')}
+
+function vMapa(o){if(!o.hasC)return cabeca('mapa')+falta()+rodape('mapa');let h=cabeca('mapa');const g=S.guess.mapa,c=o.c;
+ h+=`<section class="card"><h3>O custo do dinheiro de cada elo</h3><p class="note">A taxa de desconto de duplicatas é uma boa aproximação do custo do dinheiro de um fornecedor ou cliente.</p>
+ <div class="grid">${inp('sup.taxa','Fornecedores, % ao ano')}${inp('elos.cli','Clientes, % ao ano')}<label class="f">A empresa, % ao ano<input type="text" value="${val(S.wacc)}" disabled aria-label="Custo de capital da empresa"><span class="note">Definido em Dados</span></label></div></section>`;
+ h+=numeros('Os números da empresa · R$ milhões',null,[['Estoque',nf(S.cur.est)],['Contas a receber',nf(S.cur.cr)],['Fornecedores',nf(S.cur.forn)]],'A fila é o que espera para virar caixa: estoque mais contas a receber. Fornecedores não entram na soma da fila: são uma das fontes que a financiam. O que eles não cobrem, a empresa financia com capital próprio e de bancos.');
+ h+=guess('mapa','Da fila da empresa (estoque mais contas a receber), quanto os fornecedores financiam?',[['a','Menos de um terço'],['b','Entre um terço e dois terços'],['c','Mais de dois terços']]);
+ if(!g)return h+rodape('mapa');
+ h+=veredito(g===o.mapaFx,`Os fornecedores financiam <b>${pc(o.shareForn,0)}</b> da fila.`);
+ h+=`<section class="card"><h3>A conta</h3><p class="calc">Fila = estoque + contas a receber = ${nf(S.cur.est)} + ${nf(S.cur.cr)} = <b>${mi(o.filaRS)}</b></p>
+ <div class="bars">${bar('Fornecedores financiam',S.cur.forn,o.filaRS,'',mi(S.cur.forn)+' · '+pc(o.shareForn,0))}${bar('A empresa financia',Math.max(o.empRS,0),o.filaRS,'pos',mi(o.empRS)+' · '+pc(1-o.shareForn,0))}</div>
+ <p class="note">${nf(S.cur.forn)} ÷ ${nf(o.filaRS)} = ${pc(o.shareForn,0)}. A fila soma só o que espera para virar caixa. Somar os fornecedores a ela misturaria o que é financiado com quem financia.${o.empRS<0?' Aqui os fornecedores financiam mais do que a fila inteira: o capital de giro é negativo.':''}</p></section>`;
+ h+=`<section class="card"><h3>Quem carrega, e a que custo</h3><div class="tw"><table><thead><tr><th>Elo</th><th>O que carrega</th><th class="r">Dias</th><th class="r">R$ mi</th><th class="r">Custo do dinheiro</th><th class="r">Custo por ano</th></tr></thead><tbody>
+ <tr><td><b>Fornecedores</b></td><td>Esperam o pagamento da empresa</td><td class="r num">${nf(c.dpo)}</td><td class="r num">${nf(S.cur.forn)}</td><td class="r num">${pc(o.tf,0)}</td><td class="r num">${nf(o.cForn,1)}</td></tr>
+ <tr><td><b>A empresa</b></td><td>Estoque e contas a receber, menos fornecedores</td><td class="r num">${nf(c.dio)} + ${nf(c.dso)} − ${nf(c.dpo)}</td><td class="r num">${nf(o.empRS)}</td><td class="r num">${pc(o.w,0)}</td><td class="r num">${nf(o.cEmp,1)}</td></tr>
+ <tr><td><b>Clientes</b></td><td>Recebem ${nf(c.dso)} dias de prazo da empresa</td><td class="r num">${nf(c.dso)}</td><td class="r num">${nf(S.cur.cr)}</td><td class="r num">${pc(o.tc,0)}</td><td class="r num">—</td></tr></tbody></table></div>
+ <p>${o.tf>o.w?`Os fornecedores pagam ${pc(o.tf,0)} pelo dinheiro e a empresa, ${pc(o.w,0)}. Cada real que fica com eles custa ${nf((o.tf-o.w)*100,0)} pontos a mais para a cadeia: <b>${mi(o.extra,1)} por ano</b>, que tendem a voltar no preço.`:`Os fornecedores têm dinheiro mais barato (${pc(o.tf,0)}) que o da empresa (${pc(o.w,0)}). O prazo com eles barateia a cadeia em ${mi(-o.extra,1)} por ano.`}</p>
+ <p>${o.tc>o.w?`Os clientes pagam ${pc(o.tc,0)} pelo dinheiro. O prazo dado a eles está no elo certo, desde que esteja no preço.`:`Os clientes têm dinheiro mais barato que o da empresa. O prazo dado a eles encarece a cadeia.`}</p>
+ <p class="note">Custo do dinheiro dos elos antes do imposto; custo de capital da empresa como informado em Dados.</p></section>`;
+ h+=alerta(o.alert.mapa,`O prazo de fornecedor subiu ${nf(o.dpoSobe)} dias, e os fornecedores têm o dinheiro mais caro da cadeia. O capital foi movido para o elo mais caro.`,'O capital não foi movido para um elo mais caro entre os dois anos.');
+ return h+perguntas('mapa')+rodape('mapa')}
+
+function vPrazo(o){if(!o.hasC)return cabeca('prazo')+falta()+rodape('prazo');let h=cabeca('prazo');const g=S.guess.prazo,prog=N(S.prog)||14,lim=1/o.f;
+ h+=`<section class="card"><h3>O que fazer nesta tela</h3><ol class="q"><li>Separe os fornecedores em até três grupos, conforme os juros que cada um paga.</li><li>Informe quantos dias a mais a empresa passou, ou pretende passar, a levar para pagar cada grupo.</li><li>Marque os grupos que teriam um programa de antecipação com banco.</li></ol>
+ <p class="note">A empresa compra cerca de ${mi(o.c.dia,2)} por dia (custo das vendas ÷ 365). Cada dia a mais de prazo deixa esse valor no caixa dela e tira do caixa dos fornecedores.</p></section>`;
+ h+=`<section class="card"><h3>O programa com banco</h3><p>No programa, também chamado de risco sacado, o banco paga o fornecedor na data antiga e recebe da empresa na data nova. O fornecedor deixa de esperar e paga ao banco uma taxa, em geral menor que os juros dele, porque o banco olha o risco da empresa compradora.</p>
+ <div class="grid">${inp('prog','Taxa que o banco cobra do fornecedor, % ao ano')}</div></section>`;
+ S.grupos.forEach((gr,i)=>{const x=o.grs[i],p='grupos.'+i+'.',tx=N(gr&&gr.taxa);
+  h+=`<section class="card"><h3>Grupo ${i+1} de fornecedores</h3><div class="grid">${txt(p+'nome','Nome do grupo','Ex.: fornecedores pequenos')}${inp(p+'share','Parcela das compras da empresa, %')}${inp(p+'taxa','Juros que este grupo paga, % ao ano','A taxa de desconto de duplicatas é uma boa aproximação')}${inp(p+'dias','Dias a mais que a empresa leva para pagar')}</div>
+  <label class="ck" for="b-${i}"><input type="checkbox" id="b-${i}" data-ck="${p}banco" ${gr&&gr.banco?'checked':''}><span>Este grupo teria o programa com banco<small>Em vez de esperar, o fornecedor antecipa a fatura e paga a taxa do banco.</small></span></label>
+  ${x&&x.ok?`<p class="note"><b>O que acontece com este grupo.</b> A empresa fica com ${mi(x.cap,1)} a mais no caixa, uma vez. ${gr.banco?(x.banco?`O fornecedor antecipa com o banco a ${nf(prog,1)}% e gasta ${mi(x.custo,1)} por ano. Sem o banco, esperando a ${nf(tx,1)}%, gastaria ${mi(x.cap*tx/100,1)}.`:`A taxa do banco (${nf(prog,1)}%) não é menor que os juros deste grupo (${nf(tx,1)}%). O fornecedor não usaria o programa e arca com ${mi(x.custo,1)} por ano.`):`O fornecedor passa a esperar e financia essa espera a ${nf(tx,1)}%: são ${mi(x.custo,1)} por ano para ele.`}</p>`:'<p class="note">Preencha os quatro campos para ver o efeito neste grupo.</p>'}</section>`});
+ if(!o.grOK.length)return h+rodape('prazo');
+ h+=numeros('Os números para a pergunta · R$ milhões',null,[['Caixa que a empresa libera, uma vez',nf(o.gCap,1)],['Custo dos fornecedores, por ano',nf(o.gCusto,1)],['Quanto pesa R$ 1 de custo por ano (a régua)','R$ '+nf(o.f,2)]],'Se os fornecedores devolverem o custo no preço, ele vira custo da empresa, todo ano.');
+ h+=guess('prazo','Suponha que os fornecedores devolvam todo o custo no preço. Somando os grupos, o alongamento cria ou destrói valor para a empresa?',[['cria','Cria valor'],['destroi','Destrói valor']]);
+ if(!g)return h+rodape('prazo');
+ const r100=o.gReg(1);
+ h+=veredito((g==='cria')===(r100>=0),`${nf(o.gCap,1)} de caixa − ${nf(o.gCusto,1)} de custo × ${nf(o.f,2)} = <b>${sg(r100,1)} mi</b>. Com repasse total, o alongamento ${r100>=0?'cria':'destrói'} valor no conjunto.${o.gPior.length&&r100>=0?' O resultado, porém, não é o mesmo em todos os grupos.':''}`);
+ h+=`<section class="card"><h3>Grupo a grupo</h3><div class="tw"><table><thead><tr><th>Grupo</th><th class="r">Caixa liberado, uma vez</th><th class="r">Custo do fornecedor, por ano</th><th class="r">Valor para a empresa, se tudo voltar no preço</th></tr></thead><tbody>
+ ${o.grOK.map(x=>`<tr><td>${esc(x.nome)}${x.banco?'<span class="tag">BANCO</span>':''}</td><td class="r num">${nf(x.cap,1)}</td><td class="r num">${nf(x.custo,1)} <span class="note">(${pc(x.te,0)})</span></td><td class="r num"><b style="color:${x.vp<0?'var(--warn)':'var(--good)'}">${sg(x.vp,1)}</b></td></tr>`).join('')}
+ <tr><td><b>Total</b></td><td class="r num"><b>${nf(o.gCap,1)}</b></td><td class="r num"><b>${nf(o.gCusto,1)}</b></td><td class="r num"><b>${sg(r100,1)}</b></td></tr></tbody></table></div>
+ <ol class="q">${o.grOK.map(x=>{const gr=S.grupos[x.i],tx=gr.taxa/100,vb=x.cap-x.cap*prog/100*o.f;return `<li><b>${esc(x.nome)}.</b> ${x.banco?`Com o banco, o custo é de ${pc(x.te,0)} ao ano em vez de ${pc(tx,0)}. O prazo ${x.vp>=0?'cria':'destrói'} ${mi(Math.abs(x.vp),1)}.`:`Paga ${pc(tx,0)} ao ano, ${tx<=lim?'menos':'mais'} que o limite de ${pc(lim)}. O prazo ${x.vp>=0?'cria':'destrói'} ${mi(Math.abs(x.vp),1)}.${x.vp<0&&prog/100<tx?` Com o programa do banco, a ${nf(prog,1)}%, ${vb>=0?'criaria':'ainda destruiria'} ${mi(Math.abs(vb),1)}.`:''}`}</li>`}).join('')}</ol>
+ <p class="note">O limite de ${pc(lim)} é a taxa em que o custo repassado, multiplicado pela régua, iguala o caixa liberado: 1 ÷ ${nf(o.f,2)}. Fornecedor que paga menos do que isso pode carregar o prazo; fornecedor que paga mais devolve um custo maior do que o ganho.</p></section>`;
+ h+=`<section class="card"><h3>E se só uma parte do custo voltar no preço?</h3><div class="kpis">${kpi('Nada volta no preço',sg(o.gReg(0),1)+' mi')}${kpi('Metade volta',sg(o.gReg(0.5),1)+' mi')}${kpi('Tudo volta',sg(r100,1)+' mi')}</div>
+ <p class="note">Ninguém sabe ao certo quanto o fornecedor consegue repassar. Fornecedor pequeno e dependente repassa menos, mas fica mais frágil; fornecedor de fonte única repassa quase tudo.</p></section>`;
+ h+=alerta(o.alert.prazo,o.gPior.length?`O alongamento destrói valor em ${o.gPior.map(x=>esc(x.nome)).join(' e ')}, que pagam juros acima do limite de ${pc(lim)}. Prazos e programas diferentes para grupos diferentes evitariam a perda.`:'Com metade do custo repassado, o alongamento já destrói valor.','O alongamento cria valor em todos os grupos, mesmo com repasse total.');
+ return h+perguntas('prazo')+rodape('prazo')}
+function vDivida(o){if(!o.hasC)return cabeca('divida')+falta()+rodape('divida');let h=cabeca('divida');const g=S.guess.divida,fi=S.fin,c=o.c;
+ h+=`<section class="card"><h3>O que pode ser lido como dívida · R$ milhões</h3><div class="grid">${inp('sacado.saldo','Saldo de fornecedores em programa com banco','Risco sacado, convênio, forfait: está na nota explicativa')}${inp('sacado.setor','Prazo usual de pagamento do setor, em dias',`A empresa paga em ${nf(c.dpo)} dias`)}</div>
+ <p class="note">Sem saldo de programa, a conta usa a leitura mais branda: dias acima do prazo usual × compras por dia.</p></section>`;
+ if(!o.divOK)return h+`<section class="card ok"><h3>Nada a reclassificar</h3><p>Não há saldo em programa com banco e o prazo não está acima do usual do setor.</p></section>`+perguntas('divida')+rodape('divida');
+ if(o.finOK){h+=numeros('Os números para a pergunta · R$ milhões',null,[['Dívida líquida',nf(fi.divida,1)],['EBITDA',nf(fi.ebitda,1)],['Limite de dívida ÷ EBITDA',nf(fi.limite,2)+'×'],['Parcela de fornecedores que pode ser lida como dívida',nf(o.parcela,1)]]);
+  h+=guess('divida','Se essa parcela for somada à dívida, a empresa fica dentro do limite dos bancos?',[['dentro','Fica dentro do limite'],['fora','Passa do limite']]);if(!g)return h+rodape('divida');
+  h+=veredito((g==='fora')===o.foraAj,`Com ${mi(o.parcela,1)} lidos como dívida, a relação vai de ${nf(o.rel,2)}× para <b>${nf(o.relAj,2)}×</b>, contra um limite de ${nf(fi.limite,2)}×.`)}
+ h+=`<section class="card"><h3>As duas leituras</h3><div class="tw"><table><thead><tr><th></th><th class="r">Como divulgado</th><th class="r">Ajustado</th></tr></thead><tbody>
+ <tr><td>Parcela lida como dívida</td><td class="r num">—</td><td class="r num">${nf(o.parcela,1)}</td></tr>
+ ${o.finOK?`<tr><td>Dívida líquida</td><td class="r num">${nf(fi.divida,1)}</td><td class="r num">${nf(o.divAj,1)}</td></tr><tr><td><b>Dívida ÷ EBITDA</b></td><td class="r num"><b>${nf(o.rel,2)}×</b></td><td class="r num"><b style="color:${o.foraAj?'var(--warn)':'var(--good)'}">${nf(o.relAj,2)}×</b></td></tr>`:''}
+ <tr><td>Capital empregado</td><td class="r num">${nf(c.cap)}</td><td class="r num">${nf(o.capAj)}</td></tr>
+ <tr><td><b>ROCE</b></td><td class="r num"><b>${pc(c.roce)}</b></td><td class="r num"><b>${pc(o.roceAj)}</b></td></tr></tbody></table></div>
+ <p class="note">Parcela calculada pelo ${o.parcOrig}. ${o.finOK?'':'Informe EBITDA, dívida e limite em Dados para ver o efeito sobre o limite dos bancos. '}R$ 1 de dívida é R$ 1 a menos para o acionista.</p></section>`;
+ h+=alerta(o.alert.divida,o.finOK&&o.foraAj?`Na leitura do credor, a empresa está em ${nf(o.relAj,2)}×, acima do limite. A dívida existe e apenas não foi chamada pelo nome.`:`Sem o financiamento que vem do programa, o ROCE cai de ${pc(c.roce)} para ${pc(o.roceAj)}.`,'A reclassificação não muda de forma relevante o limite nem o retorno.');
+ return h+perguntas('divida')+rodape('divida')}
+
+function vPainel(o){let h=cabeca('painel');const feito=S.guess.painel,n=S.painel.length;
+ h+=`<section class="card gold"><h3>Escolha quatro indicadores para o Conselho</h3>
+ ${IND.map((x,i)=>`<label class="ck" for="p-${i}"><input type="checkbox" id="p-${i}" data-pk="${i}" ${S.painel.includes(i)?'checked':''} ${feito?'disabled':''}><span>${x[0]}${feito?`<small><b style="color:${x[1]==='x'?'var(--warn)':'var(--good)'}">${FRENTE[x[1]]}.</b> ${x[2]}</small>`:''}</span></label>`).join('')}
+ <div class="row">${feito?'<button data-act="painelreset">Escolher de novo</button>':`<button class="primary" data-act="painelok" ${n===4?'':'disabled'}>Confirmar o painel</button><span class="note">${n} de 4 escolhidos</span>`}</div></section>`;
+ if(!feito)return h+rodape('painel');
+ h+=veredito(o.traps.length===0&&o.frentes.length>=3,o.traps.length?`O painel inclui ${o.traps.length===1?'uma armadilha':o.traps.length+' armadilhas'}: <b>${o.traps.map(x=>x[0]).join('; ')}</b>.`:`O painel cobre <b>${o.frentes.length} das quatro frentes</b>, sem armadilhas.`);
+ const hoje=[];if(o.hasC){hoje.push(['Prazo médio de pagamento',nf(o.c.dpo)+' dias'+(isFinite(N(S.sacado.setor))?' (setor: '+nf(S.sacado.setor)+')':'')]);hoje.push(['Ciclo de caixa',`${nf(o.c.dio)} + ${nf(o.c.dso)} − ${nf(o.c.dpo)} = ${nf(o.c.dio+o.c.dso-o.c.dpo)} dias`])}
+ if(o.finOK)hoje.push(['Dívida ÷ EBITDA',nf(o.rel,2)+'×'+(o.divOK?' divulgado; '+nf(o.relAj,2)+'× ajustado':'')]);
+ if(N(S.sacado.saldo)>0&&o.hasC)hoje.push(['Contas a pagar em programas com bancos',pc(S.sacado.saldo/S.cur.forn,0)]);
+ if(o.maiorJan)hoje.push(['Maior janela de exposição',nf(o.maiorJan.jan)+' dias ('+esc(o.maiorJan.nome)+')']);
+ if(hoje.length)h+=`<section class="card"><h3>O que esse painel mostraria hoje</h3><div class="tw"><table><tbody>${hoje.map(x=>`<tr><td>${x[0]}</td><td class="r num"><b>${x[1]}</b></td></tr>`).join('')}</tbody></table></div><p class="note">Valores das outras análises desta mesa.</p></section>`;
+ h+=alerta(o.alert.painel,'Indicadores agregados escondem a causa. Um bom painel tem um indicador de cada frente: quem financia, financeira, operacional e de processo.','O painel distingue desenho de financiamento e liga a operação ao capital.');
+ return h+perguntas('painel')+rodape('painel')}
+
+function vComparar(o){const rows=Object.entries(REAIS).map(([k,r])=>({k,nome:r.nome,setor:r.setor,a:ano(r.cur),real:true}));
+ if(o.hasC&&!S.real)rows.push({k:'_',nome:S.nome||'Sua empresa',setor:S.exemplo?'Fictícia':'Sua empresa',a:o.c,real:false});
+ const gx=Math.max(...rows.map(r=>r.a.giro))*1.15,my=Math.max(...rows.map(r=>r.a.margem))*1.2,W=480,H=360,l=56,r=16,t=20,b=52;
+ const X=g=>l+(g/gx)*(W-l-r),Y=m=>H-b-(m/my)*(H-t-b);
+ const curva=R=>{let d='';for(let i=0;i<=60;i++){const g=gx*(0.03+0.97*i/60),m=R/g;if(m<=my)d+=(d?'L':'M')+X(g).toFixed(1)+' '+Y(m).toFixed(1)}return d};
+ const tx=[0.25,0.5,0.75,1].map(k=>gx*k),ty=[0.25,0.5,0.75,1].map(k=>my*k);
+ let h=`<div class="eyebrow">Exemplos reais · dados públicos de 2025</div><h1>Cinco empresas, cinco desenhos de cadeia</h1>
+ <p class="lead">Cada setor ocupa um ponto diferente do plano de margem e giro, e financia a fila de um jeito. Comparar o giro de uma com o de outra é comparar negócios diferentes.</p>
+ <section class="card"><h3>Margem e giro</h3><div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:300px;max-width:640px" role="img" aria-label="Margem e giro das cinco empresas">
+ ${ty.map(m=>`<line x1="${l}" x2="${W-r}" y1="${Y(m)}" y2="${Y(m)}" stroke="#33405C"/><text x="${l-8}" y="${Y(m)+5}" fill="#BAC3D2" font-size="14" text-anchor="end">${nf(m*100,0)}%</text>`).join('')}
+ ${tx.map(g=>`<text x="${X(g)}" y="${H-b+20}" fill="#BAC3D2" font-size="14" text-anchor="middle">${nf(g,1)}</text>`).join('')}
+ <line x1="${l}" x2="${W-r}" y1="${H-b}" y2="${H-b}" stroke="#BAC3D2"/><line x1="${l}" x2="${l}" y1="${t}" y2="${H-b}" stroke="#BAC3D2"/>
+ <text x="${(W+l)/2}" y="${H-6}" fill="#F6F3EC" font-size="14" text-anchor="middle">Giro (receita ÷ capital empregado)</text>
+ <text transform="translate(15 ${(H-b+t)/2}) rotate(-90)" fill="#F6F3EC" font-size="14" text-anchor="middle">Margem operacional</text>
+ ${[0.1,0.2,0.4].map(R=>`<path d="${curva(R)}" fill="none" stroke="#8A6412" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${X(R/(my*0.96))+6}" y="${Y(my*0.96)+4}" fill="#F0C35A" font-size="12">ROCE ${nf(R*100,0)}%</text>`).join('')}
+ ${rows.map(q=>`<circle cx="${X(q.a.giro)}" cy="${Y(q.a.margem)}" r="7" fill="${q.real?'#F0C35A':'#7ADBA4'}" stroke="#0B111D" stroke-width="2"/><text x="${X(q.a.giro)+(X(q.a.giro)>W*0.72?-12:12)}" y="${Y(q.a.margem)+(q.k==='assai'?22:-10)}" text-anchor="${X(q.a.giro)>W*0.72?'end':'start'}" fill="#F6F3EC" font-size="14" font-weight="600">${esc(q.nome)}</text>`).join('')}
+ </svg></div><p class="note">As linhas tracejadas são linhas da indiferença: combinações de margem e giro que dão o mesmo ROCE.</p></section>`;
+ h+=`<section class="card"><h3>Retorno e dias da fila</h3><div class="tw"><table><thead><tr><th>Empresa</th><th class="r">Margem</th><th class="r">Giro</th><th class="r">ROCE</th><th class="r">Estoque</th><th class="r">Receber</th><th class="r">Fornecedor</th><th class="r">Ciclo</th></tr></thead><tbody>
+ ${rows.map(q=>`<tr><td><b>${esc(q.nome)}</b><br><span class="note">${q.setor}</span></td><td class="r num">${pc(q.a.margem)}</td><td class="r num">${nf(q.a.giro,2)}×</td><td class="r num"><b>${pc(q.a.roce)}</b></td><td class="r num">${nf(q.a.dio)}</td><td class="r num">${nf(q.a.dso)}</td><td class="r num">${nf(q.a.dpo)}</td><td class="r num"><b>${nf(q.a.dio+q.a.dso-q.a.dpo)}</b></td></tr>`).join('')}</tbody></table></div>
+ <p class="note">Dias de estoque e de fornecedor sobre o custo das vendas; dias de recebimento sobre a receita líquida. Ciclo de caixa = estoque + recebimento − fornecedor. ROCE antes do imposto, com o capital empregado definido como nesta mesa; difere dos indicadores que cada empresa divulga.</p></section>`;
+ h+=`<section class="card"><h3>Abrir uma delas na mesa</h3><div class="opts">${Object.entries(REAIS).map(([k,r])=>`<button class="opt" data-real="${k}">${r.nome} <span class="note">· ${r.setor}</span></button>`).join('')}</div>
+ <p class="note">Critérios e fontes de cada empresa aparecem na tela de dados depois de carregar. Um alerta aceso é o resultado mecânico da conta com dados públicos, e não uma avaliação da empresa.</p></section>`;
+ return h+rodape('comparar')}
+
+const QUAD={'Alavancagem':{saving:6,dpo:15},'Estratégico':{saving:2,dpo:30,precoPrazo:0.4,estoque:-15},'Gargalo':{estoque:15,custoProt:'2%'},'Não crítico':{saving:4,dpo:10}};
+function impactoCat(cat,o){const Sp=Math.max(0,N(cat&&cat.spend)||0),t=o.t,w=o.w,g=k=>N(cat[k])||0;
+ if(!o.hasC||!(Sp>0))return{ok:false};
+ const Ls=[],push=(k,nome,dE,dC)=>Ls.push({k,nome,dE,dC,dV:dE*(1-t)-w*dC});
+ push('saving','Saving de preço',Sp*g('saving')/100,0);
+ push('precoPrazo','Preço do prazo',-Sp*g('precoPrazo')/100,0);
+ push('dpo','Prazo de pagamento',0,-Sp/365*g('dpo'));
+ push('estoque','Estoque da categoria',0,cat.direto===false?0:Sp/365*g('estoque'));
+ push('protecao','Proteção de fornecimento',-g('custoProt'),0);
+ const sum=f=>Ls.reduce((a,x)=>a+x[f],0),dE=sum('dE'),dC=sum('dC'),dV=sum('dV');
+ const prazoLiq=Ls[1].dV+Ls[2].dV,grupos=[['saving',Ls[0].dV],['prazo',prazoLiq],['estoque',Ls[3].dV]].sort((a,b)=>b[1]-a[1]);
+ const taxa=g('dpo')>0&&g('precoPrazo')>0?g('precoPrazo')/g('dpo')*365/100:null;
+ return{ok:true,Sp,Ls,dE,dC,dV,caixa:-dC,valor:dV/w,roceN:(S.cur.ebit+dE)/(o.c.cap+dC),prazoLiq,
+  maior:grupos[0][1]>0.005?grupos[0][0]:'nenhuma',taxa,taxaLim:w/(1-t),
+  equiv:o.c.margem>0?Sp*(g('saving')-g('precoPrazo'))/100/o.c.margem:NaN,
+  anosEq:g('custoProt')>0&&g('prejParada')>0?g('prejParada')/g('custoProt'):null,
+  prazoGratis:g('dpo')>0&&g('precoPrazo')===0,temAlav:Ls.some(x=>Math.abs(x.dE)>0||Math.abs(x.dC)>0)}}
+function vCompras(o){if(!o.hasC)return cabeca('compras')+falta()+rodape('compras');
+ let h=cabeca('compras');const cs=S.compras.cats,i=Math.min(S.compras.i||0,cs.length-1),cat=cs[i],p='compras.cats.'+i+'.',r=o.cp,g=S.guess.compras,c=o.c;
+ h+=`<section class="card"><h3>Categorias de compra</h3><div class="row">${cs.map((x,j)=>`<button data-cat="${j}" ${j===i?'class="primary"':''}>${esc(x.nome||'Categoria '+(j+1))}</button>`).join('')}${cs.length<5?'<button data-act="catnova">+ Categoria</button>':''}${cs.length>1?'<button data-act="catdel">Excluir esta</button>':''}</div>
+ <div class="grid">${txt(p+'nome','Nome da categoria','Aço, embalagens, frete...')}${inp(p+'spend','Gasto anual na categoria, R$ milhões',`Custo das vendas da empresa: ${mi(S.cur.cmv)}`)}
+ <label class="f" for="s-dir">Natureza do gasto<select id="s-dir" data-sel="${p}direto" data-bool="1"><option value="1" ${cat.direto!==false?'selected':''}>Direto: entra no custo das vendas</option><option value="0" ${cat.direto===false?'selected':''}>Indireto: não gera estoque</option></select></label>
+ <label class="f" for="s-quad">Quadrante da categoria<select id="s-quad" data-sel="${p}quad"><option value="">Não classificada</option>${Object.keys(QUAD).map(q=>`<option ${cat.quad===q?'selected':''}>${q}</option>`).join('')}</select></label></div>
+ ${cat.quad?'<div class="row"><button data-act="catquad">Aplicar o ponto de partida do quadrante</button><button data-act="catzero">Zerar as alavancas</button></div>':''}</section>`;
+ h+=`<section class="card"><h3>As alavancas de compras</h3>
+ <div class="grid">${inp(p+'saving','Saving de preço, % do gasto','Pagar menos: efeito todo ano')}${inp(p+'dpo','Prazo de pagamento a mais, em dias','Menos dinheiro parado: efeito de uma vez')}${inp(p+'precoPrazo','Preço do prazo, % do gasto','Desconto perdido ou acréscimo pelo prazo maior. Zero trata o prazo como gratuito')}${cat.direto===false?'':inp(p+'estoque','Dias de estoque da categoria, a mais ou a menos','Negativo reduz o estoque')}${inp(p+'custoProt','Custo anual de uma proteção, R$ milhões','Segunda fonte, estoque de segurança, contrato de reserva')}${inp(p+'prejParada','Prejuízo de uma parada, R$ milhões','Pode vir do episódio da análise B1')}</div></section>`;
+ if(!r.ok)return h+`<p class="note">Informe o gasto anual da categoria para continuar.</p>`+rodape('compras');
+ if(!r.temAlav)return h+`<p class="note">Informe ao menos uma alavanca para ver o resultado.</p>`+rodape('compras');
+ h+=guess('compras',`Com as alavancas acima, imposto de ${nf(S.imp)}% e custo de capital de ${nf(S.wacc,1)}%, qual delas cria mais valor nesta categoria?`,[['saving','O saving de preço'],['prazo','O prazo de pagamento, já descontado o preço dele'],['estoque','A redução de estoque'],['nenhuma','Nenhuma cria valor']]);
+ if(!g)return h+rodape('compras');
+ const nm={saving:'o saving de preço',prazo:'o prazo de pagamento',estoque:'a redução de estoque',nenhuma:'nenhuma das três'};
+ h+=veredito(g===r.maior,`A alavanca que mais cria valor é <b>${nm[r.maior]}</b>. No total, a estratégia ${r.dV>=0?'cria':'destrói'} ${mi(Math.abs(r.dV),2)} por ano.`);
+ const mx=Math.max(...r.Ls.map(x=>Math.abs(x.dV)),0.001);
+ h+=`<section class="card"><h3>Resultado para a empresa</h3><div class="kpis">${kpi('Lucro operacional a mais',sg(r.dE,1)+' mi','por ano')}${kpi('Caixa liberado',sg(r.caixa,1)+' mi','uma vez')}${kpi('Valor criado',sg(r.dV,2)+' mi','por ano, depois do imposto e do custo de capital')}${kpi('Pela régua, vale hoje',sg(r.valor,1)+' mi','valor por ano ÷ custo de capital')}</div>
+ <p class="note">ROCE de ${pc(c.roce)} para ${pc(r.roceN)}.${isFinite(r.equiv)&&r.equiv>0?` Para gerar o mesmo lucro vendendo mais, com a margem atual, a empresa precisaria de ${mi(r.equiv)} de receita adicional.`:''}</p></section>`;
+ h+=`<section class="card"><h3>De onde vem o valor</h3><div class="tw"><table><thead><tr><th>Alavanca</th><th class="r">Lucro por ano</th><th class="r">Capital, uma vez</th><th class="r">Valor por ano</th></tr></thead><tbody>
+ ${r.Ls.filter(x=>Math.abs(x.dE)>0||Math.abs(x.dC)>0).map(x=>`<tr><td>${x.nome}<br><button class="lk" data-ex="${x.nome}">Ver a conta</button></td><td class="r num">${x.dE?sg(x.dE,1):'—'}</td><td class="r num">${x.dC?sg(-x.dC,1):'—'}</td><td class="r num"><b style="color:${x.dV<0?'var(--warn)':'var(--good)'}">${sg(x.dV,2)}</b></td></tr>`).join('')}
+ <tr><td><b>Total</b><br><button class="lk" data-ex="Total das alavancas">Ver a conta</button></td><td class="r num"><b>${sg(r.dE,1)}</b></td><td class="r num"><b>${sg(r.caixa,1)}</b></td><td class="r num"><b>${sg(r.dV,2)}</b></td></tr></tbody></table></div>
+ <div class="bars">${r.Ls.filter(x=>Math.abs(x.dV)>0.004).map(x=>bar(x.nome,x.dV,mx,x.dV>=0?'pos':'neg',sg(x.dV,2)+' mi')).join('')}</div>
+ <p class="note">Valor por ano = lucro a mais × (1 − imposto) − custo de capital × capital a mais. Capital liberado aparece com sinal positivo. Saldos de fornecedores e de estoque calculados sobre o gasto antes do saving.</p></section>`;
+ if(N(cat.dpo)>0)h+=`<section class="card"><h3>O prazo, visto como empréstimo</h3><p>${r.taxa!==null?`Pagar ${nf(cat.precoPrazo,1)}% a mais por ${nf(cat.dpo)} dias equivale a tomar dinheiro a <b>${pc(r.taxa)}</b> ao ano. O limite desta empresa, antes do imposto, é de ${pc(r.taxaLim)}. ${r.taxa>r.taxaLim?'O fornecedor cobra mais do que o dinheiro vale para a empresa.':'O prazo sai mais barato do que o capital da empresa.'}`:'O preço do prazo está em zero, e o prazo foi tratado como gratuito. Um fornecedor que paga caro pelo dinheiro tende a cobrar no preço seguinte.'}</p>
+ <p class="note">Para medir quem perde com o alongamento, grupo a grupo de fornecedores, use a análise C2.</p><div class="row"><button data-go="prazo">Ir para C2 · Prazo</button></div></section>`;
+ if(r.anosEq!==null)h+=`<section class="card"><h3>A proteção de fornecimento</h3><p class="calc">${nf(cat.prejParada,1)} ÷ ${nf(cat.custoProt,2)} = a proteção se paga se evitar <b>uma parada a cada ${nf(r.anosEq,1)} anos</b>.</p><p class="note">O teste com duas estimativas de frequência está na análise B2.</p><div class="row"><button data-go="protecao">Ir para B2 · Proteção</button></div></section>`;
+ const al=[];if(r.dV<0)al.push('A estratégia desta categoria destrói valor nas premissas informadas.');if(r.taxa!==null&&r.taxa>r.taxaLim)al.push(`O prazo custa ${pc(r.taxa)} ao ano, acima do limite de ${pc(r.taxaLim)}.`);if(r.prazoGratis&&r.maior==='prazo')al.push('A maior parte do valor vem de um prazo tratado como gratuito. Trocar quem paga a fila não encurta a fila.');
+ h+=alerta(o.alert.compras,al.join(' '),'A estratégia cria valor e não depende de um prazo sem preço.');
+ if(o.cats.filter(x=>x.ok&&x.temAlav).length>1){const ok=o.cats.map((x,j)=>({x,j})).filter(q=>q.x.ok&&q.x.temAlav),tot=f=>ok.reduce((a,q)=>a+q.x[f],0);
+  h+=`<section class="card"><h3>Portfólio de categorias</h3><div class="tw"><table><thead><tr><th>Categoria</th><th class="r">Gasto</th><th class="r">Lucro por ano</th><th class="r">Caixa, uma vez</th><th class="r">Valor por ano</th></tr></thead><tbody>
+  ${ok.map(q=>`<tr><td>${esc(cs[q.j].nome||'Categoria '+(q.j+1))}</td><td class="r num">${nf(q.x.Sp)}</td><td class="r num">${sg(q.x.dE,1)}</td><td class="r num">${sg(q.x.caixa,1)}</td><td class="r num">${sg(q.x.dV,2)}</td></tr>`).join('')}
+  <tr><td><b>Total</b></td><td class="r num"><b>${nf(tot('Sp'))}</b></td><td class="r num"><b>${sg(tot('dE'),1)}</b></td><td class="r num"><b>${sg(tot('caixa'),1)}</b></td><td class="r num"><b>${sg(tot('dV'),2)}</b></td></tr></tbody></table></div></section>`}
+ return h+perguntas('compras')+rodape('compras')}
+
+const LIC={compras:'Compras cria valor de dois jeitos: pagando menos, todo ano, ou prendendo menos dinheiro, uma vez.',cofre:null,tempo:null,fila:null,regua:null,crescimento:null,
+ relogios:'A exposição se mede em dias: o tempo para recuperar menos o tempo que a empresa aguenta.',
+ protecao:'A decisão boa sobre proteção não depende de acertar a probabilidade.',
+ bancos:'A média esconde o ano da parada, que é o ano em que o banco reavalia a linha.',
+ mapa:'Todo real parado na cadeia é financiado por alguém, ao custo do dinheiro desse elo.',
+ prazo:'Prazo é empréstimo: o capital entra uma vez, e o repasse volta todo ano.',
+ divida:'Uma dívida não deixa de existir por não ser chamada pelo nome.',
+ painel:'O Conselho só enxerga o que o painel mostra.'};
+const SESSLIC={1:{t:'Desenho da cadeia e capital',termo:'O fluxo de caixa: margem, capital de giro e investimento.',perg:'Qual premissa de margem, de capital de giro ou de crescimento da projeção muda com o que estas análises mostraram?'},
+ 2:{t:'Risco e resiliência',termo:'O fluxo de caixa do ano ruim e o risco, que a projeção pela média não mostra.',perg:'O valuation desta empresa tem um cenário para o ano da parada? Quanto ele tira do valor, e a proteção custa menos do que isso?'},
+ 4:{t:'Compras e resultado',termo:'A margem e o capital de giro, cada efeito na sua linha: o que se repete e o que entra uma vez.',perg:'Dos ganhos de compras que a projeção incorpora, quanto é saving que se repete e quanto é prazo, que entra uma vez e pode voltar em preço?'},
+ 3:{t:'Quem financia a cadeia',termo:'A dívida, que se subtrai do valor do acionista, e a margem futura.',perg:'Quanto da linha de fornecedores deveria ser tratado como dívida, e quanto do ganho de prazo vai voltar em preço?'}};
+function licao(k,o){const c=o.c,e=S.nome||'a empresa',nm={fixo:'no ativo fixo',est:'no estoque',cr:'no prazo ao cliente'};
+ switch(k){
+ case 'cofre':return `O cofre é de ${mi(c.cap)} e a maior parcela está ${nm[o.maior]}. Margem de ${pc(c.margem)} e giro de ${nf(c.giro,2)} dão ROCE de ${pc(c.roce)}.${o.compLonge?' O comparável informado ocupa outro ponto da linha da indiferença: o giro dele não serve de meta.':''}${o.giroSobeMargemCai?' O giro subiu e a margem caiu, sinal de que o cofre pode ter encolhido às custas da promessa ao cliente.':''}`;
+ case 'tempo':return `São ${nf(c.dio)} dias de estoque, a ${mi(c.dia,1)} por dia.${o.somaFormas>0?` ${o.semExpl>0.5?nf(o.semExpl)+' dias ficaram sem explicação':'Todos os dias têm forma e dono'}${o.obsDias>0?`, e o obsoleto soma ${nf(o.obsDias)} dias`:''}. Qualquer redução precisa dizer qual dessas esperas encurta.`:' As cinco esperas ainda não foram distribuídas: sem isso, uma meta de redução só alcança a reserva de segurança.'}`;
+ case 'fila':return `O ciclo de caixa foi de ${nf(o.cicloP)} para ${nf(o.ciclo)} dias. ${Math.abs(o.eEst)<0.5?'O estoque não liberou capital':'O estoque '+(o.eEst>=0?'liberou ':'prendeu ')+mi(Math.abs(o.eEst))} e o prazo de fornecedor ${Math.abs(o.eForn)<0.5?'não mudou':(o.eForn>=0?'liberou ':'prendeu ')+mi(Math.abs(o.eForn))}. ${o.alert.fila?'A melhora veio de financiamento: a fila mudou de mãos e continua do mesmo tamanho.':(o.ciclo-o.cicloP)>-2?'O ciclo de caixa não encurtou no período.':o.eEst>Math.max(o.eForn,0)?'A melhora veio de desenho: a mercadoria passou a esperar menos.':'O capital de giro não se apoiou em prazo de fornecedor.'}`;
+ case 'regua':return `R$ 1 de lucro operacional por ano vale R$ ${nf(o.f,2)}, e liberar R$ 1 de capital só compensa abaixo de R$ ${nf(1/o.f,2)} de sacrifício anual.${o.decOK?` A decisão medida (${esc(S.dec.nome||'sem nome')}) ${o.valor>=0?'cria':'destrói'} ${mi(Math.abs(o.valor),1)}.`:''}`;
+ case 'crescimento':return o.semCapNovo?`O capital empregado variou ${sg(o.dc,1)} e o lucro operacional, ${sg(o.dl,1)}: não houve capital novo relevante para medir.`:`O capital novo de ${mi(o.dc,1)} rendeu ${pc(o.riAT)} depois do imposto, contra um custo de ${pc(o.w)}. O crescimento ${o.criado>=0?'criou':'destruiu'} ${mi(Math.abs(o.criado),1)} por ano.${o.roceCai?' O lucro subiu e o ROCE caiu.':''}`;
+ case 'relogios':return `A maior exposição está em ${esc(o.maiorItem.nome)}: ${nf(o.maiorItem.jan)} dias de janela e um episódio de ${mi(o.maiorItem.epi,1)}${o.hasC?`, ou ${pc(o.maiorItem.epi/S.cur.ebit,0)} do lucro operacional`:''}.${o.maiorJan.i!==o.maiorItem.i?` A maior janela em dias (${esc(o.maiorJan.nome)}) não é a que mais pesa em reais.`:''}`;
+ case 'protecao':return `${esc(S.prot.nome||'A proteção medida')} custa ${mi(o.pCusto,2)} por ano e se paga com uma parada a cada ${nf(o.pN,1)} anos. ${o.pBaixa>=0?'Ela se paga mesmo na estimativa mais baixa de risco.':o.pAlta>=0?'O resultado muda conforme a frequência adotada: a discussão é sobre uma probabilidade que ninguém conhece.':'Pela média, ela não se paga; o que pode justificá-la é o ano da parada.'}`;
+ case 'bancos':return N(S.fin.divida)<0?`A empresa tem caixa líquido de ${mi(-S.fin.divida)}. Uma parada reduz o lucro do ano, mas não a aproxima dos bancos.`:`A folga com os bancos é de ${mi(o.folga,1)} de EBITDA. Uma parada de ${mi(o.epiB,1)} levaria a relação a ${nf(o.relRuim,2)}×, ${o.rompe?'acima':'dentro'} do limite de ${nf(S.fin.limite,2)}×.`;
+ case 'mapa':return `Os fornecedores financiam ${pc(o.shareForn,0)} da fila, a ${pc(o.tf,0)} ao ano; a empresa paga ${pc(o.w,0)}. ${o.tf>o.w?`Cada real com eles custa mais para a cadeia: ${mi(o.extra,1)} por ano, que tendem a voltar no preço.`:'O prazo com eles barateia a cadeia.'}`;
+ case 'prazo':return `O alongamento transfere ${mi(o.gCap,1)} aos fornecedores. Pela régua, vale de ${sg(o.gReg(0),1)} (nada volta no preço) a ${sg(o.gReg(1),1)} (tudo volta).${o.gPior.length?` Destrói valor em ${o.gPior.map(x=>esc(x.nome)).join(' e ')}, que pagam mais pelo dinheiro: grupos diferentes pedem programas diferentes.`:''}`;
+ case 'divida':return o.divOK?`${mi(o.parcela,1)} da linha de fornecedores podem ser lidos como dívida. O ROCE vai de ${pc(c.roce)} para ${pc(o.roceAj)}${o.finOK?` e a relação dívida ÷ EBITDA, de ${nf(o.rel,2)}× para ${nf(o.relAj,2)}×${o.foraAj?', acima do limite':''}`:''}.`:'Não há saldo em programa com banco nem prazo acima do usual a reclassificar.';
+ case 'compras':{const r=o.cp,ct=S.compras.cats[Math.min(S.compras.i||0,S.compras.cats.length-1)];return `Em ${esc(ct.nome||'a categoria medida')}, com gasto de ${mi(r.Sp)}, a estratégia traz ${sg(r.dE,1)} mi de lucro por ano e libera ${sg(r.caixa,1)} mi de caixa, uma vez. O valor criado é de ${sg(r.dV,2)} mi por ano, e a alavanca que mais pesa é ${({saving:'o saving de preço',prazo:'o prazo de pagamento',estoque:'a redução de estoque',nenhuma:'nenhuma delas'})[r.maior]}.${r.taxa!==null?` O prazo custa ${pc(r.taxa)} ao ano, contra um limite de ${pc(r.taxaLim)}.`:r.prazoGratis?' O prazo foi tratado como gratuito.':''}`}
+ case 'painel':return `O painel escolhido cobre ${o.frentes.length} das quatro frentes${o.traps.length?` e inclui ${o.traps.length===1?'uma armadilha':o.traps.length+' armadilhas'} (${o.traps.map(x=>x[0]).join('; ')})`:', sem armadilhas'}.`;}}
+function licFeita(k,o){if(k==='divida')return !!S.guess.divida||(o.hasC&&!o.divOK&&isFinite(N(S.sacado.setor)))||(o.divOK&&!o.finOK);if(k==='bancos')return !!S.guess.bancos||N(S.fin.divida)<0;if(k==='regua')return true;if(k==='crescimento')return !!S.guess.crescimento||(o.semCapNovo&&o.hasC&&o.hasP);return !!S.guess[k]}
+function licPronta(k,o){if(!licFeita(k,o))return false;if(['cofre','tempo','mapa'].includes(k))return o.hasC;if(['fila','crescimento'].includes(k))return o.hasC&&o.hasP&&(k==='fila'||o.growOK);if(k==='relogios')return !!o.maiorItem;if(k==='protecao')return o.protOK;if(k==='bancos')return N(S.fin.divida)<0||(o.finOK&&!!o.maiorItem);if(k==='prazo')return o.grOK.length>0;if(k==='compras')return !!(o.cp.ok&&o.cp.temAlav);if(k==='divida')return o.hasC;return true}
+function licoesSessao(n,o){return grupos()[n][2].filter(k=>L[k]).map(k=>({k,geral:LIC[k]||L[k].frase,pronta:licPronta(k,o),texto:licPronta(k,o)?licao(k,o):null,alerta:licPronta(k,o)&&!!o.alert[k]}))}
+function textoLicoes(n,o){const ls=licoesSessao(n,o),sl=metaGrupo(n);let t=`${sl.rot.toUpperCase()} · ${sl.t.toUpperCase()}\n${S.nome||'Empresa'}${S.real?' (dados públicos: '+S.real.fonte+')':''}\n`;
+ ls.forEach((x,i)=>{t+=`\n${i+1}. ${x.geral}\n   ${x.pronta?'Nesta empresa: '+x.texto.replace(/<[^>]+>/g,''):'Análise ainda não feita.'}${x.alerta?' [alerta]':''}\n`});
+ t+=`\nNo valuation, mexe em: ${sl.termo}\nPergunta para levar: ${sl.perg}\n`;return t}
+function vLicoes(n,o){const ls=licoesSessao(n,o),sl=metaGrupo(n),lm=S.modo!=='sessoes',prontas=ls.filter(x=>x.pronta),ac=prontas.filter(x=>x.alerta);
+ let h=`<div class="eyebrow">${sl.rot} · ${sl.t}</div><h1>${lm?sl.q:'O que a Sessão '+n+' ensina sobre '+esc(S.nome||'esta empresa')}</h1>
+ <p class="lead">${lm?'O que esta lente mostrou em '+esc(S.nome||'esta empresa')+'. ':''}Cada lição vem acompanhada do que a conta mostrou nesta empresa. As lições se completam à medida que as análises são feitas.</p>${avisoReal()}
+ <div class="kpis">${kpi('Lições geradas',prontas.length+' de '+ls.length)}${kpi('Com alerta',String(ac.length))}</div>`;
+ ls.forEach((x,i)=>{h+=`<section class="card ${x.alerta?'alert':x.pronta?'gold':''}"><div class="row" style="justify-content:space-between"><h3 style="color:var(--gold)">Lição ${i+1} · ${nome(x.k)}</h3>${x.pronta?`<span class="chip ${x.alerta?'a':'o'}">${x.alerta?'Alerta':'Sem alerta'}</span>`:'<span class="chip n">Pendente</span>'}</div>
+  <h2>${x.geral}</h2>${x.pronta?`<p><b>Nesta empresa.</b> ${x.texto}</p><p class="note"><b>No valuation.</b> ${L[x.k].ponte}</p>`:`<p class="note">Faça a análise para gerar a lição desta empresa.</p><div class="row"><button data-go="${x.k}">Fazer a análise ${nome(x.k)}</button></div>`}</section>`});
+ h+=`<section class="card"><h3>O que fica para o valuation</h3><p><b>Termo da equação de valor.</b> ${sl.termo}</p>
+ <p>${prontas.length?(ac.length?`Das ${prontas.length} análises feitas, ${ac.length===1?'uma acendeu':ac.length+' acenderam'} alerta: ${ac.map(x=>nome(x.k)).join(', ')}. É por ${ac.length===1?'ela':'elas'} que a conversa com a gestão deve começar.`:`Nenhuma das ${prontas.length} análises feitas acendeu alerta.`):'Nenhuma análise desta sessão foi feita ainda.'}</p>
+ <p><b>Pergunta para levar.</b> ${sl.perg}</p>
+ <div class="row"><button class="primary" data-act="copialic" data-n="${n}">Copiar as lições em texto</button><span class="note" id="copiado" aria-live="polite"></span></div>
+ <label class="f hide" id="copia-wrap" for="copia">Selecione e copie o texto<textarea id="copia" readonly style="min-height:220px"></textarea></label></section>`;
+ return h+passo('licoes'+n)+rodape('licoes'+n)}
+
+/* ---------- guia por lentes ---------- */
+const NOME_L={cofre:'O cofre',crescimento:'O capital novo',tempo:'O estoque',fila:'O ciclo de caixa',mapa:'Quem carrega cada dia',prazo:'Prazo é empréstimo',divida:'Fornecedor ou dívida',relogios:'Os dois relógios',protecao:'A proteção',bancos:'O ano da parada',compras:'Categorias de compra',regua:'A régua',painel:'O painel do Conselho'};
+const NOME_F={raiox:'Raio X',guia:'Guia',dados:'Dados',comparar:'Exemplos reais',glossario:'Glossário',resumo:'Parecer'};
+function nome(k){if(NOME_F[k])return NOME_F[k];if(/^licoes/.test(k))return S.modo==='sessoes'?'Lições da sessão':'Síntese da lente';return S.modo==='sessoes'?NOME[k]:(NOME_L[k]||NOME[k])}
+function grupos(){return S.modo==='sessoes'?SESS:LENTES}
+function gruposAn(){return grupos().filter(g=>g[2].some(k=>L[k]))}
+function views(){return [].concat(...grupos().map(g=>g[2]))}
+const LENTEINFO={1:{t:'Capital',q:'Onde está o capital, e ele rende o que custa?',termo:'O capital empregado, o investimento e a premissa de crescimento.',perg:'A projeção carrega o capital que a promessa ao cliente e o crescimento exigem?'},
+ 2:{t:'Tempo',q:'Quanto tempo o dinheiro espera na operação?',termo:'O capital de giro, medido em dias.',perg:'A redução de dias projetada diz qual espera encurta, ou só muda quem paga por ela?'},
+ 3:{t:'Quem financia',q:'Quem financia a cadeia, e a que custo?',termo:'A margem futura e a dívida, que se subtrai do valor do acionista.',perg:'Quanto do ganho de prazo vai voltar em preço, e quanto da linha de fornecedores é dívida?'},
+ 4:{t:'Risco',q:'O que acontece se um elo da cadeia parar?',termo:'O fluxo de caixa do ano ruim, que a projeção pela média não mostra.',perg:'O valuation tem um cenário para o ano da parada? A proteção custa menos do que ele tira do valor?'},
+ 5:{t:'Compras',q:'Quanto valem as decisões de compras?',termo:'A margem e o capital de giro, cada efeito na sua linha.',perg:'Dos ganhos de compras na projeção, quanto é saving que se repete e quanto é prazo, que entra uma vez?'},
+ 6:{t:'Decisão',q:'Como medir uma decisão e fazer o Conselho enxergá-la?',termo:'Todos os termos da equação: o que entra uma vez e o que se repete.',perg:'As decisões de operações chegam ao Conselho na mesma régua que o valuation usa?'}};
+function metaGrupo(n){return S.modo==='sessoes'?Object.assign({rot:'Sessão '+n},SESSLIC[n]):Object.assign({rot:'Lente '+n},LENTEINFO[n])}
+const NIVEL={cofre:1,tempo:1,fila:1,crescimento:1,mapa:1,regua:1,painel:1,relogios:2,protecao:2,compras:2,prazo:3,divida:3,bancos:3};
+const NIVELTXT={1:'Com os dados do balanço',2:'Pede dados de gestão, informados na própria análise',3:'Pede dados da cadeia e dos bancos, informados na própria análise'};
+function feita(k,o){return k==='regua'?!!(o.decOK&&S.guess.regua):licPronta(k,o)}
+function bloqueio(k,o){const f=[];
+ if(['cofre','tempo','mapa','compras','prazo','divida','fila','crescimento'].includes(k)&&!o.hasC)f.push('o balanço do ano mais recente');
+ if(['fila','crescimento'].includes(k)&&o.hasC&&!o.hasP)f.push('o balanço do ano anterior');
+ if(k==='protecao'&&!o.itsOK.length)f.push('as janelas de exposição, da análise dos dois relógios');
+ if(k==='bancos'&&!(N(S.fin.divida)<0)&&!o.maiorItem)f.push('um episódio de parada, da análise dos dois relógios');
+ return f}
+function estado(k,o){if(feita(k,o))return o.alert[k]?'alerta':'feita';return bloqueio(k,o).length?'bloq':'aberta'}
+const ORDEM=['cofre','tempo','fila','crescimento','mapa','relogios','compras','regua','prazo','divida','protecao','bancos','painel'];
+function proximo(o){const F=k=>feita(k,o),B=k=>bloqueio(k,o).length>0;
+ if(!o.hasC)return{k:'dados',t:'Comece pelo balanço',d:'Sete números do ano mais recente já abrem as primeiras análises. Você também pode carregar um exemplo.'};
+ const regras=[
+  ['mapa',()=>F('fila')&&o.alert.fila,'O capital de giro melhorou por prazo de fornecedor. Vale ver quem financia a cadeia, e a que custo.'],
+  ['prazo',()=>F('mapa')&&o.tf>o.w,'Os fornecedores pagam mais pelo dinheiro do que a empresa. Meça o alongamento de prazo grupo a grupo.'],
+  ['divida',()=>F('prazo'),'Com o prazo medido, verifique quanto da linha de fornecedores um credor leria como dívida.'],
+  ['protecao',()=>F('relogios')&&o.alert.relogios,'Há uma janela de exposição relevante. Meça se a proteção vale o que custa.'],
+  ['bancos',()=>F('protecao')&&o.alert.protecao,'Pela média, a proteção não se sustenta sozinha. Teste o ano da parada contra o limite dos bancos.'],
+  ['tempo',()=>F('cofre'),'Você viu onde está o capital. O passo seguinte é medir quanto tempo o dinheiro espera no estoque.'],
+  ['fila',()=>F('tempo'),'Com os dias de estoque medidos, veja de onde veio a mudança do ciclo de caixa: da mercadoria ou do prazo.'],
+  ['relogios',()=>F('tempo'),'Os dias de estoque são também os dias que a empresa aguenta sem um fornecedor. Meça as janelas de exposição.']];
+ for(const [k,c,d] of regras)if(!F(k)&&!B(k)&&c())return{k,t:nome(k),d};
+ const a=ORDEM.find(k=>!F(k)&&!B(k));if(a)return{k:a,t:nome(a),d:L[a].frase};
+ const b=ORDEM.find(k=>!F(k));if(b)return{k:'dados',t:'Faltam dados',d:`Para abrir "${nome(b)}", falta ${bloqueio(b,o).join(' e ')}.`};
+ return{k:'resumo',t:'Parecer',d:'Todas as análises foram feitas. O parecer reúne o que a operação diz sobre o valor da empresa.'}}
+function passo(k){const o=calc(S),p=proximo(o);if(p.k===k)return '';
+ return `<section class="card gold"><h3>Próximo passo sugerido</h3><p><b>${p.t}.</b> ${p.d}</p><div class="row"><button class="primary" data-go="${p.k}">Seguir</button><button data-go="guia">Voltar ao guia</button></div></section>`}
+const CHIP={feita:['o','Feita'],alerta:['a','Alerta'],aberta:['n','A fazer'],bloq:['n','Faltam dados']};
+function vGuia(o){const p=proximo(o),fe=ORDEM.filter(k=>feita(k,o)),al=fe.filter(k=>o.alert[k]),ln=o.hasC?linhas(o):{},gs=gruposAn();
+ let h=`<div class="eyebrow">Guia</div><h1>Explore uma empresa pelas lentes de operações e supply chain</h1>
+ <p class="lead">Traga os dados que tiver. Cada lente abre uma pergunta sobre a empresa, explica o conceito, faz a conta com os seus números e diz o que perguntar à gestão. Quanto mais dados, mais análises se abrem.</p>
+ <section class="card"><h3>A empresa</h3>${o.hasC?`<p><b>${esc(S.nome||'Empresa sem nome')}</b>${S.real?' · exemplo com dados públicos':S.exemplo?' · exemplo fictício':''}. Receita de ${mi(S.cur.rec)}, capital empregado de ${mi(o.c.cap)}, ROCE de ${pc(o.c.roce)}.</p>`:'<p>Nenhuma empresa informada ainda.</p>'}
+ <div class="row"><button ${o.hasC?'':'class="primary"'} data-go="dados">${o.hasC?'Ver ou alterar os dados':'Informar os dados'}</button><button data-go="comparar">Exemplos reais</button><button data-go="glossario">Glossário</button></div></section>
+ <section class="card"><h3>Dois jeitos de usar</h3><div class="lin"><div><b>Raio X</b><br><span class="note">Direto, para quem quer o diagnóstico. Traga os dados que a empresa publica e veja as seis lentes de uma vez.</span></div><button data-go="raiox">Abrir</button></div>
+ <div class="lin"><div><b>Percurso guiado</b><br><span class="note">Para quem quer aprender a fazer a conta. Cada análise explica o conceito e pede um palpite antes do resultado.</span></div><button data-go="${p.k}">Seguir</button></div></section>
+ <section class="card gold"><h3>Próximo passo do percurso guiado</h3><p><b>${p.t}.</b> ${p.d}</p><div class="row"><button class="primary" data-go="${p.k}">Seguir</button></div></section>
+ <div class="kpis">${kpi('Análises feitas',fe.length+' de '+ORDEM.length)}${kpi('Alertas acesos',String(al.length))}${kpi('Régua da empresa','R$ '+nf(o.f,2),'por R$ 1 de lucro ao ano')}</div>
+ <div class="row"><span class="note">Organizar por</span><button data-modo="lentes" aria-pressed="${S.modo!=='sessoes'}" class="opt" style="width:auto">Lentes</button><button data-modo="sessoes" aria-pressed="${S.modo==='sessoes'}" class="opt" style="width:auto">Sessões do seminário</button></div>`;
+ gs.forEach((g,gi)=>{const n=gi+1,m=metaGrupo(n),ks=g[2].filter(k=>L[k]);
+  h+=`<section class="card"><div class="eyebrow">${m.rot} · ${S.modo==='sessoes'?m.t:g[1]}</div><h2>${S.modo==='sessoes'?g[1].replace(/^Sessão \d · /,''):m.q}</h2>
+  ${ks.map(k=>{const e=estado(k,o),c=CHIP[e];return `<div class="lin"><div><b>${nome(k)}</b><span class="chip ${c[0]}">${c[1]}</span><br><span class="note">${e==='feita'||e==='alerta'?esc(ln[k]||''):e==='bloq'?'Falta '+bloqueio(k,o).join(' e ')+'.':NIVELTXT[NIVEL[k]]+'.'}</span></div><button data-go="${e==='bloq'&&!o.hasC?'dados':k}">${e==='feita'||e==='alerta'?'Rever':e==='bloq'?(o.hasC?'Ver':'Dados'):'Abrir'}</button></div>`}).join('')}
+  <div class="row"><button data-go="${g[2][g[2].length-1]}">${S.modo==='sessoes'?'Lições da sessão':'Síntese da lente'}</button></div></section>`});
+ h+=`<section class="card"><h3>Ao final</h3><p>O parecer reúne o que a operação diz sobre o valor da empresa: as sínteses de cada lente, os alertas, as perguntas à gestão e as hipóteses usadas.</p><div class="row"><button class="primary" data-go="resumo">Ver o parecer</button></div></section>`;
+ return h}
+const TEO={
+ cofre:['O capital empregado é tudo o que a operação prende para funcionar: estoque, contas a receber e ativo fixo, menos o que os fornecedores financiam. O retorno sobre ele (ROCE) é o lucro operacional dividido por esse capital, e se decompõe em margem vezes giro.','O tamanho desse capital decorre do produto e da promessa feita ao cliente (Fisher, 1997). Produto funcional, de demanda previsível, pede cadeia eficiente: giro alto e margem baixa. Produto inovador, de demanda incerta, pede cadeia de resposta rápida, e resposta rápida prende capital em fábrica, insumo e prazo.','ROCE = margem × giro. Na linha da indiferença, 15% × 1,0 e 5% × 3,0 dão o mesmo retorno com desenhos opostos.','Notas de Ensino 1, seção 1; e-book, leitura 1.'],
+ crescimento:['Crescer exige capital novo: lojas, fábricas, estoque de abertura, prazo aos clientes novos. O crescimento cria valor quando esse capital novo rende mais do que custa.','O retorno médio da empresa mistura o capital antigo com o novo e pode esconder, por anos, uma expansão que rende pouco. Por isso a conta separa o que entrou no período.','Retorno incremental = aumento do lucro operacional ÷ aumento do capital empregado. Valor criado por ano = capital novo × (retorno incremental depois do imposto − custo de capital).','Notas de Ensino 1, seção 5; e-book, leitura 5.'],
+ tempo:['Estoque é produto esperando. Pela lei de Little, o estoque em reais é o custo das vendas por dia vezes os dias de espera. Dado o volume vendido, ele só cai se alguma espera encurtar.','Há cinco esperas sob a mesma palavra: de ciclo (o lote), em trânsito (a distância), de segurança (a promessa ao cliente), de antecipação (o pico conhecido) e o obsoleto. Cada uma nasce de uma decisão e tem um dono diferente.','Estoque (R$) = custo das vendas por dia × dias de espera. Uma meta que não diz qual espera encurta só alcança a reserva de segurança.','Notas de Ensino 1, seção 2; e-book, leitura 2.'],
+ fila:['O ciclo de caixa é o tempo entre pagar o fornecedor e receber do cliente. Tem três esperas: a mercadoria espera em estoque, a empresa espera o cliente pagar e o fornecedor espera a empresa pagar, o que reduz a conta.','O ciclo encurta de dois jeitos. No primeiro, a mercadoria passa a esperar menos, e a fila diminui. No segundo, a espera continua igual e muda quem a financia. Só o primeiro é ganho de operação.','Ciclo de caixa = dias de estoque + dias de recebimento − dias de fornecedor.','Notas de Ensino 1, seção 3; Notas de Ensino 3, seção 1; e-book, leitura 3.'],
+ regua:['Decisões de operações quase sempre trocam capital por lucro: menos estoque com mais frete, uma máquina que corta custo, um sistema que libera capital de giro. São dinheiros de natureza diferente, e a régua os põe na mesma base.','Capital liberado entra no caixa uma vez. Lucro a mais, ou a menos, repete-se todo ano, e vale hoje o que vale uma perpetuidade. O payback, muito usado para aprovar projetos, não tem onde registrar o capital que um projeto devolve.','R$ 1 de capital = R$ 1, uma vez. R$ 1 de lucro operacional por ano = (1 − imposto) ÷ custo de capital.','Notas de Ensino 1, seção 4; e-book, leitura 4.'],
+ relogios:['Cada item crítico da cadeia tem dois relógios. O primeiro mede quanto tempo leva para restabelecer o fornecimento depois de uma parada. O segundo mede quanto tempo a empresa continua vendendo sem ele, com o estoque e as alternativas que tem.','A exposição é a diferença entre os dois, quando o primeiro é maior. Em reais, ela vira o episódio: os dias de janela vezes a receita diária da linha afetada vezes a margem de contribuição.','Janela = tempo para recuperar − tempo para sobreviver. Episódio = janela × receita por dia × margem de contribuição.','Notas de Ensino 2.'],
+ protecao:['Toda proteção faz uma de três coisas: evita a perda (a parada não chega ao cliente), adia a perda (compra tempo) ou compensa a perda (paga depois que ela ocorre). E toda proteção tem um custo que se repete, haja parada ou não.','Como ninguém conhece a probabilidade de uma parada, a conta devolve uma frequência: a proteção se paga se a parada ocorrer ao menos uma vez a cada N anos. Testa-se então com a estimativa mais baixa e a mais alta que o histórico sustenta.','Frequência mínima = episódio evitado ÷ custo anual da proteção.','Notas de Ensino 2.'],
+ bancos:['A conta pela média trata a parada como um custo pequeno todo ano. Na prática, ela acontece inteira em um ano só, e nesse ano o EBITDA cai pelo valor do episódio.','Se a empresa tem um limite contratual de dívida sobre EBITDA, o ano da parada pode rompê-lo. A operação atravessa a linha e vira um problema de dívida: taxa maior, garantia adicional ou vencimento antecipado.','EBITDA mínimo = dívida líquida ÷ limite. Folga = EBITDA − EBITDA mínimo. O episódio cabe na folga?','Notas de Ensino 2.'],
+ mapa:['Todo real parado na cadeia é financiado por algum elo: o fornecedor que espera o pagamento, a empresa que carrega estoque e recebíveis, o cliente que recebe prazo. Cada um paga pelo dinheiro ao seu próprio custo.','A cadeia inteira paga menos quando o real fica com quem tem o dinheiro mais barato. Mover capital para um elo caro aumenta o custo total, e alguém cobra a diferença: no preço, na prioridade de entrega ou quebrando.','Custo da cadeia = soma, elo a elo, do capital carregado × custo do dinheiro do elo.','Notas de Ensino 3, seção 1.'],
+ prazo:['Imagine que a empresa pagava um fornecedor em 30 dias e passa a pagar em 50. Durante 20 dias a mais, o dinheiro fica com ela. Esse dinheiro não apareceu do nada: quem passou a esperar foi o fornecedor.','Para esperar, o fornecedor precisa se financiar, e paga juros por isso. Na prática, a empresa tomou um empréstimo dele. Para ela, o ganho acontece uma vez, quando o caixa é liberado. Para ele, o custo se repete todo ano, enquanto o prazo durar.','Um fornecedor que paga juros altos tende a devolver esse custo: no preço da próxima negociação, na prioridade de entrega ou na qualidade. Por isso a conta separa os fornecedores em grupos. Com quem paga juros baixos, o prazo cria valor. Com quem paga juros altos, o custo que volta é maior do que o caixa liberado.','Um programa com banco muda a conta: o fornecedor recebe na data antiga, pagando ao banco uma taxa menor que a dele, e o custo que pode voltar no preço diminui.','Caixa liberado = dias a mais × compras por dia. Custo do fornecedor = caixa liberado × juros dele. Valor para a empresa = caixa liberado − custo que volta no preço × régua.','Notas de Ensino 3, seções 2 e 3.'],
+ divida:['Quando um banco paga o fornecedor no prazo original e a empresa paga o banco mais tarde, a obrigação muda de natureza: a empresa passa a dever a um banco. O mesmo vale, de forma mais branda, para prazos muito acima do usual do setor.','O balanço pode continuar chamando esse saldo de fornecedores, mas o credor e a agência de risco podem lê-lo como dívida. Vale calcular os indicadores nas duas leituras e perguntar: a quem a empresa deve, até quando, e o que acontece se o banco sair.','Dívida ajustada = dívida líquida + parcela lida como dívida. R$ 1 de dívida é R$ 1 a menos para o acionista.','Notas de Ensino 3.'],
+ painel:['Um painel que liga operação e capital tem três camadas: o que causa o futuro (processo), o equilíbrio de hoje (operação) e o resultado (finanças). E tem uma linha que diz quem financia a cadeia.','Os indicadores mais conhecidos são agregados, e agregados escondem a causa. O capital de giro total cai tanto quando a fila encurta quanto quando muda de mãos. O preço médio de compra ignora o prazo e o lote.','Processo → operação → finanças, mais a linha de quem carrega quantos dias, e a que custo.','Notas de Ensino 3.'],
+ compras:['Compras cria valor de dois jeitos. Pagando menos, o que aumenta o lucro todo ano. Ou reduzindo o dinheiro parado, em prazo de pagamento e em estoque, o que libera caixa uma vez.','O que importa é o custo total. Um saving que vem com lote maior, prazo menor ou frete pior aparece em outra linha. E o prazo tem preço: o desconto à vista perdido, a diferença entre duas cotações ou o custo de financiamento do fornecedor.','Valor criado por ano = lucro a mais × (1 − imposto) − custo de capital × capital a mais.','Simulador Impacto Financeiro de Compras; Notas de Ensino 3, seções 2 e 3.']};
+function teoria(k){const t=TEO[k];if(!t)return '';const n=t.length;return `<details class="teo" ${S.guess[k]?'':'open'}><summary>O conceito em dois minutos</summary>${t.slice(0,n-2).map(x=>`<p>${x}</p>`).join('')}<p class="calc" style="font-size:19px">${t[n-2]}</p><p class="note">Para ir fundo: ${t[n-1]}</p></details>`}
+const GLOSS=[['O cofre','Capital empregado','Estoque + contas a receber − fornecedores + ativo fixo. É o que a operação prende para funcionar.'],['O aluguel do cofre','Custo de capital','O retorno mínimo exigido por quem financia a empresa, depois do imposto. É a taxa de desconto do valuation.'],['Margem × giro','ROCE','Lucro operacional ÷ capital empregado. Usa o lucro antes dos juros e mede a operação, não a forma de financiá-la.'],['Lucro recorrente','Lucro operacional','O resultado antes dos juros e do imposto (EBIT). Depois do imposto, é a primeira linha do fluxo de caixa livre.'],['A régua','Perpetuidade','R$ 1 de capital vale R$ 1, uma vez. R$ 1 de lucro por ano vale (1 − imposto) ÷ custo de capital.'],['O retorno do capital novo','Retorno incremental','Aumento do lucro operacional ÷ aumento do capital empregado.'],['A fila','Ciclo de caixa','Dias de estoque + dias de recebimento − dias de fornecedor.'],['As cinco esperas','Composição do estoque','De ciclo, em trânsito, de segurança, de antecipação e obsoleto.'],['Os dois relógios','Tempo para recuperar e tempo para sobreviver','A diferença entre eles é a janela de exposição, em dias.'],['O episódio','Perda de uma parada','Janela × receita por dia × margem de contribuição.'],['O ano da parada','Cenário de estresse','O ano em que a perda acontece inteira, em vez de diluída na média.'],['O limite dos bancos','Covenant','Limite contratual, em geral dívida líquida ÷ EBITDA. Rompê-lo dá ao credor o direito de renegociar.'],['Mudar quem paga a fila','Prazo alongado, risco sacado','Financiamento da cadeia: melhora o capital de giro sem encurtar a espera.'],['Valor criado','EVA','Lucro operacional depois do imposto menos o custo de capital sobre o capital empregado.'],['Saving','Redução de preço de compra','Efeito no lucro, todo ano. Difere do ganho de prazo ou de estoque, que libera caixa uma vez.']];
+function vGlossario(o){return `<div class="eyebrow">Glossário</div><h1>O idioma da operação e o idioma de finanças</h1><p class="lead">Os termos usados nas lentes, com o nome que finanças dá a cada um.</p>
+ <section class="card"><div class="tw"><table><thead><tr><th>Na operação</th><th>Em finanças</th><th>O que é</th></tr></thead><tbody>${GLOSS.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')}</tbody></table></div></section>
+ <div class="row"><button class="primary" data-go="guia">Voltar ao guia</button></div>`}
+function sinteseParecer(o){let h='';gruposAn().forEach((g,gi)=>{const ks=g[2].filter(k=>L[k]&&feita(k,o));if(!ks.length)return;const m=metaGrupo(gi+1);
+  h+=`<section class="card ${ks.some(k=>o.alert[k])?'alert':'gold'}"><h3>${m.rot} · ${S.modo==='sessoes'?m.t:m.q}</h3>${ks.map(k=>`<p>${o.alert[k]?'<span class="chip a">Alerta</span> ':''}${licao(k,o)}</p>`).join('')}<p class="note"><b>Pergunta para levar.</b> ${m.perg}</p></section>`});
+ return h||'<section class="card"><p>Nenhuma análise foi feita ainda. O parecer se forma à medida que as lentes são percorridas no percurso guiado. Para um diagnóstico direto, sem percorrer cada análise, use o raio X.</p><div class="row"><button class="primary" data-go="raiox">Ver o raio X</button><button data-go="guia">Ir para o guia</button></div></section>'}
+
+/* ---------- como cada marcador foi calculado ---------- */
+const EXPLICA={
+ cofre:{
+  'Capital empregado':o=>({q:'O capital que a operação prende para funcionar. Na ferramenta, é o cofre.',f:'Estoque + contas a receber + ativo fixo − fornecedores',c:`${nf(S.cur.est)} + ${nf(S.cur.cr)} + ${nf(S.cur.fixo)} − ${nf(S.cur.forn)} = ${mi(o.c.cap)}`,l:'Os fornecedores entram com sinal negativo porque financiam parte do estoque e dos recebíveis.'}),
+  'Margem operacional':o=>({q:'Quanto de cada real de receita sobra como lucro operacional, antes dos juros e do imposto.',f:'Lucro operacional ÷ receita líquida',c:`${nf(S.cur.ebit)} ÷ ${nf(S.cur.rec)} = ${pc(o.c.margem)}`,l:`Margem alta costuma acompanhar produto diferenciado e cadeia de resposta rápida.${o.hasP?` No ano anterior: ${nf(S.prev.ebit)} ÷ ${nf(S.prev.rec)} = ${pc(o.p.margem)}.`:''}`}),
+  'Giro':o=>({q:'Quantos reais de receita cada real de capital empregado gera por ano.',f:'Receita líquida ÷ capital empregado',c:`${nf(S.cur.rec)} ÷ ${nf(o.c.cap)} = ${nf(o.c.giro,2)} vezes`,l:`O inverso do giro é o capital por real de receita: 1 ÷ ${nf(o.c.giro,2)} = R$ ${nf(1/o.c.giro,2)}.${o.hasP?` No ano anterior: ${nf(S.prev.rec)} ÷ ${nf(o.p.cap)} = ${nf(o.p.giro,2)} vezes.`:''}`}),
+  'ROCE':o=>({q:'O retorno da operação sobre o capital que ela prende.',f:'Lucro operacional ÷ capital empregado, que é o mesmo que margem × giro',c:`${nf(S.cur.ebit)} ÷ ${nf(o.c.cap)} = ${pc(o.c.roce)}. Pela decomposição: ${pc(o.c.margem)} × ${nf(o.c.giro,2)} = ${pc(o.c.roce)}`,l:`O ROCE usa o lucro antes dos juros e do imposto. Para comparar com o custo de capital, que é depois do imposto: ${pc(o.c.roce)} × (1 − ${nf(S.imp)}%) = ${pc(o.c.roce*(1-o.t))}, contra ${pc(o.w)}.`})},
+ tempo:{
+  'Dias de estoque':o=>({q:'Por quanto tempo o estoque atual sustenta as vendas, ao ritmo do ano.',f:'Estoque ÷ (custo das vendas ÷ 365)',c:`${nf(S.cur.est)} ÷ (${nf(S.cur.cmv)} ÷ 365) = ${nf(o.c.dio)} dias`,l:'A base é o custo das vendas, e não a receita, porque o estoque está no balanço a custo.'}),
+  'Um dia de espera':o=>({q:'Quanto capital fica parado para cada dia que a mercadoria espera.',f:'Custo das vendas ÷ 365',c:`${nf(S.cur.cmv)} ÷ 365 = ${mi(o.c.dia,2)}`,l:'É o número que converte dias em reais: encurtar um dia de espera libera esse valor, uma vez.'}),
+  'Custo de carregar':o=>({q:'O que custa, por ano, manter o estoque parado.',f:'Estoque × (custo de capital + 5% de armazenagem e perda)',c:`${nf(S.cur.est)} × (${nf(S.wacc,1)}% + 5%) = ${mi(o.carrego,1)} por ano`,l:'Os 5% são a convenção do seminário. Em operações com muita perda ou obsolescência, o custo é maior.'})},
+ regua:{
+  'A régua para a duração escolhida':o=>{const an=+S.dec.anos||0,w=S.wacc/100,t=S.imp/100;return an>0?{q:`Quanto vale hoje R$ 1 de lucro operacional que se repete por ${an} anos, o horizonte de projeção escolhido.`,f:'(1 − imposto) × [1 − 1 ÷ (1 + custo de capital) elevado ao número de anos] ÷ custo de capital',c:`(1 − ${nf(S.imp)}%) × [1 − 1 ÷ ${nf(1+w,2)}^${an}] ÷ ${nf(S.wacc,1)}% = ${nf(1-t,2)} × ${nf((1-Math.pow(1+w,-an))/w,2)} = R$ ${nf(o.fn,2)}`,l:`É o valor presente de ${an} parcelas anuais de R$ 1, depois do imposto. Se o efeito durasse para sempre, a conta seria (1 − ${nf(S.imp)}%) ÷ ${nf(S.wacc,1)}% = R$ ${nf(o.f,2)}. Uma máquina com dez anos de vida, por exemplo, não merece a régua cheia.`}:{q:'Quanto vale hoje R$ 1 de lucro operacional que se repete todo ano, para sempre.',f:'(1 − imposto) ÷ custo de capital',c:`(1 − ${nf(S.imp)}%) ÷ ${nf(S.wacc,1)}% = R$ ${nf(o.f,2)}`,l:'É a perpetuidade do fluxo de caixa. Para um efeito com prazo para acabar, escolha o horizonte de projeção no campo acima: a régua fica menor.'}},
+  'Entra ou sai uma vez':o=>({q:'O efeito da decisão sobre o capital, que acontece uma única vez.',f:'Capital liberado − investimento exigido',c:`${nf(N(S.dec.lib)||0,1)} − ${nf(N(S.dec.inv)||0,1)} = ${sg(o.liq,1)} mi`,l:'Positivo quando a decisão devolve capital ao caixa; negativo quando exige investimento.'}),
+  'Lucro por ano, a valor de hoje':o=>({q:'Quanto vale hoje uma mudança de lucro que se repete todo ano.',f:(+S.dec.anos||0)>0?'Mudança no lucro × (1 − imposto) × fator de anuidade':'Mudança no lucro × (1 − imposto) ÷ custo de capital',c:`${nf(S.dec.lucro,1)} × ${nf(o.fn,2)} = ${sg(o.vp,1)} mi`,l:(+S.dec.anos||0)>0?`O fator ${nf(o.fn,2)} vale para um horizonte de projeção de ${S.dec.anos} anos. Na perpetuidade, seria ${nf(o.f,2)}.`:`O fator é (1 − ${nf(S.imp)}%) ÷ ${nf(S.wacc,1)}% = ${nf(o.f,2)}. É a régua desta empresa.`}),
+  'Valor da decisão':o=>({q:'O que a decisão acrescenta ao valor da empresa, somando o que entra uma vez com o que se repete.',f:'Efeito de uma vez + lucro por ano a valor de hoje',c:`${sg(o.liq,1)} ${o.vp<0?'−':'+'} ${nf(Math.abs(o.vp),1)} = ${sg(o.valor,1)} mi`,l:'Positivo cria valor; negativo destrói, mesmo que a decisão libere capital.'})},
+ crescimento:{
+  'Aluguel do capital novo':o=>({q:'O que o capital novo custa por ano a quem o financia.',f:'Capital novo × custo de capital',c:`${nf(o.dc,1)} × ${nf(S.wacc,1)}% = ${mi(o.aluguel,1)} por ano`,l:'É o retorno mínimo que a expansão precisa gerar para não destruir valor.'}),
+  'Lucro novo depois do imposto':o=>({q:'O lucro operacional que o capital novo trouxe, líquido do imposto.',f:'Lucro operacional novo × (1 − imposto)',c:`${nf(o.dl,1)} × (1 − ${nf(S.imp)}%) = ${mi(o.lucroAT,1)} por ano`,l:'Desconta-se o imposto porque o custo de capital também é medido depois do imposto.'}),
+  'Valor criado':o=>({q:'O que sobra do lucro novo depois de pagar o aluguel do capital novo.',f:'Lucro novo depois do imposto − aluguel do capital novo',c:`${nf(o.lucroAT,1)} − ${nf(o.aluguel,1)} = ${sg(o.criado,1)} mi por ano`,l:`É o mesmo que capital novo × (retorno incremental − custo de capital): ${nf(o.dc,1)} × (${pc(o.riAT)} − ${pc(o.w)}).`}),
+  'Capital por real de venda nova':o=>({q:'Quanto capital cada real de receita adicional exigiu.',f:'Aumento do capital empregado ÷ aumento da receita',c:`${nf(o.dc,1)} ÷ ${nf(o.dRec,1)} = R$ ${nf(o.capPorVenda,2)}`,l:'É a operação que define esse número: formato da unidade, estoque de abertura, prazo. Deve estar na projeção de crescimento.'})},
+ protecao:{
+  'Episódio evitado':o=>({q:'A perda que a proteção evita, se a parada ocorrer.',f:'Dias de janela eliminados × perda por dia',c:`${nf(o.pDias)} × ${nf(o.pit.dia,2)} = ${mi(o.pEvit,1)}`,l:'A perda por dia é a receita diária da linha afetada vezes a margem de contribuição.'}),
+  'Custo da proteção':o=>({q:'O que a proteção custa por ano, haja parada ou não.',f:'Custo anual + investimento único ÷ fator da régua',c:`${nf(N(S.prot.custo)||0,2)} + ${nf(N(S.prot.inv)||0,2)} ÷ ${nf(o.f,2)} = ${mi(o.pCusto,2)} por ano`,l:'Dividir o investimento pelo fator da régua o converte no custo anual equivalente.'}),
+  'Custo por dia eliminado':o=>({q:'Quanto custa, por ano, cada dia de janela que a proteção elimina.',f:'Custo anual da proteção ÷ dias eliminados',c:`${nf(o.pCusto,2)} ÷ ${nf(o.pDias)} = ${mi(o.pPorDia,2)}`,l:'Serve para comparar proteções diferentes na mesma base.'}),
+  'Na estimativa baixa':o=>({q:'O resultado médio por ano, se as paradas forem raras.',f:'Episódio evitado ÷ anos entre paradas − custo anual',c:`${nf(o.pEvit,1)} ÷ ${nf(S.prot.fBaixa||30)} − ${nf(o.pCusto,2)} = ${sg(o.pBaixa,2)} mi por ano`,l:'Positivo: a proteção se paga mesmo com paradas raras.'}),
+  'Na estimativa alta':o=>({q:'O resultado médio por ano, se as paradas forem frequentes.',f:'Episódio evitado ÷ anos entre paradas − custo anual',c:`${nf(o.pEvit,1)} ÷ ${nf(S.prot.fAlta||7)} − ${nf(o.pCusto,2)} = ${sg(o.pAlta,2)} mi por ano`,l:'Se o sinal muda entre as duas estimativas, a decisão depende de uma probabilidade que ninguém conhece.'})},
+ prazo:{
+  'Nada volta no preço':o=>({q:'O valor do alongamento se os fornecedores absorverem todo o custo.',f:'Capital transferido − 0% × custo dos fornecedores × fator da régua',c:`${nf(o.gCap,1)} − 0 = ${sg(o.gReg(0),1)} mi`,l:'É o melhor caso para a empresa, e o menos provável com fornecedores que pagam caro pelo dinheiro.'}),
+  'Metade volta':o=>({q:'O valor do alongamento se metade do custo dos fornecedores voltar no preço.',f:'Capital transferido − 50% × custo dos fornecedores × fator da régua',c:`${nf(o.gCap,1)} − 0,5 × ${nf(o.gCusto,1)} × ${nf(o.f,2)} = ${sg(o.gReg(0.5),1)} mi`,l:'O custo repassado é multiplicado pela régua porque se repete todo ano.'}),
+  'Tudo volta':o=>({q:'O valor do alongamento se os fornecedores repassarem todo o custo.',f:'Capital transferido − custo dos fornecedores × fator da régua',c:`${nf(o.gCap,1)} − ${nf(o.gCusto,1)} × ${nf(o.f,2)} = ${sg(o.gReg(1),1)} mi`,l:'Se ainda for positivo, os fornecedores têm, na média, dinheiro mais barato do que o limite da empresa.'})},
+ compras:{
+  'Lucro operacional a mais':o=>({q:'O efeito das alavancas sobre o lucro, que se repete todo ano.',f:'Saving − preço do prazo − custo da proteção',c:`${o.cp.Ls.filter(x=>x.dE).map(x=>sg(x.dE,1)).join(' ')} = ${sg(o.cp.dE,1)} mi por ano`,l:'Saving e preço do prazo são percentuais do gasto da categoria.'}),
+  'Caixa liberado':o=>({q:'O efeito das alavancas sobre o capital, que acontece uma única vez.',f:'Gasto ÷ 365 × (dias a mais de prazo − dias a mais de estoque)',c:`${o.cp.Ls.filter(x=>x.dC).map(x=>sg(-x.dC,1)).join(' ')} = ${sg(o.cp.caixa,1)} mi`,l:'Prazo maior e estoque menor liberam caixa; o contrário prende.'}),
+  'Valor criado':o=>({q:'O que a estratégia acrescenta por ano, depois do imposto e do custo do capital.',f:'Lucro a mais × (1 − imposto) − custo de capital × capital a mais',c:`${nf(o.cp.dE,1)} × (1 − ${nf(S.imp)}%) − ${nf(S.wacc,1)}% × (${nf(o.cp.dC,1)}) = ${sg(o.cp.dV,2)} mi por ano`,l:'Capital liberado aparece como capital a mais negativo, e por isso soma ao valor.'}),
+  'Pela régua, vale hoje':o=>({q:'O valor criado por ano, trazido a valor de hoje como perpetuidade.',f:'Valor criado por ano ÷ custo de capital',c:`${nf(o.cp.dV,2)} ÷ ${nf(S.wacc,1)}% = ${sg(o.cp.valor,1)} mi`,l:'É o mesmo que lucro a mais × régua + caixa liberado.'})}};
+const catAt=()=>S.compras.cats[Math.min(S.compras.i||0,S.compras.cats.length-1)],lv=(o,k)=>o.cp.Ls.find(x=>x.k===k);
+Object.assign(EXPLICA.compras,{
+ 'Saving de preço':o=>{const c=catAt(),x=lv(o,'saving');return{q:'Pagar menos pelo que se compra. O ganho entra no lucro e se repete todo ano.',f:'Lucro por ano = gasto da categoria × saving. Valor por ano = lucro × (1 − imposto)',c:`${nf(o.cp.Sp)} × ${nf(c.saving,1)}% = ${sg(x.dE,1)} mi de lucro. Depois do imposto: ${nf(x.dE,1)} × (1 − ${nf(S.imp)}%) = ${sg(x.dV,2)} mi por ano`,l:'Não mexe no capital, por isso a coluna do meio fica vazia. O imposto leva uma parte do ganho.'}},
+ 'Preço do prazo':o=>{const c=catAt(),x=lv(o,'precoPrazo');return{q:'O que a empresa paga a mais, ou deixa de ganhar em desconto, por pagar mais tarde.',f:'Lucro por ano = − gasto da categoria × preço do prazo. Valor por ano = lucro × (1 − imposto)',c:`${nf(o.cp.Sp)} × ${nf(c.precoPrazo,1)}% = ${sg(x.dE,1)} mi de lucro. Depois do imposto: ${nf(x.dE,1)} × (1 − ${nf(S.imp)}%) = ${sg(x.dV,2)} mi por ano`,l:'É o custo que acompanha a alavanca do prazo. Para saber se o prazo compensa, some as duas linhas.'}},
+ 'Prazo de pagamento':o=>{const c=catAt(),x=lv(o,'dpo');return{q:'Pagar o fornecedor mais tarde deixa dinheiro no caixa da empresa. Acontece uma vez, quando o prazo muda.',f:'Capital liberado = gasto da categoria ÷ 365 × dias a mais. Valor por ano = capital liberado × custo de capital',c:`${nf(o.cp.Sp)} ÷ 365 × ${nf(c.dpo)} = ${sg(-x.dC,1)} mi de caixa, uma vez. Por ano: ${nf(-x.dC,1)} × ${nf(S.wacc,1)}% = ${sg(x.dV,2)} mi`,l:'O lucro não muda. O valor vem de a empresa deixar de pagar o custo de capital sobre esse dinheiro, todo ano. Não há imposto na conta porque o custo de capital já é medido depois do imposto.'}},
+ 'Estoque da categoria':o=>{const c=catAt(),x=lv(o,'estoque');return{q:'Carregar menos, ou mais, dias de estoque da categoria. O efeito no caixa acontece uma vez.',f:'Capital = gasto da categoria ÷ 365 × dias de estoque a mais. Valor por ano = − capital × custo de capital',c:`${nf(o.cp.Sp)} ÷ 365 × (${nf(c.estoque)}) = ${nf(x.dC,1)} mi de capital, ou ${sg(-x.dC,1)} mi de caixa. Por ano: ${nf(-x.dC,1)} × ${nf(S.wacc,1)}% = ${sg(x.dV,2)} mi`,l:'Dias negativos reduzem o estoque e liberam caixa. Dias positivos, como em uma reserva de proteção, prendem caixa e custam o custo de capital todo ano.'}},
+ 'Proteção de fornecimento':o=>{const c=catAt(),x=lv(o,'protecao');return{q:'O que custa, por ano, proteger o fornecimento da categoria: segunda fonte, contrato de reserva, seguro.',f:'Lucro por ano = − custo anual da proteção. Valor por ano = lucro × (1 − imposto)',c:`${sg(x.dE,1)} mi de lucro. Depois do imposto: ${nf(x.dE,1)} × (1 − ${nf(S.imp)}%) = ${sg(x.dV,2)} mi por ano`,l:`A linha mostra só o custo. O benefício é a perda evitada em uma parada, que não acontece todo ano${o.cp.anosEq!==null?`: a proteção se paga se evitar uma parada a cada ${nf(o.cp.anosEq,1)} anos`:''}.`}},
+ 'Total das alavancas':o=>{const r=o.cp,ls=r.Ls.filter(x=>Math.abs(x.dV)>0.0001);return{q:'A soma das alavancas, cada uma já convertida em valor por ano.',f:'Soma das linhas. Ou, de uma vez: lucro a mais × (1 − imposto) + caixa liberado × custo de capital',c:`${ls.map((x,i)=>(i?(x.dV<0?'− ':'+ '):(x.dV<0?'−':''))+nf(Math.abs(x.dV),2)).join(' ')} = ${sg(r.dV,2)} mi por ano. Conferindo: ${nf(r.dE,1)} × (1 − ${nf(S.imp)}%) + ${nf(r.caixa,1)} × ${nf(S.wacc,1)}% = ${sg(r.dV,2)} mi`,l:'As duas primeiras colunas não se somam entre si: uma se repete todo ano e a outra acontece uma vez. Só a terceira coluna põe tudo na mesma base.'}}});
+EXPLICA.crescimento['Valor destruído']=EXPLICA.crescimento['Valor criado'];
+const REGUAEX=o=>({q:'Quanto vale hoje R$ 1 de lucro operacional que se repete todo ano.',f:'(1 − imposto) ÷ custo de capital',c:`(1 − ${nf(S.imp)}%) ÷ ${nf(S.wacc,1)}% = R$ ${nf(o.f,2)}`,l:`É a perpetuidade do fluxo de caixa. Lida ao contrário, dá o limite: liberar R$ 1 de capital só compensa se custar menos de R$ ${nf(1/o.f,2)} de lucro por ano.`});
+EXPLICA.guia={'Régua da empresa':REGUAEX};EXPLICA.resumo={'Régua da empresa':REGUAEX};
+function abreConta(lab){const f=(EXPLICA[view()]||{})[lab];if(!f)return;let x;try{x=f(calc(S))}catch(e){return}
+ const m=document.getElementById('modal');
+ m.innerHTML=`<div class="mcard" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="eyebrow">Como foi calculado</div><h2 id="mt">${lab}</h2><p>${x.q}</p><h3>Fórmula</h3><p class="calc" style="font-size:19px">${x.f}</p><h3>Com os números desta empresa</h3><p class="calc" style="font-size:19px"><b>${x.c}</b></p><h3>Como ler</h3><p>${x.l}</p><div class="row"><button class="primary" id="mfecha">Fechar</button></div></div>`;
+ m.classList.add('on');document.getElementById('mfecha').focus()}
+function fechaConta(){const m=document.getElementById('modal');m.classList.remove('on');m.innerHTML=''}
+
+/* ---------- Raio X: leitura de dados e diagnóstico direto ---------- */
+const RX={txt:'',unit:1,ordem:'ca',nome:'',prev:null,msg:''};
+const CONTAS=[['limite',/limite|covenant/i,'Limite de dívida ÷ EBITDA'],['ebitda',/ebitda|lajida/i,'EBITDA'],['divida',/d[ií]vida\s+l[ií]quida|net\s+debt|caixa\s+l[ií]quido/i,'Dívida líquida'],
+ ['cmv',/custo\s+(d[aeo]s?\s+)?(vendas|produtos|mercadorias|im[oó]veis|servi[cç]os|bens)|\bcmv\b|\bcpv\b|\bcogs\b|cost\s+of\s+(goods|sales)/i,'Custo das vendas'],
+ ['ebit',/lucro\s+operacional|resultado\s+operacional|\bebit\b|antes\s+do\s+resultado\s+financeiro|operating\s+(profit|income)|income\s+from\s+operations/i,'Lucro operacional'],
+ ['rec',/receita.*l[ií]quida|receita\s+operacional|net\s+(revenue|sales)|^\s*receita\b/i,'Receita líquida'],
+ ['est',/estoque|im[oó]veis\s+a\s+comercializar|inventor/i,'Estoque'],['cr',/contas\s+a\s+receber|clientes|receb[ií]veis|receivables/i,'Contas a receber'],
+ ['forn',/fornecedor|contas\s+a\s+pagar|payables/i,'Fornecedores'],['fixo',/ativo\s+fixo/i,'Ativo fixo'],['imob',/imobilizado|property,?\s+plant/i,'Imobilizado'],['intang',/intang[ií]vel|intangible/i,'Intangível']];
+const SOMA=['est','cr','forn','imob','intang'];
+function numBR(t){t=String(t).trim();if(!t)return NaN;let neg=/^\(.*\)$/.test(t)||/^[-−]/.test(t);t=t.replace(/[()\s−-]|R\$|%|x$|×$/gi,'');
+ const lc=t.lastIndexOf(','),lp=t.lastIndexOf('.');
+ if(lc>=0&&lp>=0){t=lc>lp?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'')}
+ else if(lc>=0){t=/^\d{1,3}(,\d{3})+$/.test(t)?t.replace(/,/g,''):t.replace(',','.')}
+ else if(lp>=0&&/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
+ const v=parseFloat(t);return isFinite(v)?(neg?-v:v):NaN}
+function leLinhas(txt){const out={campos:{},linhas:[],fora:[]};
+ String(txt).split(/\r?\n/).forEach(raw=>{const line=raw.trim();if(!line)return;
+  const me=line.match(/^empresa\s*[:\t;|]\s*(.+)$/i);if(me&&!isFinite(numBR(me[1].split(/[\t;|]/)[0]))){out.empresa=me[1].split(/[\t;|]/)[0].trim();return}
+  let cells=/[\t;|]/.test(line)?line.split(/[\t;|]/):line.split(/\s{2,}/);cells=cells.map(c=>c.trim()).filter(c=>c!=='');
+  let nomeC=cells[0]||'',nums=cells.slice(1).map(numBR).filter(v=>isFinite(v));
+  if(cells.length<2||!nums.length){const m=line.match(/^(.*?[A-Za-zÀ-ú)])[\s:,]+(\(?[-−]?\s*(?:R\$)?\s*\d[\d.,]*\)?)(?:[\s,]+(\(?[-−]?\s*\d[\d.,]*\)?))?\s*$/);if(m){nomeC=m[1];nums=[m[2],m[3]].filter(Boolean).map(numBR).filter(v=>isFinite(v))}}
+  if(!nums.length)return;
+  const c=CONTAS.find(x=>x[1].test(nomeC));if(!c){out.fora.push(line);return}
+  let [a,b]=nums;if(RX.ordem==='ac'&&isFinite(b)){[a,b]=[b,a]}
+  const k=c[0],esc1=k==='limite'?1:RX.unit,cv=v=>isFinite(v)?(['cmv','forn'].includes(k)?Math.abs(v):v)/esc1:NaN;
+  a=cv(a);b=cv(b);out.linhas.push({k,rot:c[2],nomeC,a,b});
+  const f=out.campos[k]||(out.campos[k]={a:NaN,b:NaN,n:0});
+  if(SOMA.includes(k)&&f.n){f.a=(isFinite(f.a)?f.a:0)+(isFinite(a)?a:0);f.b=isFinite(b)||isFinite(f.b)?(isFinite(f.b)?f.b:0)+(isFinite(b)?b:0):NaN}else if(!f.n){f.a=a;f.b=b}
+  f.n++});
+ const C=out.campos;if(!C.fixo&&(C.imob||C.intang)){const g=(k,y)=>C[k]&&isFinite(C[k][y])?C[k][y]:0;C.fixo={a:g('imob','a')+g('intang','a'),b:(C.imob&&isFinite(C.imob.b))||(C.intang&&isFinite(C.intang.b))?g('imob','b')+g('intang','b'):NaN,n:1,deriv:true}}
+ out.faltam=[['rec','Receita líquida'],['cmv','Custo das vendas'],['ebit','Lucro operacional'],['est','Estoque'],['cr','Contas a receber'],['forn','Fornecedores'],['fixo','Ativo fixo']].filter(([k])=>!C[k]||!isFinite(C[k].a)).map(x=>x[1]);
+ out.temAnterior=['rec','cmv','ebit','est','cr','forn','fixo'].every(k=>C[k]&&isFinite(C[k].b));return out}
+function aplicaRX(){const p=RX.prev;if(!p||p.faltam.length)return;const C=p.campos,n=JSON.parse(JSON.stringify(VAZIO)),r1=v=>Math.round(v*10)/10;
+ n.modo=S.modo;n.nome=RX.nome||'Empresa importada';['rec','cmv','ebit','est','cr','forn','fixo'].forEach(k=>{n.cur[k]=r1(C[k].a);if(p.temAnterior)n.prev[k]=r1(C[k].b)});
+ if(C.ebitda&&isFinite(C.ebitda.a))n.fin.ebitda=r1(C.ebitda.a);if(C.divida&&isFinite(C.divida.a))n.fin.divida=r1(C.divida.a);if(C.limite&&isFinite(C.limite.a))n.fin.limite=C.limite.a;
+ const op=RX.op;if(op){Object.assign(n.formas,op.formas);op.itens.forEach((it,i)=>n.itens[i]=it);op.grupos.forEach((g,i)=>n.grupos[i]=g);if(op.cats.length)n.compras={i:0,cats:op.cats};
+  if(op.outros.saldo!=null)n.sacado.saldo=op.outros.saldo;if(op.outros.setor!=null)n.sacado.setor=op.outros.setor;if(op.outros.wacc>0&&op.outros.wacc<100)n.wacc=op.outros.wacc;if(op.outros.imp>=0&&op.outros.imp<100)n.imp=op.outros.imp}
+ n.importado=true;S=n;save();RX.msg='Dados aplicados'+(op?', com os da aba "Operação". Eles já estão preenchidos dentro de cada análise':'')+'. O raio X está abaixo.';RX.prev=null;RX.op=null}
+const MODELO='Conta\tAno atual\tAno anterior\nReceita líquida\t1200\t1050\nCusto das vendas\t900\t787\nLucro operacional\t96\t89\nEstoque\t222\t194\nContas a receber\t164\t144\nFornecedores\t148\t86\nImobilizado\t260\t215\nIntangível\t40\t35\nEBITDA\t130\t118\nDívida líquida\t290\t270';
+function leOperacao(rows){const op={formas:{},itens:[],grupos:[],cats:[],outros:{},n:0},nm=v=>{if(typeof v==='number')return v;const x=numBR(String(v==null?'':v));return isFinite(x)?x:NaN},tx=v=>String(v==null?'':v).trim();
+ const put=(obj,k,v)=>{const x=nm(v);if(isFinite(x)){obj[k]=x;return 1}return 0};let sec='';
+ rows.forEach(r=>{const a=tx(r[0]);if(!a)return;
+  if(/^\d\s*[·.\-]/.test(a)){sec='';return}
+  if(/^forma do estoque/i.test(a)){sec='f';return}if(/^item cr/i.test(a)){sec='i';return}if(/^grupo$/i.test(a)){sec='g';return}if(/^categoria$/i.test(a)){sec='c';return}if(/^dado$/i.test(a)){sec='o';return}
+  if(sec==='f'){const k=/ciclo/i.test(a)?'ciclo':/tr[aâ]nsito/i.test(a)?'transito':/seguran/i.test(a)?'seg':/antecipa/i.test(a)?'antec':/obsolet/i.test(a)?'obs':'';if(k)op.n+=put(op.formas,k,r[1])}
+  else if(sec==='i'&&op.itens.length<4){const it={nome:a};const q=put(it,'rec',r[1])+put(it,'sob',r[2])+put(it,'rd',r[3])+put(it,'mc',r[4]);if(q){op.itens.push(it);op.n++}}
+  else if(sec==='g'&&op.grupos.length<3){const g={nome:a};const q=put(g,'share',r[1])+put(g,'taxa',r[2])+put(g,'dias',r[3]);if(q){g.banco=/^s/i.test(tx(r[4]));op.grupos.push(g);op.n++}}
+  else if(sec==='c'&&op.cats.length<5){const c={nome:a,direto:true};if(put(c,'spend',r[1])){put(c,'saving',r[2]);put(c,'dpo',r[3]);put(c,'precoPrazo',r[4]);put(c,'estoque',r[5]);put(c,'custoProt',r[6]);put(c,'prejParada',r[7]);op.cats.push(c);op.n++}}
+  else if(sec==='o'){const k=/programa com banco/i.test(a)?'saldo':/prazo usual/i.test(a)?'setor':/custo de capital/i.test(a)?'wacc':/^imposto/i.test(a)?'imp':'';if(k)op.n+=put(op.outros,k,r[1])}});
+ return op.n?op:null}
+function resumoOp(op){const x=[],nf2=Object.keys(op.formas).length;if(nf2)x.push(nf2+' formas de estoque');if(op.itens.length)x.push(op.itens.length+(op.itens.length>1?' itens críticos':' item crítico'));if(op.grupos.length)x.push(op.grupos.length+(op.grupos.length>1?' grupos de fornecedores':' grupo de fornecedores'));if(op.cats.length)x.push(op.cats.length+(op.cats.length>1?' categorias de compra':' categoria de compra'));const o=op.outros;if(o.saldo!=null)x.push('saldo em programa com banco');if(o.setor!=null)x.push('prazo do setor');if(o.wacc!=null)x.push('custo de capital de '+nf(o.wacc,1)+'%');if(o.imp!=null)x.push('imposto de '+nf(o.imp,0)+'%');return x.join(', ')}
+function carregaXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok();s.onerror=()=>no();document.head.appendChild(s)})}
+function leArquivo(file){const nm=file.name.toLowerCase(),fim=t=>{RX.txt=t;RX.opTxt=t;RX.prev=leLinhas(t);RX.msg='';RX.nome=RX.prev.empresa||RX.nome||file.name.replace(/\.[^.]+$/,'');render()};
+ if(/\.(xlsx|xls)$/.test(nm)){carregaXLSX().then(()=>file.arrayBuffer()).then(buf=>{const wb=XLSX.read(buf,{type:'array'}),rows=[];const sn=wb.SheetNames.find(n=>/^balan/i.test(n))||wb.SheetNames[0];RX.aba=sn;const so=wb.SheetNames.find(n=>/^opera/i.test(n));RX.op=so?leOperacao(XLSX.utils.sheet_to_json(wb.Sheets[so],{header:1,raw:true,defval:''})):null;XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''}).forEach(r=>{if(r&&r.some(c=>c!==''))rows.push(r.map(c=>String(c)).join('\t'))});fim(rows.join('\n'))}).catch(()=>{RX.msg='Não foi possível abrir a planilha neste navegador. Copie as células e use a colagem.';render()})}
+ else{RX.op=null;const fr=new FileReader();fr.onload=()=>fim(String(fr.result));fr.onerror=()=>{RX.msg='Não foi possível ler o arquivo.';render()};fr.readAsText(file)}}
+function proxies(o){const c=o.c,mb=(S.cur.rec-S.cur.cmv)/S.cur.rec,perdaDia=S.cur.rec/365*mb,x={mb,perdaDia,dez:perdaDia*10/S.cur.ebit};
+ if(o.finOK&&N(S.fin.divida)>0){x.folga=o.folga;x.diasFolga=o.folga>0?o.folga/perdaDia:0}
+ x.sav=S.cur.cmv*0.01;x.savPct=x.sav/S.cur.ebit;x.savVendas=c.margem>0?x.sav/c.margem:NaN;x.savValor=x.sav*o.f;x.diaPrazo=c.dia;x.diaValor=c.dia*o.w;return x}
+function leiturasRX(o){const c=o.c,px=proxies(o),R=[];
+ const cap=[{t:licao('cofre',o),a:o.giroSobeMargemCai}];if(o.hasP)cap.push({t:licao('crescimento',o),a:o.alert.crescimento});
+ R.push({n:1,ks:'cofre',itens:cap});
+ const tp=[{t:`São ${nf(c.dio)} dias de estoque, a ${mi(c.dia,1)} por dia. Carregá-lo custa cerca de ${mi(o.carrego,1)} por ano, entre capital, armazenagem e perda.`,a:false}];if(o.hasP)tp.push({t:licao('fila',o),a:o.alert.fila});
+ R.push({n:2,ks:'tempo',itens:tp});
+ const qf=[{t:`Hipótese: os fornecedores pagam ${nf(S.sup.taxa,1)}% ao ano pelo dinheiro. ${licao('mapa',o)}`,a:o.alert.mapa}];
+ qf.push(o.divOK?{t:licao('divida',o),a:o.alert.divida}:{t:'Sem saldo de programa com banco nem prazo usual do setor informados, não há parcela de fornecedores a reler como dívida.',a:false});
+ R.push({n:3,ks:'mapa',itens:qf});
+ const rs=[];
+ if(N(S.fin.divida)<0)rs.push({t:`A empresa tem caixa líquido de ${mi(-S.fin.divida)}. Cada dia de parada total custa cerca de ${mi(px.perdaDia,1)} de margem, mas uma parada não a aproxima dos bancos.`,a:false});
+ else if(px.folga!==undefined)rs.push({t:px.folga>0?`A folga com os bancos é de ${mi(px.folga,1)} de EBITDA. Cada dia de parada total custa cerca de ${mi(px.perdaDia,1)} de margem. A folga aguenta perto de ${nf(px.diasFolga)} dias de parada antes de o limite de ${nf(S.fin.limite,2)}× ser rompido.`:`A empresa já está acima do limite de ${nf(S.fin.limite,2)}×, sem folga para uma parada.`,a:px.diasFolga<30});
+ else rs.push({t:`Cada dia de parada total custa cerca de ${mi(px.perdaDia,1)} de margem. Dez dias parados equivalem a ${pc(px.dez,0)} do lucro operacional do ano. Sem o limite contratual de dívida, não dá para medir a folga com os bancos.`,a:false});
+ R.push({n:4,ks:'relogios',itens:rs,aprox:'Aproximação com dados públicos: parada da empresa inteira, com perda igual à margem bruta. A medida correta, por fornecedor e por linha, está no percurso guiado.'});
+ R.push({n:5,ks:'compras',itens:[{t:`Cada 1% de redução no custo das vendas vale ${mi(px.sav,1)} de lucro por ano, ou ${pc(px.savPct,1)} do lucro operacional. Para ganhar o mesmo vendendo mais, seriam necessários ${mi(px.savVendas)} de receita adicional. Pela régua, vale ${mi(px.savValor,1)} hoje.`,a:false},{t:`Cada dia a mais de prazo de pagamento libera ${mi(px.diaPrazo,1)} de caixa, uma vez, o que vale ${mi(px.diaValor,2)} por ano, antes do que o fornecedor cobrar por isso.`,a:false}],aprox:'Aproximação com dados públicos: o custo das vendas inclui mão de obra e depreciação, então o gasto comprado é menor. As alavancas por categoria estão no percurso guiado.'});
+ R.push({n:6,ks:'regua',itens:[{t:licao('regua',o),a:false}]});return R}
+const NAOMOSTRA=[['As cinco esperas do estoque','Quanto do estoque é de ciclo, de trânsito, de segurança, de antecipação e obsoleto? Quem decide cada parcela?','tempo'],['As janelas de exposição','Qual fornecedor, instalação ou sistema levaria mais tempo para substituir do que o estoque dura?','relogios'],['O custo do dinheiro dos fornecedores','Quanto os principais grupos de fornecedores pagam de juros? O prazo foi alongado também para os que pagam caro?','prazo'],['Os programas com bancos','Há risco sacado ou convênio? Qual é o saldo, e como o credor o lê?','divida'],['As categorias de compra','Quais são as maiores categorias, e de onde veio o ganho de cada uma: preço, prazo ou estoque?','compras'],['O limite contratual de dívida','Qual é o limite de dívida ÷ EBITDA nos contratos, e o que acontece se for rompido?','bancos']];
+function textoRaioX(o){const R=leiturasRX(o);let t=`RAIO X DE OPERAÇÕES E SUPPLY CHAIN · ${S.nome||'Empresa'}\n${S.real?'Dados públicos: '+S.real.fonte+'. ':''}Custo de capital ${nf(S.wacc,1)}% · Imposto ${nf(S.imp)}% · Régua: R$ 1 de lucro por ano = R$ ${nf(o.f,2)}\nSinais de alerta são resultado mecânico das contas.\n`;
+ R.forEach(r=>{const m=LENTEINFO[r.n];t+=`\n${r.n}. ${m.t.toUpperCase()} · ${m.q}\n`;r.itens.forEach(i=>t+=`- ${i.a?'[alerta] ':''}${i.t.replace(/<[^>]+>/g,'')}\n`);if(r.aprox)t+=`  (${r.aprox})\n`});
+ t+=`\nO QUE OS DADOS PÚBLICOS NÃO MOSTRAM\n`;NAOMOSTRA.forEach(x=>t+=`- ${x[0]}: ${x[1]}\n`);return t}
+function entradaRX(o){const p=RX.prev;
+ let h=`<details class="teo" ${o.hasC&&!p&&!RX.msg?'':'open'}><summary>Trazer os dados da empresa</summary>
+ <p>Há quatro caminhos. Os três primeiros substituem os dados que estiverem na mesa.</p>
+ <h3 style="font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:8px">1 · Colar da planilha ou do demonstrativo</h3>
+ <p class="note">Uma conta por linha: o nome, o valor do ano mais recente e, se houver, o do ano anterior. A mesa reconhece receita líquida, custo das vendas, lucro operacional, estoque, contas a receber, fornecedores, imobilizado, intangível, EBITDA e dívida líquida.</p>
+ <div class="grid">${`<label class="f" for="rx-nome">Nome da empresa<input type="text" id="rx-nome" data-rx="nome" value="${esc(RX.nome)}" autocomplete="off"></label>`}
+ <label class="f" for="rx-unit">Os valores estão em<select id="rx-unit" data-rx="unit">${[[1,'R$ milhões'],[1000,'R$ mil'],[1000000,'R$ (reais)']].map(([v,t])=>`<option value="${v}" ${RX.unit===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label class="f" for="rx-ord">Ordem das colunas<select id="rx-ord" data-rx="ordem"><option value="ca" ${RX.ordem==='ca'?'selected':''}>Ano mais recente primeiro</option><option value="ac" ${RX.ordem==='ac'?'selected':''}>Ano anterior primeiro</option></select></label></div>
+ <label class="f" for="rx-txt">Cole aqui<textarea id="rx-txt" data-rx="txt" style="min-height:170px;font-size:15px" placeholder="Receita líquida	1200	1050">${esc(RX.txt)}</textarea></label>
+ <div class="row"><button class="primary" data-act="rxler">Ler os dados</button><button data-act="rxmodelo">Preencher com um modelo</button></div>
+ <h3 style="font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:8px">2 · Subir um arquivo</h3>
+ <label class="f" for="rx-file">O modelo de dados do seminário, outra planilha Excel (.xlsx) ou texto (.csv, .txt), com as contas em linhas. Em planilhas com várias abas, a mesa lê a aba "Balanço" ou, se não houver, a primeira; e também a aba "Operação", quando existir<input type="file" id="rx-file" accept=".xlsx,.xls,.csv,.txt,.tsv" style="font-size:16px;color:var(--ink)"></label>
+ <h3 style="font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:8px">3 · Uma empresa aberta, já carregada</h3>
+ <div class="opts">${Object.entries(REAIS).map(([k,r])=>`<button class="opt" data-rxreal="${k}">${r.nome} <span class="note">· ${r.setor}</span></button>`).join('')}</div>
+ <h3 style="font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:8px">4 · Digitar no formulário</h3>
+ <div class="row"><button data-go="dados">Abrir o formulário de dados</button></div>
+ ${RX.msg?`<p><b>${RX.msg}</b></p>`:''}</details>`;
+ if(p){h+=`<section class="card ${p.faltam.length?'alert':'ok'}"><h3>${p.faltam.length?'Faltam contas para o raio X':'Contas reconhecidas'}</h3>
+  ${p.linhas.length?`<div class="tw"><table><thead><tr><th>Linha lida</th><th>Entendida como</th><th class="r">Ano atual</th><th class="r">Ano anterior</th></tr></thead><tbody>${p.linhas.map(l=>`<tr><td>${esc(l.nomeC)}</td><td><b>${l.rot}</b></td><td class="r num">${nf(l.a,1)}</td><td class="r num">${nf(l.b,1)}</td></tr>`).join('')}</tbody></table></div><p class="note">Valores já em R$ milhões. ${p.campos.fixo&&p.campos.fixo.deriv?'Ativo fixo = imobilizado + intangível. ':''}${p.temAnterior?'':'Sem o ano anterior completo, o raio X sai sem as leituras que comparam dois anos. '}</p>`:'<p>Nenhuma linha foi reconhecida.</p>'}
+  ${p.faltam.length?`<p><b>Não encontrei:</b> ${p.faltam.join(', ')}. Inclua essas linhas e leia de novo.</p>`:''}
+  ${p.fora.length?`<p class="note"><b>Linhas ignoradas:</b> ${p.fora.slice(0,8).map(esc).join(' · ')}${p.fora.length>8?' · e mais '+(p.fora.length-8):''}</p>`:''}
+  ${RX.op?`<p><b>Aba "Operação" lida:</b> ${resumoOp(RX.op)}. Entram junto com o balanço e ficam preenchidos dentro de cada análise.</p>`:''}
+  <div class="row">${p.faltam.length?'':'<button class="primary" data-act="rxaplica">Usar estes dados no raio X</button>'}<button data-act="rxcancela">Descartar</button></div></section>`}
+ return h}
+function vRaioX(o){let h=`<div class="eyebrow">Raio X</div><h1>${o.hasC?'O raio X de operações de '+esc(S.nome||'a empresa'):'O diagnóstico direto, com os dados que a empresa publica'}</h1>
+ <p class="lead">Para quem quer o diagnóstico de uma vez. Com o balanço de um ou dois anos, o raio X percorre as seis lentes, aponta os sinais de alerta e lista o que perguntar à gestão. O percurso guiado continua disponível para quem quer aprender a fazer cada conta.</p>${avisoReal()||(o.hasC?'<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">Um sinal de alerta é o resultado mecânico da conta com os dados informados. Ele indica onde perguntar, e não uma conclusão sobre a empresa.</p>':'')}`;
+ h+=entradaRX(o);
+ if(!o.hasC)return h+rodape('raiox');
+ const R=leiturasRX(o),tot=R.reduce((a,r)=>a+r.itens.length,0),al=R.reduce((a,r)=>a+r.itens.filter(i=>i.a).length,0);
+ h+=numeros('Os dados usados · R$ milhões',o.hasP?['Ano anterior','Ano atual']:['Ano atual'],[['Receita líquida','rec'],['Custo das vendas','cmv'],['Lucro operacional','ebit'],['Estoque','est'],['Contas a receber','cr'],['Fornecedores','forn'],['Ativo fixo','fixo']].map(([t,k])=>o.hasP?[t,nf(S.prev[k]),nf(S.cur[k])]:[t,nf(S.cur[k])]),isFinite(N(S.fin.ebitda))?`EBITDA de ${mi(S.fin.ebitda)}${isFinite(N(S.fin.divida))?' e dívida líquida de '+mi(S.fin.divida):''}.`:'');
+ h+=`<section class="card"><h3>As hipóteses do raio X</h3><div class="grid">${inp('wacc','Custo de capital da empresa, % ao ano')}${inp('imp','Imposto sobre o lucro, %')}${inp('sup.taxa','Juros que os fornecedores pagam, % ao ano','Hipótese: não é dado público')}${inp('fin.limite','Limite de dívida ÷ EBITDA, se conhecido')}</div></section>`;
+ h+=`<div class="kpis">${kpi('Leituras',String(tot))}${kpi('Sinais de alerta',String(al))}${kpi('Régua da empresa','R$ '+nf(o.f,2),'por R$ 1 de lucro ao ano')}</div>`;
+ R.forEach(r=>{const m=LENTEINFO[r.n];h+=`<section class="card ${r.itens.some(i=>i.a)?'alert':''}"><div class="eyebrow">Lente ${r.n} · ${m.t}</div><h2>${m.q}</h2>${r.itens.map(i=>`<p>${i.a?'<span class="chip a">Alerta</span> ':''}${i.t}</p>`).join('')}${r.aprox?`<p class="note">${r.aprox}</p>`:''}<div class="row"><button data-go="${r.ks}">Aprofundar no percurso guiado</button></div></section>`});
+ h+=`<section class="card gold"><h3>O que os dados públicos não mostram</h3><p class="note">São as perguntas para levar à gestão. Com as respostas, as análises correspondentes se abrem no percurso guiado.</p>${NAOMOSTRA.map(x=>`<div class="lin"><div><b>${x[0]}</b><br><span class="note">${x[1]}</span></div><button data-go="${x[2]}">Abrir</button></div>`).join('')}</section>`;
+ h+=`<div class="row"><button class="primary" data-act="rxcopia">Copiar o raio X em texto</button>${window.self===window.top?'<button data-act="imprimir">Imprimir ou salvar em PDF</button>':''}<span class="note" id="copiado" aria-live="polite"></span></div>
+ <label class="f hide" id="copia-wrap" for="copia">Selecione e copie o texto<textarea id="copia" readonly style="min-height:220px"></textarea></label>
+ <p class="note">O raio X não marca as lentes como percorridas. No percurso guiado, cada análise continua pedindo o palpite antes da conta.</p>`;
+ return h+rodape('raiox')}
+
+function linhas(o){const c=o.c;return{
+ compras:o.cp.ok&&o.cp.temAlav?`Lucro de ${sg(o.cp.dE,1)} mi por ano, caixa de ${sg(o.cp.caixa,1)} mi, valor criado de ${sg(o.cp.dV,2)} mi por ano`:'—',
+ cofre:o.hasC?`ROCE de ${pc(c.roce)} (margem ${pc(c.margem)} × giro ${nf(c.giro,2)})`:'—',
+ tempo:o.hasC?`${nf(c.dio)} dias de estoque; ${isFinite(o.semExpl)&&o.somaFormas>0?nf(Math.max(o.semExpl,0))+' sem explicação':'formas não distribuídas'}`:'—',
+ fila:o.hasC&&o.hasP?`Estoque ${sg(o.eEst)} mi; fornecedor ${sg(o.eForn)} mi; cliente ${sg(o.eCr)} mi`:'—',
+ regua:o.decOK?`${S.dec.nome||'Decisão'}: ${sg(o.valor,1)} mi (régua de ${nf(o.f,2)})`:`Régua de ${nf(o.f,2)}; nenhuma decisão medida`,
+ crescimento:o.growOK&&!o.semCapNovo?`Retorno incremental de ${pc(o.riAT)} depois do imposto, contra ${pc(o.w)}`:'—',
+ relogios:o.maiorItem?`Maior episódio: ${o.maiorItem.nome}, ${nf(o.maiorItem.jan)} dias, R$ ${nf(o.maiorItem.epi,1)} mi`:'—',
+ protecao:o.protOK?`${S.prot.nome||'Proteção'}: se paga com uma parada a cada ${nf(o.pN,1)} anos`:'—',
+ bancos:o.finOK&&o.maiorItem?`Folga de R$ ${nf(o.folga,1)} mi; no ano da parada, ${nf(o.relRuim,2)}× contra limite de ${nf(S.fin.limite,2)}×`:'—',
+ mapa:o.hasC?`Fornecedores financiam ${pc(o.shareForn,0)} da fila, a ${pc(o.tf,0)}; a empresa paga ${pc(o.w,0)}`:'—',
+ prazo:o.grOK.length?`Capital transferido de R$ ${nf(o.gCap,1)} mi; régua de ${sg(o.gReg(0),1)} (sem repasse) a ${sg(o.gReg(1),1)} (repasse total)`:'—',
+ divida:o.divOK?`R$ ${nf(o.parcela,1)} mi lidos como dívida; ROCE de ${pc(c.roce)} para ${pc(o.roceAj)}${o.finOK?`; dívida ÷ EBITDA de ${nf(o.rel,2)}× para ${nf(o.relAj,2)}×`:''}`:'—',
+ painel:S.guess.painel?`${S.painel.map(i=>IND[i][0]).join('; ')}`:'—'}}
+const KS=Object.keys(L);
+function lenteDe(k){const g=LENTES.find(g=>g[0]!=='inicio'&&g[2].includes(k));return g?g[1]:''}
+function selecionadas(){return KS.filter(k=>S.tf.sel[k]&&S.guess[k])}
+function textoResumo(o){const ln=linhas(o),sel=selecionadas();
+ let t=`PARECER DE OPERAÇÕES E SUPPLY CHAIN · ${S.nome||'Empresa'}\n${S.real?`Dados públicos: ${S.real.fonte}${S.real.alterado?' (alterados)':''}. Alertas são resultado mecânico das contas.\n`:''}Custo de capital ${nf(S.wacc,1)}% · Imposto ${nf(S.imp)}% · Régua: R$ 1 de lucro por ano = R$ ${nf(o.f,2)}\n`;
+ if(sel.length){const lns=[...new Set(sel.map(k=>lenteDe(k)))];t+=`\nSUGESTÃO DE ROTEIRO · 8 MINUTOS\n\n1. A EMPRESA, EM UMA FRASE\n${S.nome||'(nome)'}${o.hasC?`: receita de R$ ${nf(S.cur.rec)} mi, lucro operacional de R$ ${nf(S.cur.ebit)} mi, capital empregado de R$ ${nf(o.c.cap)} mi, ROCE de ${pc(o.c.roce)}.`:''}\n\n2. AS LENTES EXPLORADAS, E POR QUÊ\n${lns.join(', ')}${lns.length<3?' (mínimo: três lentes)':''}\n`;
+  sel.forEach(k=>t+=`- ${lenteDe(k)} · ${L[k].frase}\n`);
+  t+=`\n3. O QUE OS NÚMEROS MOSTRARAM\n`;sel.forEach(k=>{t+=`- ${nome(k)}: ${ln[k]}${o.alert[k]?' [alerta]':''}\n`;if(S.notes[k])t+=`  Anotações: ${S.notes[k]}\n`});
+  t+=`\n4. O QUE A OPERAÇÃO REVELA SOBRE O VALOR\n${S.tf.decisao||'(o que os demonstrativos, sozinhos, não mostram)'}\n`;sel.forEach(k=>t+=`- ${L[k].ponte}\n`);
+  t+=`\nHIPÓTESES, LIMITES E FONTES\n${S.tf.hip||'(separe dado, estimativa e hipótese)'}\n`}
+ gruposAn().forEach((g,gi)=>{if(licoesSessao(gi+1,o).some(x=>x.pronta&&feita(x.k,o)))t+='\n'+textoLicoes(gi+1,o)});
+ t+=`\nTODAS AS ANÁLISES FEITAS\n`;
+ KS.filter(k=>S.guess[k]).forEach(k=>{t+=`\n${nome(k)} · ${L[k].frase}\n   ${ln[k]}\n   Alerta: ${o.alert[k]?'ACESO':'não'}\n`;if(o.alert[k])L[k].q.forEach(q=>t+=`   - ${q}\n`);if(S.notes[k])t+=`   Anotações: ${S.notes[k]}\n`});return t}
+function vResumo(o){const ln=linhas(o),feitas=KS.filter(k=>S.guess[k]),acesos=feitas.filter(k=>o.alert[k]),sel=selecionadas(),blocos=[...new Set(sel.map(k=>lenteDe(k)))];
+ let h=`<div class="eyebrow">Parecer</div><h1>O que a operação diz sobre o valor de ${esc(S.nome||'a empresa avaliada')}</h1>${avisoReal()}
+ <div class="kpis">${kpi('Análises feitas',feitas.length+' de '+KS.length)}${kpi('Alertas acesos',String(acesos.length))}${kpi('Régua da empresa','R$ '+nf(o.f,2),'por R$ 1 de lucro ao ano')}</div>`;
+ h+=sinteseParecer(o);
+ h+=`<details class="teo"><summary>Montar a apresentação do trabalho final</summary><section class="card gold" style="border:0;padding:0;background:none"><h3>Sugestão de roteiro · 8 minutos</h3><p class="note">Projetem este Parecer e contem o que encontraram. Uma ordem possível:</p>
+ <ol class="q"><li>A empresa, em uma frase.</li><li>As lentes exploradas, e por quê. No mínimo três.</li><li>O que os números mostraram em cada uma.</li><li>O que a operação revela sobre o valor da empresa que os demonstrativos, sozinhos, não mostram.</li></ol>
+ ${S.real?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">${esc(S.real.nome)} é um exemplo da plataforma: o balanço já está carregado. O trabalho do grupo começa onde ele termina: estimar os dados de gestão e da cadeia que a empresa não publica, e interpretar o que aparece.</p>`:''}
+ ${txt('tf.decisao','O que a operação revela sobre o valor da empresa','Ex.: a melhora do capital de giro veio do prazo dos fornecedores, não do estoque')}
+ <p class="note">Marque abaixo as análises que entram na apresentação. Selecionadas: <b style="color:var(--ink)">${sel.length}</b>${sel.length?` · lentes: ${blocos.join(', ')}`:''}${sel.length&&blocos.length<3?` · faltam ${3-blocos.length} lente${3-blocos.length>1?'s':''} para o mínimo de três`:''}</p>
+ <label class="f" for="t-hip">Hipóteses, limites e fontes<textarea id="t-hip" data-area="tf.hip" placeholder="Separe o que é dado (publicado ou fornecido), estimativa (calculada pelo grupo) e hipótese (suposta).">${esc(S.tf.hip||'')}</textarea></label></section></details>
+ <h2>Todas as análises</h2>`;
+ gruposAn().forEach(([sk,sn,ks],si)=>{h+=`<div class="row" style="justify-content:space-between"><h3 style="font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)">${sn}</h3><button data-go="licoes${si+1}">${S.modo==='sessoes'?'Ver as lições':'Ver a síntese'}</button></div>`;ks.filter(k=>L[k]).forEach(k=>{const feito=!!S.guess[k],on=feito&&o.alert[k];
+  h+=`<section class="card ${on?'alert':''}"><div class="row" style="justify-content:space-between"><h3 style="color:var(--gold)">${nome(k)}</h3><span class="chip ${!feito?'n':on?'a':'o'}">${!feito?'Não feita':on?'Alerta':'Sem alerta'}</span></div>
+  <p><b>${L[k].frase}</b></p>${feito?`<p class="num">${esc(ln[k])}</p>`:''}
+  ${on?`<ol class="q">${L[k].q.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
+  ${S.notes[k]?`<p class="note"><b>Anotações:</b> ${esc(S.notes[k])}</p>`:''}
+  ${feito?`<label class="ck" for="u-${k}"><input type="checkbox" id="u-${k}" data-tf="${k}" ${S.tf.sel[k]?'checked':''}><span>Levar para a apresentação</span></label>`:`<div class="row"><button data-go="${k}">Fazer esta análise</button></div>`}</section>`})});
+ h+=`<div class="row"><button class="primary" data-act="copiar">Copiar o ${sel.length?'roteiro':'parecer'} em texto</button>${window.self===window.top?'<button data-act="imprimir">Imprimir ou salvar em PDF</button>':''}<span class="note" id="copiado" aria-live="polite"></span></div>
+ <label class="f hide" id="copia-wrap" for="copia">Selecione e copie o texto<textarea id="copia" readonly style="min-height:220px"></textarea></label>
+ <p class="note">Conceitos do seminário Operações, Risco e Capital (EMBA COPPEAD/UFRJ, Prof. Dr. Thiago Fernandes Lima). As contas usam os números informados, que ficam guardados apenas neste navegador.</p>`;
+ return h+rodape('resumo')}
+
+/* ---------- render e eventos ---------- */
+const app=document.getElementById('app'),nav=document.getElementById('nav'),sub=document.getElementById('sub');
+function view(){const h=location.hash.replace('#','');return views().includes(h)?h:'guia'}
+function render(keep){const o=calc(S),v=view();
+ const act=keep&&document.activeElement&&document.activeElement.id?document.activeElement.id:null;
+ const on=k=>L[k]&&feita(k,o)&&o.alert[k],G=grupos(),ses=G.find(x=>x[2].includes(v))||G[0];
+ nav.innerHTML=G.map(([k,t,ks])=>`<a href="#${ks[0]}" ${ks.includes(v)?'aria-current="page"':''}>${t}${ks.some(on)?'<span class="dot" title="Alerta aceso"></span>':''}</a>`).join('');
+ sub.innerHTML=ses[2].length>1?ses[2].map(k=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${nome(k)}${on(k)?'<span class="dot" title="Alerta aceso"></span>':''}</a>`).join(''):'';
+ sub.style.display=ses[2].length>1?'':'none';
+ document.getElementById('regua-top').textContent=`${S.nome?S.nome+' · ':''}R$ 1 de lucro por ano = R$ ${nf(o.f,2)}`;
+ app.innerHTML=({raiox:vRaioX,guia:vGuia,glossario:vGlossario,licoes5:o=>vLicoes(5,o),licoes6:o=>vLicoes(6,o),compras:vCompras,licoes4:o=>vLicoes(4,o),licoes1:o=>vLicoes(1,o),licoes2:o=>vLicoes(2,o),licoes3:o=>vLicoes(3,o),comparar:vComparar,dados:vDados,cofre:vCofre,tempo:vTempo,fila:vFila,regua:vRegua,crescimento:vCresc,relogios:vRelogios,protecao:vProtecao,bancos:vBancos,mapa:vMapa,prazo:vPrazo,divida:vDivida,painel:vPainel,resumo:vResumo})[v](o);
+ if(act){const el=document.getElementById(act);if(el)el.focus({preventScroll:true})}
+ if(!keep)[nav,sub].forEach(n=>{const cur=n.querySelector('[aria-current]');if(cur)n.scrollLeft=Math.max(cur.offsetLeft-n.offsetLeft-40,0)})}
+function touch(){if(S.exemplo){S.exemplo=false}if(S.real)S.real.alterado=true;save()}
+function carregaReal(k){const r=REAIS[k],n=JSON.parse(JSON.stringify(VAZIO));n.nome=r.nome;n.cur=Object.assign({},r.cur);n.prev=Object.assign({},r.prev);n.fin=Object.assign({},r.fin);if(r.sacado)n.sacado=Object.assign({},r.sacado);n.real={k,nome:r.nome,fonte:r.fonte,url:r.url,notas:r.notas};n.modo=S.modo;S=n;save()}
+app.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='rx-file'){if(t.files&&t.files[0])leArquivo(t.files[0]);return}
+ if(t.dataset.rx){const k=t.dataset.rx;RX[k]=k==='unit'?+t.value:t.value;if(k!=='txt'&&k!=='nome'&&RX.prev){RX.prev=leLinhas(RX.txt);render(true)}return}
+ if(t.dataset.k){let v=parse(t.value);if((t.dataset.k==='wacc'||t.dataset.k==='imp')&&(v==null||v<=0||v>=100))v=t.dataset.k==='wacc'?12:34;setp(S,t.dataset.k,v);touch();render(true)}
+ else if(t.dataset.s){setp(S,t.dataset.s,t.value);touch();render(true)}
+ else if(t.dataset.sel){const nv=t.dataset.bool?t.value==='1':(t.value!==''&&!isNaN(+t.value)?+t.value:t.value);setp(S,t.dataset.sel,nv);if(t.dataset.sel==='dec.anos')delete S.guess.regua;if(t.dataset.gk)delete S.guess[t.dataset.gk];save();render(true)}
+ else if(t.dataset.ck){setp(S,t.dataset.ck,t.checked);touch();render(true)}
+ else if(t.dataset.pk){const i=+t.dataset.pk;S.painel=t.checked?[...new Set(S.painel.concat(i))]:S.painel.filter(x=>x!==i);if(S.painel.length>4){S.painel=S.painel.filter(x=>x!==i)}save();render(true)}
+ else if(t.dataset.tf){S.tf.sel[t.dataset.tf]=t.checked;save();render(true)}
+ else if(t.dataset.area){setp(S,t.dataset.area,t.value);save()}
+ else if(t.dataset.grow){S.grow[t.dataset.grow]=parse(t.value);delete S.guess.crescimento;save();render(true)}
+ else if(t.dataset.note){S.notes[t.dataset.note]=t.value;save()}});
+app.addEventListener('input',e=>{const t=e.target;if(t.dataset.rx==='txt'||t.dataset.rx==='nome'){RX[t.dataset.rx]=t.value;return}if(t.dataset.r){setp(S,t.dataset.r,+t.value);save();render(true)}});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ex){abreConta(b.dataset.ex);return}
+ if(b.dataset.rxreal){carregaReal(b.dataset.rxreal);RX.prev=null;RX.op=null;RX.msg='';render();window.scrollTo(0,0);return}
+ if(b.dataset.act==='rxler'){if(RX.txt!==RX.opTxt)RX.op=null;RX.prev=leLinhas(RX.txt);if(RX.prev.empresa&&!RX.nome)RX.nome=RX.prev.empresa;RX.msg='';render();return}
+ if(b.dataset.act==='rxmodelo'){RX.op=null;RX.txt=MODELO;RX.unit=1;RX.ordem='ca';if(!RX.nome)RX.nome='Empresa modelo';RX.prev=null;RX.msg='';render();return}
+ if(b.dataset.act==='rxaplica'){aplicaRX();render();return}
+ if(b.dataset.act==='rxcancela'){RX.op=null;RX.prev=null;RX.msg='';render();return}
+ if(b.dataset.modo){S.modo=b.dataset.modo;save();if(!views().includes(view()))location.hash='guia';render()}
+ else if(b.dataset.cat){S.compras.i=+b.dataset.cat;delete S.guess.compras;save();render()}
+ else if(b.dataset.act==='catnova'){S.compras.cats.push({direto:true});S.compras.i=S.compras.cats.length-1;delete S.guess.compras;save();render()}
+ else if(b.dataset.act==='catdel'){S.compras.cats.splice(S.compras.i,1);S.compras.i=0;delete S.guess.compras;save();render()}
+ else if(b.dataset.act==='catquad'||b.dataset.act==='catzero'){const ct=S.compras.cats[S.compras.i],q=b.dataset.act==='catquad'?QUAD[ct.quad]:{};['saving','dpo','precoPrazo','estoque','custoProt'].forEach(k=>{ct[k]=q[k]==='2%'?Math.round((N(ct.spend)||0)*2)/100:(q[k]||0)});delete S.guess.compras;save();render()}
+ else if(b.dataset.real){carregaReal(b.dataset.real);if(view()==='dados'){render()}else{location.hash='dados'}window.scrollTo(0,0)}
+ else if(b.dataset.g){S.guess[b.dataset.g]=b.dataset.v;save();render()}
+ else if(b.dataset.go){location.hash=b.dataset.go}
+ else if(b.dataset.act==='limpar'){const md=S.modo;S=JSON.parse(JSON.stringify(VAZIO));S.modo=md;save();location.hash='dados';render();window.scrollTo(0,0)}
+ else if(b.dataset.act==='exemplo'){const md=S.modo;S=JSON.parse(JSON.stringify(EXEMPLO));S.modo=md;save();render();window.scrollTo(0,0)}
+ else if(b.dataset.act==='painelok'){if(S.painel.length===4){S.guess.painel='ok';save();render()}}
+ else if(b.dataset.act==='painelreset'){delete S.guess.painel;S.painel=[];save();render()}
+ else if(b.dataset.act==='growreset'){S.grow={cap:null,lucro:null};delete S.guess.crescimento;save();render()}
+ else if(b.dataset.act==='imprimir'){try{window.print()}catch(err){}}
+ else if(b.dataset.act==='copiar'||b.dataset.act==='copialic'||b.dataset.act==='rxcopia'){const txt=b.dataset.act==='copiar'?textoResumo(calc(S)):b.dataset.act==='rxcopia'?textoRaioX(calc(S)):textoLicoes(+b.dataset.n,calc(S)),msg=document.getElementById('copiado');
+  const fallback=()=>{const w=document.getElementById('copia-wrap'),a=document.getElementById('copia');w.classList.remove('hide');a.value=txt;a.focus();a.select();msg.textContent='Não foi possível copiar sozinho. O texto está abaixo.'};
+  try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Texto copiado.'},fallback)}catch(err){fallback()}}});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.id==='mfecha')fechaConta()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaConta()});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+render();
+</script>
+</body>
+</html>
