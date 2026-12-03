@@ -154,6 +154,7 @@ svg text{font-family:var(--body)}
 .foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);z-index:4}
 .conceito .exec{border-left:3px solid var(--gold);padding-left:14px}
 .insight{border-left:4px solid var(--gold)}.cen{border-left:4px solid var(--good)}.cen h3{color:var(--good)}.ponte{border:2px solid var(--gold)}.ponte .ins{font-family:var(--display);font-size:20px;line-height:1.45}
+details.pista{margin:4px 0 14px;border-left:3px solid var(--gold);padding:6px 12px;background:var(--raise);border-radius:0 8px 8px 0}details.pista summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:15px}details.pista p{margin:8px 0 2px;font-size:16px;line-height:1.55}
 details.resp{margin:8px 0 6px}details.resp summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:15px}details.resp[open] summary{margin-bottom:8px}details.resp p{margin:0}
 .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:6px;border:1px solid currentColor;margin-right:6px;vertical-align:2px}.tD{color:var(--good)}.tE{color:var(--gold)}.tH{color:var(--ink)}
 ol.q li>p{margin:0}.insight .ins{font-family:var(--display);font-size:21px;line-height:1.45}
@@ -380,8 +381,24 @@ function setp(o,path,v){const ks=path.split('.');const last=ks.pop();const t=ks.
 /* ---------- peças de tela ---------- */
 const inp=(path,label,hint)=>`<label class="f" for="i-${path}">${label}<input type="text" inputmode="decimal" id="i-${path}" data-k="${path}" value="${val(getp(S,path))}" autocomplete="off">${hint?`<span class="note">${hint}</span>`:''}</label>`;
 const kpi=(l,v,s)=>{const ex=(EXPLICA[view()]||{})[l];return ex?`<button class="kpi" data-ex="${l}"><small>${l}</small><b class="num">${v}</b>${s?`<br><em>${s}</em>`:''}<span class="ver">Ver a conta</span></button>`:`<div class="kpi"><small>${l}</small><b class="num">${v}</b>${s?`<br><em>${s}</em>`:''}</div>`};
+function pista(k){let t='';try{const o=calc(S),c=o.c,p=o.p,d=S.dec||{},C=S.cur,fi=S.fin||{};
+ const P={
+  cofre:()=>`Capital no cofre = estoque + contas a receber + ativo fixo − fornecedores. Aqui: (${nf(C.est)} + ${nf(C.cr)} + ${nf(C.fixo)} − ${nf(C.forn)}) ÷ ${nf(C.rec)} de receita.`,
+  tempo:()=>`Dias de estoque = estoque ÷ custo das vendas de um dia. Um dia custa ${nf(C.cmv)} ÷ 365 = R$ ${nf(c.dia,1)} mi. Quantos desses dias cabem em ${nf(C.est)}?`,
+  fila:()=>`Em dias, antes → agora:<br>Estoque: ${nf(p.dio)} → ${nf(c.dio)}<br>Recebimento: ${nf(p.dso)} → ${nf(c.dso)}<br>Fornecedor: ${nf(p.dpo)} → ${nf(c.dpo)}<br>Qual linha andou mais? E ela mudou a operação ou só quem financia?`,
+  regua:()=>`Ponham tudo na mesma base. O capital entra uma vez: liberado menos investido = ${nf(N(d.lib)-N(d.inv),1)}. O lucro entra todo ano, e cada real vale R$ ${nf(o.fn,2)}: ${nf(N(d.lucro),1)} × ${nf(o.fn,2)}. Qual lado pesa mais?`,
+  crescimento:()=>o.dc<=0?`Aqui o capital empregado diminuiu ${nf(-o.dc,1)}, e o lucro operacional mudou ${nf(o.dl,1)}. Sem capital novo, a pergunta vira: de onde veio a mudança do lucro, se não veio de capital novo?`:`Para empatar, o capital novo precisa render o custo de capital antes do imposto: ${nf(o.dc,1)} × ${pc(o.w/(1-o.t))}. Compare com os ${nf(o.dl,1)} de lucro que ele trouxe.`,
+  relogios:()=>`Episódio = (dias para recuperar − dias para sobreviver) × receita por dia × margem. A maior janela em dias nem sempre é o maior episódio em reais.`,
+  protecao:()=>`Uma parada evitada vale ${nf(o.pDias)} dias × R$ ${nf(o.pit.dia,2)} mi. Divida pelo custo anual da proteção (R$ ${nf(o.pCusto,2)} mi): o resultado diz de quantos em quantos anos a parada precisa acontecer para a proteção se pagar.`,
+  bancos:()=>`EBITDA mínimo para não romper = dívida ÷ limite = ${nf(fi.divida,1)} ÷ ${nf(fi.limite,2)}. A folga é o EBITDA de hoje (${nf(fi.ebitda,1)}) menos esse mínimo. A parada cabe nela?`,
+  mapa:()=>`Divida o que os fornecedores financiam pela fila: ${nf(C.forn)} ÷ (${nf(C.est)} + ${nf(C.cr)}).`,
+  prazo:()=>`O caixa que fica com a empresa entra uma vez. Se o fornecedor devolve no preço os juros da espera, esse custo volta todo ano, e cada real vale R$ ${nf(o.f,2)}. Grupos com dinheiro mais caro que o da empresa (${nf(S.wacc,1)}%) tendem a destruir valor.`,
+  divida:()=>`Somem a parcela à dívida e dividam pelo EBITDA: (${nf(fi.divida,1)} + ${nf(o.parcela,1)}) ÷ ${nf(fi.ebitda,1)}. Comparem com o limite de ${nf(fi.limite,2)}×.`,
+  compras:()=>`Saving de preço se repete todo ano: cada real vale R$ ${nf(o.f,2)}. Prazo e estoque liberam caixa uma vez. O preço do prazo é um custo de todo ano, que come parte do ganho.`};
+ t=P[k]?P[k]():''}catch(e){t=''}
+ return t&&!/NaN|undefined/.test(t)?`<details class="pista"><summary>Pista para discutir</summary><p>${t}</p></details>`:''}
 function guess(key,pergunta,opts){const g=S.guess[key];
- return `<section class="card gold"><h3>Antes de ver a conta</h3><p>${pergunta}</p><p class="note">Estime de cabeça, com os números que estão na tela. A conta aparece depois da escolha.</p><div class="opts">${opts.map(([v,t])=>`<button class="opt" data-g="${key}" data-v="${v}" aria-pressed="${g===v}">${t}</button>`).join('')}</div></section>`}
+ return `<section class="card gold"><h3>Antes de ver a conta</h3><p>${pergunta}</p><p class="note">Discutam em grupo antes de escolher. A conta aparece depois.</p>${g?'':pista(key)}<div class="opts">${opts.map(([v,t])=>`<button class="opt" data-g="${key}" data-v="${v}" aria-pressed="${g===v}">${t}</button>`).join('')}</div></section>`}
 function numeros(titulo,cols,rows,nota){return `<section class="card"><h3>${titulo}</h3><div class="tw"><table>${cols?`<thead><tr><th></th>${cols.map(c=>`<th class="r">${c}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="r num"><b>${v}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>${nota?`<p class="note">${nota}</p>`:''}</section>`}
 function veredito(ok,txt){return `<section class="card ${ok?'ok':'alert'}"><h3>${ok?'Seu palpite bateu':'A conta diz outra coisa'}</h3><p>${txt}</p></section>`}
 function alerta(on,txt,okTxt){return on?`<section class="card alert"><h3>Sinal de alerta aceso</h3><p>${txt}</p></section>`:`<section class="card ok"><h3>Sem alerta nesta leitura</h3><p>${okTxt}</p></section>`}
