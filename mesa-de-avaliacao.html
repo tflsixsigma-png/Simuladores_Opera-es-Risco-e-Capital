@@ -153,7 +153,7 @@ svg text{font-family:var(--body)}
 .st.f{background:var(--good);border-color:var(--good)}.st.a{background:var(--warn);border-color:var(--warn)}
 .foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);z-index:4}
 .conceito .exec{border-left:3px solid var(--gold);padding-left:14px}
-.insight{border-left:4px solid var(--gold)}.ponte{border:2px solid var(--gold)}.ponte .ins{font-family:var(--display);font-size:20px;line-height:1.45}
+.insight{border-left:4px solid var(--gold)}.cen{border-left:4px solid var(--good)}.cen h3{color:var(--good)}.ponte{border:2px solid var(--gold)}.ponte .ins{font-family:var(--display);font-size:20px;line-height:1.45}
 details.resp{margin:8px 0 6px}details.resp summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:15px}details.resp[open] summary{margin-bottom:8px}details.resp p{margin:0}
 .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:6px;border:1px solid currentColor;margin-right:6px;vertical-align:2px}.tD{color:var(--good)}.tE{color:var(--gold)}.tH{color:var(--ink)}
 ol.q li>p{margin:0}.insight .ins{font-family:var(--display);font-size:21px;line-height:1.45}
@@ -417,7 +417,7 @@ const RESP={
       ['D','O episódio citado pela empresa é a escassez de vidro de 2021. Ele sustenta a frequência de uma parada de vidro. Para latas, perguntem quantas vezes, nos últimos dez anos, um fornecedor atrasou mais do que o estoque cobria.'],
       ['H','Padronizar ajuda: a garrafa retornável de 600 ml é um formato padrão no Brasil, e as embalagens no Brasil já são 100% retornáveis ou de conteúdo predominantemente reciclado. Perguntem se usar mais o formato padrão sai mais barato, por dia de janela, do que uma fábrica.']]},
   bancos:{ponte:'Com caixa líquido de R$ 16,9 bi e EBITDA de R$ 29,5 bi, a parada não rompe nenhum limite: a dívida bruta é de R$ 3,4 bi. Na Ambev, o ano ruim cai no dividendo, não no banco.',
-   r:[['D','O limite padrão da mesa (2,5×) não se aplica. A Ambev tem R$ 3,4 bi de dívida e R$ 18,6 bi de caixa: a relação entre dívida líquida e EBITDA é negativa. A folga, em reais de EBITDA, é praticamente todo o EBITDA.'],
+   r:[['D','O limite de referência da mesa (3×) não se aplica. A Ambev tem R$ 3,4 bi de dívida e R$ 18,6 bi de caixa: a relação entre dívida líquida e EBITDA é negativa. A folga, em reais de EBITDA, é praticamente todo o EBITDA.'],
       ['H','Nada com os bancos. O efeito de um ano ruim aparece na remuneração ao acionista: em 2025, a empresa devolveu R$ 21,7 bi, cerca de 90% do caixa operacional. Um episódio grave reduziria esse número.'],
       ['E','Sim, com folga. Mesmo uma parada de um mês inteiro, cerca de R$ 2,5 bi de EBITDA, não aproxima a empresa de um limite. A pergunta útil para o valuation é outra: quanto do dividendo projetado depende de um ano sem paradas.']]},
   mapa:{ponte:'A Ambev, com caixa líquido, tem o dinheiro mais barato da cadeia, e mesmo assim são os fornecedores que carregam 205 dias. O custo volta no preço: R$ 1,1 bi por ano de juros embutidos nas compras a prazo.',
@@ -456,7 +456,7 @@ function perguntas(k){const o=calc(S),f=feita(k,o);let lic='';try{lic=f?licao(k,
 const avisoReal=()=>S.real?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">Exemplo com dados públicos de ${esc(S.real.nome)}${S.real.alterado?', alterados nesta mesa':''}. Custo de capital e imposto são hipóteses do seminário. Um alerta aceso é o resultado mecânico da conta, e não uma avaliação da empresa.</p>`:'';
 function cabeca(k){const l=L[k],g=LENTES.find(x=>ehLente(x)&&x[2].includes(k)),ks=g?g[2].filter(x=>L[x]):[k],i=ks.indexOf(k)+1;
  return `<div class="eyebrow">Lente ${g?g[1]:''} · Análise ${i} de ${ks.length} · ${nome(k)}</div><h1>${l.frase}</h1>${avisoReal()}
- <section class="card conceito"><h3>O conceito</h3><p>${l.lead}</p><p class="exec"><b>Por que importa para quem avalia.</b> ${EXEC[k]||''}</p>${teoria(k)}</section>`}
+ <section class="card conceito"><h3>O conceito</h3><p>${l.lead}</p><p class="exec"><b>Por que importa para quem avalia.</b> ${EXEC[k]||''}</p>${teoria(k)}</section>${cenBox(k)}`}
 const txt=(path,label,ph)=>`<label class="f" for="t-${path}">${label}<input type="text" id="t-${path}" data-s="${path}" value="${esc(getp(S,path)||'')}" placeholder="${ph||''}" autocomplete="off"></label>`;
 const cel=(path,al,cls)=>`<input type="text" ${cls?'class="nm"':'inputmode="decimal"'} id="c-${path}" ${cls?'data-s':'data-k'}="${path}" value="${cls?esc(getp(S,path)||''):val(getp(S,path))}" aria-label="${al}" autocomplete="off">`;
 function rodape(k){const V=views().map(x=>[x,nome(x)]),i=V.findIndex(v=>v[0]===k);const a=V[i-1],b=V[i+1];
@@ -529,9 +529,10 @@ function vTempo(o){if(!o.hasC)return cabeca('tempo')+falta()+rodape('tempo');
  if(!g)return h+rodape('tempo');
  h+=veredito(g===faixa(c.dio),`A empresa carrega <b>${nf(c.dio)} dias</b> de estoque: ${nf(S.cur.est)} ÷ (${nf(S.cur.cmv)} ÷ 365). Cada dia são ${mi(c.dia,1)} parados. A conta usa o custo das vendas; dividir pela receita daria ${nf(S.cur.est/(S.cur.rec/365))} dias, um erro comum.`);
  h+=`<section class="card"><h3>Estoque é tempo</h3><div class="kpis">${kpi('Dias de estoque',nf(c.dio),o.hasP?'antes: '+nf(o.p.dio):'')}${kpi('Um dia de espera',mi(c.dia,1),'custo das vendas ÷ 365')}${kpi('Custo de carregar',mi(o.carrego,1)+'/ano','custo de capital + 5% de armazenagem e perda')}</div></section>`;
- h+=`<section class="card"><h3>Distribua os ${nf(c.dio)} dias entre as cinco esperas</h3><p class="note">Use a sua melhor estimativa. O que você não souber explicar fica na última linha.</p><div class="tw"><table><thead><tr><th>Forma</th><th class="r">Dias</th><th class="r">R$ mi</th><th>Quem decide</th></tr></thead><tbody>
+ const cenT=!!(S.real&&CEN[S.real.k]);
+ h+=`<section class="card"><h3>${cenT?`Onde estão os ${nf(c.dio)} dias: as cinco esperas no cenário de referência`:`Distribua os ${nf(c.dio)} dias entre as cinco esperas`}</h3><p class="note">${cenT?'Cada espera nasce de uma decisão e tem um dono. Leiam onde está o maior bloco e quem decide sobre ele; mudem os dias para testar outro cenário.':'Use a sua melhor estimativa. O que você não souber explicar fica na última linha.'}</p><div class="tw"><table><thead><tr><th>Forma</th><th class="r">Dias</th><th class="r">R$ mi</th><th>Quem decide</th></tr></thead><tbody>
  ${FORMAS.map(([k,n,dec,dono])=>`<tr><td><b>${n}</b><br><span class="note">${dec}</span></td><td class="r"><input type="text" inputmode="decimal" id="i-formas.${k}" data-k="formas.${k}" value="${val(S.formas[k])}" aria-label="Dias de estoque ${n}"></td><td class="r num">${nf((N(S.formas[k])||0)*c.dia)}</td><td>${dono}</td></tr>`).join('')}
- <tr><td><b>${o.semExpl>=0?'Sem explicação':'Dias a mais do que o estoque'}</b></td><td class="r num">${nf(Math.abs(o.semExpl))}</td><td class="r num">${nf(Math.abs(o.semExpl)*c.dia)}</td><td>${o.semExpl>=0?'Ninguém':'Reveja a distribuição'}</td></tr></tbody></table></div></section>`;
+ ${Math.abs(o.semExpl)<1?`<tr><td><b>Total</b></td><td class="r num"><b>${nf(c.dio)}</b></td><td class="r num"><b>${nf(S.cur.est)}</b></td><td>Todas as esperas explicadas</td></tr>`:`<tr><td><b>${o.semExpl>=0?'Sem explicação':'Dias a mais do que o estoque'}</b></td><td class="r num">${nf(Math.abs(o.semExpl))}</td><td class="r num">${nf(Math.abs(o.semExpl)*c.dia)}</td><td>${o.semExpl>=0?'Ninguém':'Reveja a distribuição'}</td></tr>`}</tbody></table></div></section>`;
  const cob=o.segRS>0?o.metaRS/o.segRS:Infinity;
  h+=`<section class="card"><h3>E se a diretoria pedir uma meta de redução?</h3><label class="f" for="r-meta">Meta de redução do estoque: <b class="num" style="color:var(--ink)">${S.meta}%</b><input type="range" id="r-meta" data-r="meta" min="5" max="50" step="5" value="${S.meta}"></label>
  <p class="calc">A meta pede <b>${mi(o.metaRS)}</b>. ${o.segRS>0?(cob>=1?`Isso é mais do que toda a reserva de segurança (${mi(o.segRS)}).`:`Isso equivale a <b>${pc(cob,0)}</b> da reserva de segurança (${mi(o.segRS)}).`):'Informe os dias de segurança para ver o que a meta faz com a reserva.'}</p>
@@ -614,7 +615,7 @@ function vCresc(o){if(!o.hasC||!o.hasP)return cabeca('crescimento')+falta()+roda
  return h+perguntas('crescimento')+rodape('crescimento')}
 
 function vRelogios(o){let h=cabeca('relogios');const g=S.guess.relogios;
- h+=`<section class="card"><h3>De três a quatro itens críticos</h3><p class="note">Fornecedores, insumos, instalações ou sistemas de fonte única. Tempo para recuperar: quanto leva para restabelecer o fornecimento. Tempo para sobreviver: estoque e alternativas, em dias. Sem o dado, use uma faixa obtida com quem conhece a operação e, na dúvida, o valor que enfraquece a sua tese.</p>
+ h+=`<section class="card"><h3>${S.real&&CEN[S.real.k]?'Os itens críticos do cenário':'De três a quatro itens críticos'}</h3><p class="note">Fornecedores, insumos, instalações ou sistemas de fonte única. Tempo para recuperar: quanto leva para restabelecer o fornecimento. Tempo para sobreviver: estoque e alternativas, em dias. Sem o dado, use uma faixa obtida com quem conhece a operação e, na dúvida, o valor que enfraquece a sua tese.</p>
  <div class="tw"><table class="inputs"><thead><tr><th>Item crítico</th><th class="r">Recuperar (dias)</th><th class="r">Sobreviver (dias)</th><th class="r">Receita por dia da linha (R$ mi)</th><th class="r">Margem de contribuição (%)</th></tr></thead><tbody>
  ${S.itens.map((it,i)=>`<tr><td data-l="Item crítico ${i+1}">${cel('itens.'+i+'.nome','Nome do item '+(i+1),true)}</td><td class="r" data-l="Recuperar (dias)">${cel('itens.'+i+'.rec','Dias para recuperar')}</td><td class="r" data-l="Sobreviver (dias)">${cel('itens.'+i+'.sob','Dias para sobreviver')}</td><td class="r" data-l="Receita por dia (R$ mi)">${cel('itens.'+i+'.rd','Receita por dia')}</td><td class="r" data-l="Margem de contribuição (%)">${cel('itens.'+i+'.mc','Margem de contribuição')}</td></tr>`).join('')}</tbody></table></div></section>`;
  if(o.itsOK.length<2)return h+`<p class="note">Preencha pelo menos dois itens para continuar.</p>`+rodape('relogios');
@@ -693,7 +694,7 @@ function vMapa(o){if(!o.hasC)return cabeca('mapa')+falta()+rodape('mapa');let h=
  return h+perguntas('mapa')+rodape('mapa')}
 
 function vPrazo(o){if(!o.hasC)return cabeca('prazo')+falta()+rodape('prazo');let h=cabeca('prazo');const g=S.guess.prazo,prog=N(S.prog)||14,lim=1/o.f;
- h+=`<section class="card"><h3>O que fazer nesta tela</h3><ol class="q"><li>Separe os fornecedores em até três grupos, conforme os juros que cada um paga.</li><li>Informe quantos dias a mais a empresa passou, ou pretende passar, a levar para pagar cada grupo.</li><li>Marque os grupos que teriam um programa de antecipação com banco.</li></ol>
+ h+=`<section class="card"><h3>${S.real&&CEN[S.real.k]?'Como ler esta tela':'O que fazer nesta tela'}</h3>${S.real&&CEN[S.real.k]?'<ol class="q"><li>Os fornecedores estão em três grupos, conforme os juros que cada um paga.</li><li>Cada grupo mostra quantos dias a mais a empresa leva para pagar e se há programa com banco.</li><li>Leiam quem fica com o ganho e quem paga a espera; mudem os valores para testar outro cenário.</li></ol>':'<ol class="q"><li>Separe os fornecedores em até três grupos, conforme os juros que cada um paga.</li><li>Informe quantos dias a mais a empresa passou, ou pretende passar, a levar para pagar cada grupo.</li><li>Marque os grupos que teriam um programa de antecipação com banco.</li></ol>'}
  <p class="note">A empresa compra cerca de ${mi(o.c.dia,2)} por dia (custo das vendas ÷ 365). Cada dia a mais de prazo deixa esse valor no caixa dela e tira do caixa dos fornecedores.</p></section>`;
  h+=`<section class="card"><h3>O programa com banco</h3><p>No programa, também chamado de risco sacado, o banco paga o fornecedor na data antiga e recebe da empresa na data nova. O fornecedor deixa de esperar e paga ao banco uma taxa, em geral menor que os juros dele, porque o banco olha o risco da empresa compradora.</p>
  <div class="grid">${inp('prog','Taxa que o banco cobra do fornecedor, % ao ano')}</div></section>`;
@@ -1283,15 +1284,122 @@ function render(keep){const o=calc(S),v=view();document.getElementById('tema').t
  app.innerHTML=pinta((({raiox:vRaioX,guia:vGuia,glossario:vGlossario,instalar:vInstalar,licoes5:o=>vLicoes(5,o),licoes6:o=>vLicoes(6,o),compras:vCompras,licoes4:o=>vLicoes(4,o),licoes1:o=>vLicoes(1,o),licoes2:o=>vLicoes(2,o),licoes3:o=>vLicoes(3,o),comparar:vComparar,dados:vDados,cofre:vCofre,tempo:vTempo,fila:vFila,regua:vRegua,crescimento:vCresc,relogios:vRelogios,protecao:vProtecao,bancos:vBancos,mapa:vMapa,prazo:vPrazo,divida:vDivida,painel:vPainel,resumo:vResumo})[v]||(o=>vCoach(+v.slice(5),o)))(o));
  if(act){const el=document.getElementById(act);if(el)el.focus({preventScroll:true})}
  }
-function touch(){if(S.exemplo){S.exemplo=false}if(S.real)S.real.alterado=true;save()}
-function carregaReal(k){const r=REAIS[k],n=JSON.parse(JSON.stringify(VAZIO));n.nome=r.nome;n.cur=Object.assign({},r.cur);n.prev=Object.assign({},r.prev);n.fin=Object.assign({},r.fin);if(r.sacado)n.sacado=Object.assign({},r.sacado);n.real={k,nome:r.nome,fonte:r.fonte,url:r.url,notas:r.notas};n.modo=S.modo;S=n;save()}
+function touch(p){if(S.exemplo){S.exemplo=false}if(S.real&&(!p||/^(cur|prev)\.|^fin\.(ebitda|divida)$|^sacado\.saldo$/.test(p)))S.real.alterado=true;save()}
+const CEN={
+ ambev:{
+  formas:{ciclo:25,transito:10,seg:20,antec:30,obs:5},
+  dec:{nome:'Fábrica de vidro de Carambeí',lib:0,inv:1000,lucro:150,anos:0},
+  itens:[{nome:'Fornecedor de latas de uma região',rec:60,sob:15,rd:15,mc:45},{nome:'Fornecedor terceiro de garrafas de vidro',rec:90,sob:30,rd:8,mc:45},{nome:'Uma grande cervejaria',rec:30,sob:7,rd:10,mc:45},{nome:'Plataforma de pedidos BEES',rec:3,sob:1,rd:60,mc:45}],
+  prot:{item:0,nome:'Segundo fornecedor de latas homologado em cada fábrica',tipo:'evita',custo:25,inv:0,dias:30,fBaixa:30,fAlta:7},
+  fin:{limite:3},sup:{taxa:17},elos:{cli:30},prog:16,
+  grupos:[{nome:'Multinacionais de embalagem',share:45,taxa:16,dias:30,banco:false},{nome:'Insumos agrícolas e fornecedores médios',share:35,taxa:22,dias:30,banco:true},{nome:'Pequenos: serviços e fretes',share:20,taxa:30,dias:30,banco:true}],
+  sacado:{setor:210},
+  cat:{nome:'Latas de alumínio',spend:6000,direto:true,quad:'Estratégico',saving:2,dpo:30,precoPrazo:1,estoque:-3,custoProt:25,prejParada:304},
+  base:{tempo:'A Ambev não divulga a divisão do estoque. O cenário supõe que o maior bloco é antecipação: o balanço é de dezembro, quando o estoque está montado para o verão e o carnaval. Ciclo vem dos lotes de produção e da compra de malte e latas; obsoleto é baixo, mas cerveja vence em poucos meses.',
+   regua:'A decisão é a fábrica de vidro de Carambeí: R$ 1 bi investidos (dado), contra uma economia anual que a empresa não divulga. O cenário supõe R$ 150 mi por ano antes do imposto, menos do que comprar garrafas de terceiros custaria.',
+   relogios:'Itens críticos a partir dos fatores de risco do 20-F (poucos fornecedores de latas, vidro e PET). Os dias e a receita por dia são estimativas: latas são cerca de metade do mix, e a margem de contribuição de 45% segue a margem bruta da empresa.',
+   protecao:'Proteção para o maior episódio, as latas: homologar um segundo fornecedor em cada fábrica. O custo de R$ 25 mi por ano é uma estimativa do preço a mais pago para manter a segunda fonte ativa.',
+   bancos:'A Ambev tem caixa líquido (dado). O limite de 3× é uma referência de mercado, só para a conta existir: com caixa líquido, nenhum limite é testado.',
+   mapa:'Custo do dinheiro estimado com a Selic perto de 15%: fornecedores, na média, a 17% (multinacionais perto do CDI, pequenos acima); clientes, bares e mercados pequenos, a 30%.',
+   prazo:'Cenário: a empresa alonga em 30 dias o prazo de todos os grupos. A divisão das compras entre os grupos e as taxas são estimativas. A Ambev não divulga programa com banco; o cenário testa como seria um.',
+   divida:'Sem saldo em programa com banco (ITR do 3T24). O prazo usual de 210 dias supõe que a Ambev, maior compradora do setor, define o padrão; com isso, nada é reclassificado. Testem um prazo usual menor para ver o efeito.',
+   compras:'Categoria: latas de alumínio, cerca de R$ 6 bi por ano (estimativa: embalagem perto de 30% do custo das vendas, e latas metade dela). O preço do prazo de 1% segue os juros que a empresa reconhece pelo ajuste a valor presente das compras.'}},
+ weg:{
+  formas:{ciclo:40,transito:20,seg:30,antec:35,obs:8},
+  dec:{nome:'Reduzir 15 dias de estoque com produção mais puxada',lib:1115,inv:0,lucro:-60,anos:0},
+  itens:[{nome:'Fábrica principal de motores',rec:60,sob:20,rd:25,mc:35},{nome:'Fornecedor de cobre',rec:45,sob:30,rd:20,mc:35},{nome:'Componentes eletrônicos importados',rec:90,sob:45,rd:6,mc:40},{nome:'Sistema de gestão (ERP)',rec:5,sob:2,rd:50,mc:35}],
+  prot:{item:0,nome:'Capacidade espelho em outra fábrica do grupo',tipo:'adia',custo:40,inv:0,dias:30,fBaixa:30,fAlta:7},
+  fin:{limite:3},sup:{taxa:19},elos:{cli:17},prog:16,
+  grupos:[{nome:'Aço e cobre: grandes fornecedores',share:50,taxa:17,dias:20,banco:false},{nome:'Componentes: fornecedores médios',share:30,taxa:22,dias:20,banco:true},{nome:'Pequenos fornecedores e serviços',share:20,taxa:28,dias:20,banco:true}],
+  sacado:{setor:45},
+  cat:{nome:'Cobre e aço',spend:8000,direto:true,quad:'Estratégico',saving:1.5,dpo:20,precoPrazo:0.8,estoque:-5,custoProt:15,prejParada:105},
+  base:{tempo:'A WEG não divulga a divisão. O cenário supõe muita espera de ciclo (produtos sob encomenda em produção), trânsito alto (metade da receita vem do exterior e há componentes importados) e antecipação de cobre e aço para proteger preço.',
+   regua:'Decisão hipotética: reduzir 15 dias de estoque com produção mais puxada. Libera cerca de R$ 1,1 bi (15 dias × R$ 74 mi de custo por dia) e custa R$ 60 mi por ano em mais preparações de máquina e fretes (estimativa).',
+   relogios:'Itens críticos estimados para uma fabricante de motores e equipamentos. Dias e receita por dia são hipóteses; a margem de 35% acompanha a margem bruta da empresa.',
+   protecao:'Proteção para a fábrica principal: manter capacidade espelho em outra unidade do grupo. O custo de R$ 40 mi por ano é uma estimativa da ociosidade mantida.',
+   bancos:'A WEG tem caixa líquido (dado). O limite de 3× é só uma referência de mercado.',
+   mapa:'Custo do dinheiro estimado com a Selic perto de 15%: fornecedores a 19% na média; clientes, indústrias e distribuidores, a 17%.',
+   prazo:'Cenário: a empresa alonga em 20 dias o prazo de todos os grupos. Divisão das compras e taxas estimadas.',
+   divida:'Sem saldo conhecido em programa com banco. O prazo usual de 45 dias para a indústria é uma referência; a WEG paga em cerca de 38 dias.',
+   compras:'Categoria: cobre e aço, cerca de R$ 8 bi por ano (estimativa, perto de 30% do custo das vendas). Alavancas são hipóteses de uma negociação típica.'}},
+ rd:{
+  formas:{ciclo:30,transito:12,seg:45,antec:15,obs:10},
+  dec:{nome:'Enxugar o sortimento das lojas em 10 dias de estoque',lib:857,inv:0,lucro:-200,anos:0},
+  itens:[{nome:'Centro de distribuição principal',rec:30,sob:10,rd:25,mc:30},{nome:'Laboratório líder de genéricos',rec:60,sob:25,rd:5,mc:30},{nome:'Sistema de vendas e autorizações',rec:2,sob:0,rd:60,mc:30}],
+  prot:{item:0,nome:'Contrato de CD de contingência com operador logístico',tipo:'adia',custo:8,inv:0,dias:15,fBaixa:30,fAlta:7},
+  fin:{limite:3},sup:{taxa:17},elos:{cli:16},prog:16,
+  grupos:[{nome:'Laboratórios multinacionais',share:60,taxa:16,dias:20,banco:false},{nome:'Distribuidores e laboratórios médios',share:25,taxa:20,dias:20,banco:true},{nome:'Pequenos: higiene e beleza regional',share:15,taxa:28,dias:20,banco:true}],
+  sacado:{setor:75},
+  cat:{nome:'Genéricos de um laboratório',spend:2500,direto:true,quad:'Alavancagem',saving:3,dpo:15,precoPrazo:0.5,estoque:5,custoProt:2,prejParada:52},
+  base:{tempo:'A RD não divulga a divisão. O cenário supõe que o maior bloco é segurança: a promessa de ter o medicamento na prateleira de milhares de lojas. A antecipação vem da compra antes do reajuste anual de preços de medicamentos; o obsoleto, de produtos que vencem.',
+   regua:'Decisão hipotética: enxugar o sortimento para reduzir 10 dias de estoque. Libera cerca de R$ 860 mi, mas o cenário supõe R$ 200 mi por ano de lucro perdido em vendas que deixam de acontecer.',
+   relogios:'Itens críticos estimados para uma rede de farmácias. Dias e receita por dia são hipóteses; a margem de contribuição de 30% acompanha a margem bruta da empresa.',
+   protecao:'Proteção para o CD principal: contrato de contingência com um operador logístico. Custo estimado de R$ 8 mi por ano.',
+   bancos:'Dívida líquida e EBITDA são dados do release. O limite de 3× é uma hipótese: confiram o limite das escrituras de debêntures.',
+   mapa:'Custo do dinheiro estimado com a Selic perto de 15%: fornecedores a 17% na média; clientes a 16%, o custo de antecipar recebíveis de cartão.',
+   prazo:'Cenário: a empresa alonga em 20 dias o prazo de todos os grupos. Divisão das compras e taxas estimadas.',
+   divida:'Sem saldo conhecido em programa com banco. O prazo usual de 75 dias para o varejo farmacêutico é uma referência; a RD paga em cerca de 81 dias.',
+   compras:'Categoria: genéricos de um laboratório, cerca de R$ 2,5 bi por ano (estimativa). Alavancas são hipóteses: mais desconto em troca de comprar antes do reajuste.'}},
+ assai:{
+  formas:{ciclo:12,transito:4,seg:15,antec:8,obs:4},
+  dec:{nome:'Alongar 10 dias o prazo de fornecedores pelo convênio',lib:1760,inv:0,lucro:-150,anos:0},
+  itens:[{nome:'Um centro de distribuição regional',rec:20,sob:5,rd:30,mc:15},{nome:'Fornecedor líder de proteínas',rec:30,sob:5,rd:10,mc:15},{nome:'Sistema de caixa e pagamentos',rec:2,sob:0,rd:150,mc:15}],
+  prot:{item:0,nome:'Abastecimento cruzado entre CDs regionais',tipo:'adia',custo:6,inv:0,dias:10,fBaixa:30,fAlta:7},
+  fin:{limite:3},sup:{taxa:20},elos:{cli:16},prog:16,
+  grupos:[{nome:'Grandes indústrias de alimentos',share:55,taxa:16,dias:15,banco:false},{nome:'Fornecedores médios',share:30,taxa:22,dias:15,banco:true},{nome:'Pequenos fornecedores regionais',share:15,taxa:30,dias:15,banco:true}],
+  sacado:{setor:60},
+  cat:{nome:'Proteínas',spend:6000,direto:true,quad:'Estratégico',saving:1.5,dpo:10,precoPrazo:0.6,estoque:0,custoProt:3,prejParada:37},
+  base:{tempo:'O Assaí não divulga a divisão. Atacarejo gira rápido: o cenário supõe pouca espera em cada forma, com segurança e ciclo como as maiores.',
+   regua:'Decisão hipotética: alongar 10 dias o prazo pelo convênio com bancos. Libera cerca de R$ 1,8 bi uma vez; o cenário supõe R$ 150 mi por ano de repasse no preço pelos fornecedores.',
+   relogios:'Itens críticos estimados para uma rede de atacarejo. Dias e receita por dia são hipóteses; a margem de contribuição de 15% acompanha a margem bruta da empresa.',
+   protecao:'Proteção para um CD regional: abastecimento cruzado a partir de outros CDs. Custo estimado de R$ 6 mi por ano.',
+   bancos:'Dívida líquida e EBITDA são dados do release (alavancagem de 2,56×). O limite de 3× é uma hipótese: confiram o limite nas escrituras de debêntures.',
+   mapa:'Custo do dinheiro estimado com a Selic perto de 15%: fornecedores a 20% na média; clientes a 16%, o custo de antecipar recebíveis de cartão.',
+   prazo:'Cenário: a empresa alonga em 15 dias o prazo de todos os grupos. Divisão das compras e taxas estimadas.',
+   divida:'O saldo em convênio com bancos (R$ 990 mi) é dado do balanço. O prazo usual de 60 dias é uma referência para o varejo alimentar.',
+   compras:'Categoria: proteínas, cerca de R$ 6 bi por ano (estimativa, perto de 10% do custo das vendas). Alavancas são hipóteses de uma negociação típica.'}},
+ mrv:{
+  formas:{ciclo:150,transito:0,seg:0,antec:240,obs:31},
+  dec:{nome:'Vender parte do banco de terrenos',lib:1000,inv:0,lucro:-40,anos:0},
+  itens:[{nome:'Repasses do financiamento habitacional',rec:90,sob:30,rd:15,mc:30},{nome:'Fornecedor regional de cimento e aço',rec:30,sob:15,rd:5,mc:30}],
+  prot:{item:0,nome:'Linha bancária de contingência para manter as obras',tipo:'compensa',custo:30,inv:0,dias:40,fBaixa:30,fAlta:7},
+  fin:{limite:3},sup:{taxa:22},elos:{cli:22},prog:16,
+  grupos:[{nome:'Grandes: cimento e aço',share:40,taxa:17,dias:30,banco:false},{nome:'Empreiteiros e serviços',share:40,taxa:26,dias:30,banco:true},{nome:'Vendedores de terrenos',share:20,taxa:20,dias:60,banco:false}],
+  sacado:{setor:90},
+  cat:{nome:'Cimento e aço',spend:1500,direto:true,quad:'Alavancagem',saving:2,dpo:30,precoPrazo:1.2,estoque:0,custoProt:5,prejParada:22},
+  base:{tempo:'Em incorporação, o estoque é terreno e obra. O cenário supõe que a maior espera é antecipação: o banco de terrenos, comprado anos antes do lançamento. Ciclo é a obra em andamento; obsoleto, as unidades prontas ainda não vendidas.',
+   regua:'Decisão hipotética: vender parte do banco de terrenos. Libera R$ 1 bi uma vez; o cenário supõe R$ 40 mi por ano de margem futura que deixa de existir.',
+   relogios:'Itens críticos estimados para uma incorporadora. O principal é o repasse do financiamento habitacional: sem ele, a obra para de receber. Dias e receita por dia são hipóteses.',
+   protecao:'Proteção para os repasses: uma linha bancária de contingência, que compensa a falta de caixa. Custo estimado de R$ 30 mi por ano.',
+   bancos:'EBITDA e dívida líquida foram calculados a partir das demonstrações. O limite de 3× é só uma referência: os contratos de incorporadoras costumam medir a dívida contra o patrimônio, e não contra o EBITDA.',
+   mapa:'Custo do dinheiro estimado com a Selic perto de 15%: fornecedores e empreiteiros a 22% na média; clientes, que pagam parte do imóvel parcelado à própria empresa, a 22%.',
+   prazo:'Cenário: a empresa alonga 30 dias o prazo de cimento, aço e empreiteiros, e 60 dias o de terrenos. Divisão das compras e taxas estimadas.',
+   divida:'Sem saldo conhecido em programa com banco. A linha de fornecedores inclui R$ 3,4 bi a pagar por terrenos (dado), um financiamento de longo prazo. O prazo usual de 90 dias é uma referência.',
+   compras:'Categoria: cimento e aço, cerca de R$ 1,5 bi por ano (estimativa, perto de 20% do custo das vendas). Alavancas são hipóteses.'}}
+};
+const CENK={tempo:['formas'],regua:['dec'],relogios:['itens'],protecao:['prot'],bancos:['fin.limite'],mapa:['sup.taxa','elos.cli'],prazo:['prog','grupos'],divida:['sacado.setor'],compras:['compras']};
+function aplicaCen(n,ck,ks,force){const c=CEN[ck];if(!c)return;const cp=x=>JSON.parse(JSON.stringify(x));
+ const vaz=v=>v==null||v===''||(Array.isArray(v)?v.every(x=>!x||!Object.keys(x).length):typeof v==='object'?!Object.keys(v).length||(v.nome===''):false);
+ (ks||Object.keys(CENK)).forEach(k=>CENK[k].forEach(p=>{
+  if(p==='formas'){if(force||vaz(n.formas))n.formas=cp(c.formas)}
+  else if(p==='dec'){if(force||!n.dec||!n.dec.nome)n.dec=cp(c.dec)}
+  else if(p==='itens'){if(force||vaz(n.itens))n.itens=cp(c.itens).concat([{}])}
+  else if(p==='prot'){if(force||!n.prot||!n.prot.nome)n.prot=cp(c.prot)}
+  else if(p==='grupos'){if(force||vaz(n.grupos))n.grupos=cp(c.grupos)}
+  else if(p==='compras'){if(force||!n.compras||!n.compras.cats||!n.compras.cats.some(x=>x&&x.spend))n.compras={i:0,cats:[cp(c.cat)]}}
+  else if(p==='prog'){if(force||n.prog==null)n.prog=c.prog}
+  else{const [a,b]=p.split('.');n[a]=n[a]||{};if(force||n[a][b]==null||n[a][b]==='')n[a][b]=c[a][b]}}))}
+function cenBox(k){const ck=S.real&&S.real.k,c=ck&&CEN[ck];if(!c||!CENK[k]||!c.base[k])return '';
+ return `<section class="card cen"><h3>Cenário de referência · ${esc(REAIS[ck].nome)}</h3><p>${c.base[k]}</p><p class="note">A empresa não divulga esses dados. Os valores abaixo são estimativas da plataforma e já vêm preenchidos: leiam, interpretem e, se quiserem, mudem para testar "e se?".</p><div class="row"><button data-cen="${k}">Restaurar o cenário</button></div></section>`}
+if(S.real&&S.real.k&&CEN[S.real.k]){aplicaCen(S,S.real.k,null,false)}
+function carregaReal(k){const r=REAIS[k],n=JSON.parse(JSON.stringify(VAZIO));n.nome=r.nome;n.cur=Object.assign({},r.cur);n.prev=Object.assign({},r.prev);n.fin=Object.assign({},r.fin);if(r.sacado)n.sacado=Object.assign({},r.sacado);n.real={k,nome:r.nome,fonte:r.fonte,url:r.url,notas:r.notas};aplicaCen(n,k,null,true);n.modo=S.modo;S=n;save()}
 app.addEventListener('change',e=>{const t=e.target;
  if(t.id==='rx-file'){if(t.files&&t.files[0])leArquivo(t.files[0]);return}
  if(t.dataset.rx){const k=t.dataset.rx;RX[k]=k==='unit'?+t.value:t.value;if(k!=='txt'&&k!=='nome'&&RX.prev){RX.prev=leLinhas(RX.txt);render(true)}return}
- if(t.dataset.k){let v=parse(t.value);if((t.dataset.k==='wacc'||t.dataset.k==='imp')&&(v==null||v<=0||v>=100))v=t.dataset.k==='wacc'?12:34;setp(S,t.dataset.k,v);touch();render(true)}
- else if(t.dataset.s){setp(S,t.dataset.s,t.value);touch();render(true)}
+ if(t.dataset.k){let v=parse(t.value);if((t.dataset.k==='wacc'||t.dataset.k==='imp')&&(v==null||v<=0||v>=100))v=t.dataset.k==='wacc'?12:34;setp(S,t.dataset.k,v);touch(t.dataset.k);render(true)}
+ else if(t.dataset.s){setp(S,t.dataset.s,t.value);touch(t.dataset.s);render(true)}
  else if(t.dataset.sel){const nv=t.dataset.bool?t.value==='1':(t.value!==''&&!isNaN(+t.value)?+t.value:t.value);setp(S,t.dataset.sel,nv);if(t.dataset.sel==='dec.anos')delete S.guess.regua;if(t.dataset.gk)delete S.guess[t.dataset.gk];save();render(true)}
- else if(t.dataset.ck){setp(S,t.dataset.ck,t.checked);touch();render(true)}
+ else if(t.dataset.ck){setp(S,t.dataset.ck,t.checked);touch(t.dataset.ck);render(true)}
  else if(t.dataset.pk){const i=+t.dataset.pk;S.painel=t.checked?[...new Set(S.painel.concat(i))]:S.painel.filter(x=>x!==i);if(S.painel.length>4){S.painel=S.painel.filter(x=>x!==i)}save();render(true)}
  else if(t.dataset.tf){S.tf.sel[t.dataset.tf]=t.checked;save();render(true)}
  else if(t.dataset.lente){S.tf=S.tf||{decisao:'',sel:{},hip:''};const e=escolhidas().filter(x=>x!==t.dataset.lente);if(t.checked)e.push(t.dataset.lente);S.tf.lentes=e;save();render(true)}
@@ -1301,6 +1409,7 @@ app.addEventListener('change',e=>{const t=e.target;
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.rx==='txt'||t.dataset.rx==='nome'){RX[t.dataset.rx]=t.value;return}if(t.dataset.r){setp(S,t.dataset.r,+t.value);save();render(true)}});
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.ex){abreConta(b.dataset.ex);return}
+ if(b.dataset.cen){if(S.real&&CEN[S.real.k]){aplicaCen(S,S.real.k,[b.dataset.cen],true);save();render()}return}
  if(b.dataset.coach){abreCoach(b.dataset.coach);return}
  if(b.dataset.rxreal){guardaLentes(()=>carregaReal(b.dataset.rxreal));save();RX.prev=null;RX.op=null;RX.msg='';render();window.scrollTo(0,0);return}
  if(b.dataset.act==='rxler'){if(RX.txt!==RX.opTxt)RX.op=null;RX.prev=leLinhas(RX.txt);if(RX.prev.empresa&&!RX.nome)RX.nome=RX.prev.empresa;RX.msg='';render();return}
