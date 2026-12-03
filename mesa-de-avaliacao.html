@@ -876,7 +876,7 @@ function textoLicoes(n,o){const ls=licoesSessao(n,o),sl=metaGrupo(n);let t=`${sl
  t+=`\nNo valuation, mexe em: ${sl.termo}\nPergunta para levar: ${sl.perg}\n`;return t}
 function vLicoes(n,o){const ls=licoesSessao(n,o),sl=metaGrupo(n),lm=S.modo!=='sessoes',prontas=ls.filter(x=>x.pronta),ac=prontas.filter(x=>x.alerta);
  let h=`<div class="eyebrow">${sl.rot} · ${sl.t}</div><h1>${lm?sl.q:'O que a Sessão '+n+' ensina sobre '+esc(S.nome||'esta empresa')}</h1>
- ${lm?(()=>{const pend=ls.find(x=>!x.pronta);return `<section class="card gold"><h3>O que vocês vão aprender</h3><p class="aprende">${LENTE_ESC[grupos()[n][0]]}</p><p class="note">Façam as análises abaixo, na ordem. Cada uma traz o conceito, pede um palpite, mostra a conta e entrega o insight para a empresa. A última etapa, opcional, é a visão executiva com o coach.</p><div class="row">${pend?`<button class="primary" data-go="${pend.k}">${prontas.length?'Continuar':'Começar'}: ${nome(pend.k)}</button>`:`<button class="primary" data-go="coach${n}">Fechar a lente: visão executiva</button>`}</div></section>`})():`<p class="lead">Cada lição vem acompanhada do que a conta mostrou nesta empresa.</p>`}${avisoReal()}
+ ${lm?(()=>{const pend=ls.find(x=>!x.pronta);return `<section class="card gold"><h3>O que vocês vão analisar</h3><p class="aprende">${LENTE_ESC[grupos()[n][0]]}</p><p class="note">Façam as análises abaixo, na ordem. Cada uma traz o conceito, pede um palpite, mostra a conta e entrega o insight para a empresa. A última etapa, opcional, é a visão executiva com o coach.</p><div class="row">${pend?`<button class="primary" data-go="${pend.k}">${prontas.length?'Continuar':'Começar'}: ${nome(pend.k)}</button>`:`<button class="primary" data-go="coach${n}">Fechar a lente: visão executiva</button>`}</div></section>`})():`<p class="lead">Cada lição vem acompanhada do que a conta mostrou nesta empresa.</p>`}${avisoReal()}
  <div class="kpis">${kpi('Lições geradas',prontas.length+' de '+ls.length)}${kpi('Com alerta',String(ac.length))}</div>`;
  ls.forEach((x,i)=>{h+=`<section class="card ${x.alerta?'alert':x.pronta?'gold':''}"><div class="row" style="justify-content:space-between"><h3 style="color:var(--gold)">Lição ${i+1} · ${nome(x.k)}</h3>${x.pronta?`<span class="chip ${x.alerta?'a':'o'}">${x.alerta?'Alerta':'Sem alerta'}</span>`:'<span class="chip n">Pendente</span>'}</div>
   <h2>${x.geral}</h2>${x.pronta?`<p><b>Nesta empresa.</b> ${x.texto}</p><p class="note"><b>No valuation.</b> ${L[x.k].ponte}</p>`:`<p class="note">Faça a análise para gerar a lição desta empresa.</p><div class="row"><button data-go="${x.k}">Fazer a análise ${nome(x.k)}</button></div>`}</section>`});
@@ -893,12 +893,12 @@ const NOME_F={raiox:'Raio X',guia:'Início',dados:'Dados e hipóteses',comparar:
 function nome(k){if(NOME_F[k])return NOME_F[k];if(/^coach/.test(k))return 'Visão executiva';if(/^licoes/.test(k))return S.modo==='sessoes'?'Lições da sessão':'Visão geral';return S.modo==='sessoes'?NOME[k]:(NOME_L[k]||NOME[k])}
 function grupos(){return S.modo==='sessoes'?SESS:LENTES}
 function gruposAn(){return grupos().filter(g=>g[2].some(k=>L[k]))}
-const LENTE_ESC={l1:'Você vai aprender a medir quanto capital a operação prende e se ele rende mais do que custa.',
- l2:'Você vai aprender a ler o capital de giro em dias de espera e a separar a melhora que vem da operação da que vem do prazo dos fornecedores.',
- l3:'Você vai aprender quem paga cada dia de espera da cadeia, quanto isso custa e quando a conta de fornecedores vira dívida.',
- l4:'Você vai aprender a medir a exposição a uma parada em dias e em reais, e a testar se a empresa aguenta o ano ruim.',
- l5:'Você vai aprender a separar o ganho de compras que se repete todo ano, o preço, do que entra uma vez, o prazo e o estoque.',
- l6:'Você vai aprender a pôr uma decisão de operações na régua do valor e a escolher o que o Conselho deveria acompanhar.'};
+const LENTE_ESC={l1:'Você vai analisar quanto capital a operação da empresa prende e se ele rende mais do que custa.',
+ l2:'Você vai analisar o capital de giro da empresa em dias de espera e separar a melhora que vem da operação da que vem do prazo dos fornecedores.',
+ l3:'Você vai analisar quem paga cada dia de espera da cadeia, quanto isso custa e se a conta de fornecedores esconde dívida.',
+ l4:'Você vai analisar a exposição da empresa a uma parada, em dias e em reais, e testar se ela aguenta o ano ruim.',
+ l5:'Você vai analisar o ganho de compras: o que se repete todo ano, o preço, e o que entra uma vez, o prazo e o estoque.',
+ l6:'Você vai analisar uma decisão de operações na régua do valor e definir o que o Conselho deveria acompanhar.'};
 const LENTE_DADO={l1:'Abre com o balanço da empresa.',l2:'Abre com o balanço; a divisão do estoque é estimada pelo grupo.',l3:'Abre com o balanço; o custo do dinheiro dos fornecedores é estimado pelo grupo.',l4:'Pede itens críticos da cadeia, estimados pelo grupo.',l5:'Pede dados de uma categoria de compra, estimados pelo grupo.',l6:'Pede uma decisão e os seus números, estimados pelo grupo.'};
 const ehLente=g=>/^l\d$/.test(g[0]);
 function escolhidas(){return ((S.tf&&S.tf.lentes)||[]).filter(k=>LENTE_ESC[k])}
@@ -1206,7 +1206,7 @@ function entradaRX(o){const p=RX.prev;
   <div class="row">${p.faltam.length?'':'<button class="primary" data-act="rxaplica">Usar estes dados</button>'}<button data-act="rxcancela">Descartar</button></div></section>`}
  return h}
 function vRaioX(o){let h=`<div class="eyebrow">Raio X</div><h1>${o.hasC?'O raio X de operações de '+esc(S.nome||'a empresa'):'O diagnóstico direto, com os dados que a empresa publica'}</h1>
- <p class="lead">Para quem quer o diagnóstico de uma vez. Com o balanço de um ou dois anos, o raio X percorre as seis lentes, aponta os sinais de alerta e lista o que perguntar à gestão. O percurso guiado continua disponível para quem quer aprender a fazer cada conta.</p>${avisoReal()||(o.hasC?'<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">Um sinal de alerta é o resultado mecânico da conta com os dados informados. Ele indica onde perguntar, e não uma conclusão sobre a empresa.</p>':'')}`;
+ <p class="lead">Para quem quer o diagnóstico de uma vez. Com o balanço de um ou dois anos, o raio X percorre as seis lentes, aponta os sinais de alerta e lista o que perguntar à gestão. O percurso guiado continua disponível para quem quer fazer cada conta.</p>${avisoReal()||(o.hasC?'<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">Um sinal de alerta é o resultado mecânico da conta com os dados informados. Ele indica onde perguntar, e não uma conclusão sobre a empresa.</p>':'')}`;
  h+=entradaRX(o);
  if(!o.hasC)return h+rodape('raiox');
  const R=leiturasRX(o),tot=R.reduce((a,r)=>a+r.itens.length,0),al=R.reduce((a,r)=>a+r.itens.filter(i=>i.a).length,0);
