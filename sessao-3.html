@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
+<script>try{if(localStorage.getItem('vitta-tema')==='dark')document.documentElement.removeAttribute('data-theme')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
@@ -8,7 +9,10 @@
 <style>
 :root{--bg:#0B1220;--bg2:#121C30;--bg3:#1A2742;--fg:#F5F2EA;--mut:#BFC8D6;--line:#2E3D5C;
  --amb:#FFCF5A;--blu:#6EC6FF;--cor:#FF9E7A;--grn:#7CE0A6;--red:#FF7A7A;
- --ui:"IBM Plex Sans","Segoe UI",Helvetica,Arial,sans-serif;--ser:"Source Serif 4",Georgia,"Times New Roman",serif}
+ --ui:"IBM Plex Sans","Segoe UI",Helvetica,Arial,sans-serif;--ser:"Source Serif 4",Georgia,"Times New Roman",serif;
+ --on:#111;--com:#161f33;--sel:#3a2f12;--ev:#4a2a1a;--cv:#5a1e1e}
+:root[data-theme="light"]{--bg:#F6F3EC;--bg2:#FFFFFF;--bg3:#EFEAE0;--fg:#14213D;--mut:#454F5F;--line:#CBC2B0;
+ --amb:#8A5A00;--blu:#0B5C99;--cor:#B4441E;--grn:#1E7A46;--red:#B42318;--on:#FFFFFF;--com:#F1F6FB;--sel:#F4E6C6;--ev:#F7E2D6;--cv:#F6D5D2}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.45 var(--ui)}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 24px 10px}
@@ -17,7 +21,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 h1{font:600 23px/1.15 var(--ser);margin:2px 0 0}
 .steps{display:flex;gap:6px;flex-wrap:wrap}
 .steps span{font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--bg3);color:var(--mut);cursor:pointer}
-.steps span.cur{background:var(--amb);color:#111}.steps span.done{background:var(--grn);color:#111}
+.steps span.cur{background:var(--amb);color:var(--on)}.steps span.done{background:var(--grn);color:var(--on)}
 .tools{margin-top:6px;font-size:14px;color:var(--mut);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 main{max-width:1180px;margin:0 auto;padding:26px 24px 90px}
 .eq{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 20px;margin:0 0 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
@@ -46,9 +50,9 @@ input[type=text],textarea{width:100%;background:var(--bg3);color:var(--fg);borde
 textarea{min-height:150px;font:italic 20px/1.45 var(--ser)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 .chip{background:var(--bg3);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:8px 16px;font:600 16px var(--ui);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--amb);color:#111;border-color:var(--amb)}
+.chip[aria-pressed=true]{background:var(--amb);color:var(--on);border-color:var(--amb)}
 .chip:disabled{opacity:.45;cursor:default}
-.btn{background:var(--amb);color:#111;border:0;border-radius:8px;padding:12px 20px;font:700 17px var(--ui);cursor:pointer}
+.btn{background:var(--amb);color:var(--on);border:0;border-radius:8px;padding:12px 20px;font:700 17px var(--ui);cursor:pointer}
 .btn.sec{background:transparent;color:var(--fg);border:1px solid var(--mut)}
 .btn:disabled{opacity:.4;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;justify-content:space-between}
@@ -58,10 +62,12 @@ textarea{min-height:150px;font:italic 20px/1.45 var(--ser)}
 .kpi .l{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .kpi .v{font:600 30px/1.1 var(--ser);margin-top:4px;font-variant-numeric:tabular-nums}
 .v.amb{color:var(--amb)}.v.cor{color:var(--cor)}.v.grn{color:var(--grn)}.v.red{color:var(--red)}
-.com{background:#161f33;border:1px solid var(--line);border-left:5px solid var(--blu);border-radius:10px;padding:16px 20px;margin:16px 0}
+.com{background:var(--com);border:1px solid var(--line);border-left:5px solid var(--blu);border-radius:10px;padding:16px 20px;margin:16px 0}
 .com h4{margin:0 0 8px;font:700 13px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--blu)}
 .com p{font:18px/1.55 var(--ser);margin:0 0 10px}.com p:last-child{margin:0}
 .com b{color:var(--amb)}
+details.pista{border-left:3px solid var(--amb);background:var(--bg3);border-radius:0 8px 8px 0;padding:8px 14px;margin:-6px 0 18px}details.pista summary{cursor:pointer;font:600 15px var(--ui);color:var(--amb)}details.pista .b{font:17px/1.5 var(--ser);margin-top:8px}
+.ponte{border:2px solid var(--amb)}.ponte .pt{font:19px/1.5 var(--ser);margin:0}.ponte b{color:var(--amb)}
 details.con{background:var(--bg3);border-radius:10px;padding:12px 16px;margin:10px 0 0}
 details.con summary{cursor:pointer;font:700 13px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--amb)}
 details.con .b{font:17px/1.5 var(--ser);margin-top:8px}details.con .b p{margin:0 0 8px}
@@ -71,11 +77,11 @@ details.con .b{font:17px/1.5 var(--ser);margin-top:8px}details.con .b p{margin:0
 .opt input{width:22px;height:22px;margin-top:3px;accent-color:var(--amb)}
 .dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .dec button{background:var(--bg3);border:2px solid var(--line);color:var(--fg);border-radius:10px;padding:14px;font:600 17px var(--ui);cursor:pointer}
-.dec button[aria-pressed=true]{border-color:var(--amb);background:#3a2f12}
+.dec button[aria-pressed=true]{border-color:var(--amb);background:var(--sel)}
 .years{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0}
 .yr{background:var(--bg3);border-radius:8px;padding:8px 4px;text-align:center;font-size:13px}
 .yr b{display:block;font:600 21px var(--ser)}
-.yr.ev{background:#4a2a1a}.yr.cov{background:#5a1e1e;outline:2px solid var(--red)}
+.yr.ev{background:var(--ev)}.yr.cov{background:var(--cv);outline:2px solid var(--red)}
 .code{font:700 38px/1 var(--ui);letter-spacing:.1em;color:var(--amb);background:var(--bg3);padding:16px 22px;border-radius:10px;display:inline-block}
 .cmp th:first-child{width:200px}
 .formula{font:italic 17px var(--ser);color:var(--mut);margin:4px 0 10px}
@@ -85,7 +91,7 @@ details.con .b{font:17px/1.5 var(--ser);margin-top:8px}details.con .b p{margin:0
 <body>
 <header>
  <div class="hrow"><div><div class="kick">Operações, Risco e Capital · Sessão 3 · Quem financia a cadeia</div><h1>Vitta Cosméticos: quem paga a fila</h1></div><div class="steps" id="steps"></div></div>
- <div class="tools"><label style="cursor:pointer"><input type="checkbox" id="livre" style="accent-color:var(--amb)"> Navegação livre (uso do professor)</label><span class="note">Números do caso (Exhibits 1 a 4). As decisões do grupo ficam registradas apenas neste navegador.</span><button id="zerar" class="chip" style="font-size:13px;padding:4px 12px">Recomeçar</button></div>
+ <div class="tools"><label style="cursor:pointer"><input type="checkbox" id="livre" style="accent-color:var(--amb)"> Navegação livre (uso do professor)</label><span class="note">Números do caso (Exhibits 1 a 4). As decisões do grupo ficam registradas apenas neste navegador.</span><button id="zerar" class="chip" style="font-size:13px;padding:4px 12px">Recomeçar</button><button id="tema" class="chip" style="font-size:13px;padding:4px 12px"></button></div>
 </header>
 <main id="main"></main>
 
@@ -126,7 +132,7 @@ const repasse=()=>(S.q2.rep??50)/100;
 const calc=(t)=>el('span',{class:'calc'},t);
 const chip=(t,on,fn,dis)=>{const b=el('button',{class:'chip','aria-pressed':String(!!on),onclick:fn});b.append(t);if(dis)b.disabled=true;return b};
 const kpi=(l,v,c)=>el('div',{class:'kpi'},el('div',{class:'l'},l),el('div',{class:'v '+(c||'')},v));
-const com=(...ps)=>el('div',{class:'com'},el('h4',{},'Comentário'),...ps.map(p=>H('<p>'+p+'</p>').firstChild));
+const com=(...ps)=>el('div',{class:'com'},el('h4',{},'Resposta de referência'),...ps.map(p=>H('<p>'+p+'</p>').firstChild));
 const jn=(t,html)=>el('details',{class:'con'},el('summary',{},t),H(`<div class="b">${html}</div>`));
 const txt=s=>H(`<div style="font:17px/1.55 var(--ser)">${s}</div>`);
 const tr=(...c)=>el('tr',{},...c);const td=(x,cl)=>el('td',cl?{class:cl}:{},x);const th=(x,cl)=>el('th',cl?{class:cl}:{},x);
@@ -135,6 +141,21 @@ function eq(active,text){const t=(k,s)=>el('span',{class:active.includes(k)?'on-
  return el('div',{class:'eq'},el('div',{class:'f'},el('span',{},'Valor do acionista ='),fr('₁',''),' + ',fr('₂','²'),' + … ',t('div','− dívida')),el('div',{class:'t'},text))}
 const dec=(opts,cur,ok,set)=>el('div',{class:'dec'},...opts.map(([t,v])=>el('button',{'aria-pressed':String(cur===v),onclick:()=>{if(!ok){set(v);rr()}}},t)));
 const conf=(ok,can,fn)=>el('div',{class:'row'},el('span',{class:'note'},ok?'Decisão registrada.':'Escolha e confirme.'),chip(ok?'Confirmada':'Confirmar decisão',ok,fn,ok||!can));
+
+const pista=t=>el('details',{class:'pista'},el('summary',{},'Pista para discutir'),H(`<div class="b">${t}</div>`));
+const ponte=t=>el('div',{class:'card ponte'},el('h3',{},'A ponte entre operações e finanças'),H(`<p class="pt">${t}</p>`));
+const PISTA={
+ 1:'Somem os dois lados do prazo. O capital de giro da Vitta cai R$ 90 mi. O que acontece com as contas a receber dos fornecedores? Alguma mercadoria passa a circular mais depressa, ou algum cliente paga antes?',
+ 2:'O Passo B mostra o custo novo dos fornecedores: R$ 14,1 mi por ano. Cada real que voltar no preço se repete todo ano e vale R$ 5,5 pela régua. Antes de escolher, releiam no Exhibit 2 quem já avisou que vai tratar do prazo na tabela de preços.',
+ 3:'Olhem o saldo da cadeia grupo a grupo: só cria valor alongar o prazo de quem tem dinheiro mais barato que os 12% da Vitta. E lembrem da Sessão 2: quem é fonte única e ainda está com a janela de exposição aberta?',
+ 4:'Comparem a relação dívida ÷ EBITDA nas duas leituras com o limite de 2,5. Se a conclusão muda conforme a classificação, a decisão depende da contabilidade, e é exatamente isso que Helena quer saber antes de levar ao conselho.',
+ 5:'Um indicador por camada: processo, operação, finanças e quem financia. Teste o painel com uma pergunta: se o capital de giro melhorar no próximo trimestre, o conselho saberá se foi a operação ou o fornecedor?'};
+const PONTE={
+ 1:'<b>Operação:</b> nenhuma espera encurta; o estoque continua em 75 dias e as redes, em 90. <b>Dinheiro:</b> R$ 90 mi saem do balanço da Vitta e entram, real por real, no dos fornecedores. <b>Valor:</b> o fluxo de caixa da Vitta melhora uma vez, mas o capital da cadeia é o mesmo. A pergunta passa a ser quem o carrega mais barato.',
+ 2:'<b>Operação:</b> cada fornecedor passa a esperar 45 dias a mais. <b>Dinheiro:</b> R$ 90 mi liberados uma vez, contra R$ 14,1 mi por ano de custo novo para os fornecedores. <b>Valor:</b> o que voltar no preço é margem perdida todo ano, e cada real vale R$ 5,5 pela régua. Capital entra uma vez; margem sai para sempre.',
+ 3:'<b>Operação:</b> o prazo certo depende de quem espera e de quem é fonte única. <b>Dinheiro:</b> o banco a 11% barateia a espera de quem se financia a 16% ou 26%, e o caminho de Renata encurta a fila sem passar a conta a ninguém. <b>Valor:</b> o desenho cria valor quando a espera vai para o dinheiro mais barato e quando a fila encolhe de verdade.',
+ 4:'<b>Operação:</b> o prazo acima do usual do setor deixa de ser condição de compra e passa a ser financiamento. <b>Dinheiro:</b> a parcela paga ao banco é dívida na leitura conservadora. <b>Valor:</b> a dívida sai do valor do acionista real por real, e o limite de 2,5 com os bancos decide se a linha masculina cabe em 2027.',
+ 5:'O painel fecha a ponte da sessão: cada número financeiro que o conselho recebe precisa ser rastreável até a causa operacional, inclusive quem financia a cadeia. Sem essa linha, a melhora de capital de giro pode ser só dívida com outro nome.'};
 
 // ===================== QUADROS =====================
 const T=[];
@@ -181,7 +202,7 @@ T.push({t:'Quadro 1 · Ciclo de caixa',r(){
   c=com(...ps)}
  return el('div',{},eq(['fc'],'Quadro 1: o capital de giro é parte do fluxo de caixa. Quem o financia?'),
   el('h2',{},'Quadro 1. O ciclo de caixa: quem espera pelo dinheiro'),el('p',{class:'lead'},'O Exhibit 1 traz os saldos de dezembro de 2026. Este quadro os converte em dias, mostra quem financia cada etapa e o que a proposta de Marcos altera.'),
-  passoA,passoB,d1,c,nav(S.q1.ok))}});
+  passoA,passoB,d1,S.q1.ok?null:pista(PISTA[1]),c,S.q1.ok?ponte(PONTE[1]):null,nav(S.q1.ok))}});
 
 // ---------- 2 ----------
 T.push({t:'Quadro 2 · Prazo é empréstimo',r(){
@@ -223,7 +244,7 @@ T.push({t:'Quadro 2 · Prazo é empréstimo',r(){
   c=com(...ps)}
  return el('div',{},eq(['fc'],'Quadro 2: o capital de giro melhora o fluxo de caixa uma vez; a margem perdida o reduz todos os anos.'),
   el('h2',{},'Quadro 2. Prazo é empréstimo'),el('p',{class:'lead'},'Este quadro calcula quanto capital o alongamento transfere a cada grupo de fornecedores, quanto isso custa a quem passa a esperar e o que a régua diz da troca.'),
-  passoA,passoB,passoC,d2,c,nav(S.q2.ok))}});
+  passoA,passoB,passoC,d2,S.q2.ok?null:pista(PISTA[2]),c,S.q2.ok?ponte(PONTE[2]):null,nav(S.q2.ok))}});
 
 // ---------- 3 ----------
 T.push({t:'Quadro 3 · O programa',r(){
@@ -275,7 +296,7 @@ T.push({t:'Quadro 3 · O programa',r(){
   c=com(...ps)}
  return el('div',{},eq(['fc'],'Quadro 3: trocar o financiador muda o custo de carregar o capital; encurtar a fila reduz o capital.'),
   el('h2',{},'Quadro 3. Trocar o financiador ou encurtar a fila'),el('p',{class:'lead'},'O Exhibit 3 traz o programa do banco e os três caminhos. Este quadro permite desenhar o programa por grupo de fornecedores e compará-lo com a contraproposta de Renata.'),
-  passoA,passoB,res,d3,c,nav(Q.ok))}});
+  passoA,passoB,res,d3,Q.ok?null:pista(PISTA[3]),c,Q.ok?ponte(PONTE[3]):null,nav(Q.ok))}});
 
 // ---------- 4 ----------
 T.push({t:'Quadro 4 · Fornecedor ou dívida',r(){
@@ -316,7 +337,7 @@ T.push({t:'Quadro 4 · Fornecedor ou dívida',r(){
   c=com(...ps)}
  return el('div',{},eq(['div'],'Quadro 4: o que se subtrai do valor da operação. R$ 1 de dívida vale R$ 1 a menos para o acionista.'),
   el('h2',{},'Quadro 4. Fornecedor ou dívida'),el('p',{class:'lead'},'O Exhibit 4 traz os dados financeiros, o compromisso com os bancos e a nota da auditoria. Este quadro calcula a dívida ao fim de 2027 com o desenho do grupo, nas leituras possíveis da operação.'),
-  passoA,passoB,d4,c,nav(S.q4.ok))}});
+  passoA,passoB,d4,S.q4.ok?null:pista(PISTA[4]),c,S.q4.ok?ponte(PONTE[4]):null,nav(S.q4.ok))}});
 
 // ---------- 5 ----------
 const IND=[
@@ -365,7 +386,7 @@ T.push({t:'Quadro 5 · Painel e recomendação',r(){
  }
  return el('div',{},eq(['fc','i','div'],'Quadro 5: o painel mantém sob observação as premissas do fluxo de caixa, do capital e da dívida.'),
   el('h2',{},'Quadro 5. O painel do conselho e a recomendação'),el('p',{class:'lead'},'Helena pediu que a proposta viesse acompanhada do que o conselho passaria a acompanhar. Este quadro monta o painel e, com as decisões dos quadros anteriores, a recomendação do comitê.'),
-  passoA,c,rec,fim,nav(false,true))}});
+  passoA,Q.ok?null:pista(PISTA[5]),c,Q.ok?ponte(PONTE[5]):null,rec,fim,nav(false,true))}});
 
 // ===================== NAVEGAÇÃO =====================
 function go(){save();window.scrollTo(0,0);rr()}
@@ -376,6 +397,7 @@ function rr(){save();
  const c=document.getElementById('livre');if(c)c.checked=!!S.livre;
 }
 document.getElementById('livre').onchange=e=>{S.livre=e.target.checked;rr()};
+(()=>{const t=document.getElementById('tema'),de=document.documentElement,rot=()=>{t.textContent=de.dataset.theme==='light'?'Fundo escuro':'Fundo claro'};rot();t.onclick=()=>{if(de.dataset.theme==='light'){de.removeAttribute('data-theme');LS.set('vitta-tema','dark')}else{de.setAttribute('data-theme','light');LS.set('vitta-tema','light')}rot()}})();
 document.getElementById('zerar').onclick=()=>{if(document.getElementById('zerar').dataset.c==='1'){S=JSON.parse(JSON.stringify(DEF));go()}else{document.getElementById('zerar').dataset.c='1';document.getElementById('zerar').textContent='Clique de novo para confirmar'}};
 rr();
 </script>
