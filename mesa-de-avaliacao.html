@@ -722,7 +722,7 @@ function posRender(v,o){
  if(L[v]&&feita(v,o))app.querySelectorAll(':scope>section.card').forEach(sc=>{const h=sc.querySelector(':scope>h3');if(!h)return;const t=h.textContent.trim();if(!DOBRA.test(t))return;
   const d=document.createElement('details');d.className=sc.className+' fold';const sm=document.createElement('summary');sm.textContent=t;d.appendChild(sm);h.remove();while(sc.firstChild)d.appendChild(sc.firstChild);sc.replaceWith(d)});
  const ro=!!(L[v]&&S.real&&CEN[S.real.k]&&!EDITA);app.classList.toggle('ro',ro);
- const ins=[...app.querySelectorAll('input[type=text][data-k],input[type=text][data-s],input[type=checkbox][data-ck],select[data-sel]')];
+ const ins=[...app.querySelectorAll('input[type=text][data-grow]:not([data-livre]),input[type=text][data-k],input[type=text][data-s],input[type=checkbox][data-ck],select[data-sel]')];
  if(ro)ins.forEach(x=>{if(x.tagName==='INPUT'&&x.type==='text')x.readOnly=true;else x.disabled=true});
  const eb=app.querySelector('[data-act=edita]');
  if(eb&&!ins.length){const r=eb.closest('.row');if(r)r.innerHTML='<span class="note">As premissas desta análise aparecem depois da decisão do grupo; lá elas podem ser ajustadas.</span>'}
@@ -872,19 +872,23 @@ function vRegua(o){const d=S.dec,g=S.guess.regua;let h=cabeca('regua');
 
 function vCresc(o){if(!o.hasC||!o.hasP)return cabeca('crescimento')+falta()+rodape('crescimento');
  const g=S.guess.crescimento;let h=cabeca('crescimento');
- h+=`<section class="card"><h3>O crescimento a medir · R$ milhões</h3><p class="note">Os campos partem da diferença entre os dois anos informados. Troque pelos números de um plano de expansão, se quiser.</p>
- <div class="grid"><label class="f" for="i-gcap">Capital novo exigido<input type="text" inputmode="decimal" id="i-gcap" data-grow="cap" value="${val(Math.round(o.dc*10)/10)}"></label>
- <label class="f" for="i-gluc">Lucro operacional novo por ano<input type="text" inputmode="decimal" id="i-gluc" data-grow="lucro" value="${val(Math.round(o.dl*10)/10)}"></label></div>
+ const pl=!!(S.real&&CEN[S.real.k]&&CEN[S.real.k].grow),dcA=o.hasC&&o.hasP?o.c.cap-o.p.cap:NaN,dlA=o.hasC&&o.hasP?S.cur.ebit-S.prev.ebit:NaN,semAnos=!(dcA>o.c.cap*0.01);
+ const campos=`<div class="grid"><label class="f" for="i-gcap">Capital novo exigido<input type="text" inputmode="decimal" id="i-gcap" data-grow="cap" ${pl?'':'data-livre="1"'} value="${S.grow.cap!=null||!semAnos?val(Math.round(o.dc*10)/10):''}" placeholder="Ex.: 1000"></label>
+ <label class="f" for="i-gluc">Lucro operacional novo por ano<input type="text" inputmode="decimal" id="i-gluc" data-grow="lucro" ${pl?'':'data-livre="1"'} value="${S.grow.lucro!=null||!semAnos?val(Math.round(o.dl*10)/10):''}" placeholder="Ex.: 150"></label></div>`;
+ if(pl)h+=`<section class="card"><h3>O plano de expansão a medir · R$ milhões</h3>${campos}<p class="note">O lucro é antes do imposto. Entre os dois anos, o capital empregado variou ${sg(dcA,0)} e o lucro operacional, ${sg(dlA,0)}. Por isso a análise mede um plano de expansão, descrito no cenário de referência acima.</p></section>`;
+ else if(semAnos&&S.grow.cap==null){h+=`<section class="card"><h3>Entre os dois anos, não houve capital novo · R$ milhões</h3><div class="kpis">${kpi('Variação do capital empregado',sg(dcA,0))}${kpi('Variação do lucro operacional',sg(dlA,0))}</div><p>O capital empregado ${dcA<0?'diminuiu':'quase não mudou'}: não há capital novo para medir o retorno. ${dlA<0?'O lucro operacional caiu: a pergunta passa a ser o que aconteceu com a margem.':'O lucro subiu sem capital novo: vale perguntar de onde veio e se ele se repete.'}</p><details class="teo" style="background:var(--raise)"><summary>Medir um plano de expansão (opcional)</summary><p class="note">Informem o capital que um plano de expansão exige e o lucro operacional que ele traz por ano.</p>${campos}</details></section>`;
+  return h+perguntas('crescimento')+rodape('crescimento')}
+ else h+=`<section class="card"><h3>O crescimento a medir · R$ milhões</h3><p class="note">Os campos partem da diferença entre os dois anos informados. Troquem pelos números de um plano de expansão, se quiserem.</p>${campos}
  ${S.grow.cap!=null||S.grow.lucro!=null?'<div class="row"><button data-act="growreset">Voltar aos dois anos</button></div>':''}</section>`;
  if(!o.growOK)return h+rodape('crescimento');
  if(o.semCapNovo){h+=`<section class="card ok"><h3>Sem capital novo relevante</h3><p>O capital empregado variou ${sg(o.dc,1)} e o lucro operacional, ${sg(o.dl,1)}. Com uma variação de capital tão pequena, ou negativa, o retorno incremental não tem leitura. ${o.dl<0?'O lucro operacional caiu: a pergunta passa a ser o que aconteceu com a margem.':'Vale perguntar de onde veio a folga e se ela se repete.'}</p></section>`;return h+perguntas('crescimento')+rodape('crescimento')}
- h+=guess('crescimento',`O capital novo foi de ${mi(o.dc,1)} e trouxe ${mi(o.dl,1)} de lucro operacional por ano. Com imposto de ${nf(S.imp)}% e custo de capital de ${nf(S.wacc,1)}%, esse crescimento criou valor?`,[['sim','Sim: o capital novo rende mais do que custa'],['nao','Não: rende menos do que custa']]);
+ h+=guess('crescimento',`${pl?`O plano pede ${mi(o.dc,0)} de capital novo e traz ${mi(o.dl,0)}`:`O capital novo foi de ${mi(o.dc,1)} e trouxe ${mi(o.dl,1)}`} de lucro operacional por ano. Com imposto de ${nf(S.imp)}% e custo de capital de ${nf(S.wacc,1)}%, esse crescimento criou valor?`,[['sim','Sim: o capital novo rende mais do que custa'],['nao','Não: rende menos do que custa']]);
  if(!g)return h+rodape('crescimento');
  const cria=o.riAT>=o.w;
  h+=veredito((g==='sim')===cria,`O capital novo rende <b>${pc(o.riAT)}</b> depois do imposto, contra um custo de capital de ${pc(o.w)}.`);
  h+=`<section class="card"><h3>A conta</h3><p class="calc">Retorno incremental = ${nf(o.dl,1)} ÷ ${nf(o.dc,1)} = <b>${pc(o.ri)}</b> antes do imposto, <b>${pc(o.riAT)}</b> depois.</p>
- <div class="kpis">${kpi('Aluguel do capital novo',mi(o.aluguel,1)+'/ano',nf(o.dc,1)+' × '+pc(o.w))}${kpi('Lucro novo depois do imposto',mi(o.lucroAT,1)+'/ano')}${kpi(o.criado>=0?'Valor criado':'Valor destruído',mi(Math.abs(o.criado),1)+'/ano')}${isFinite(o.capPorVenda)&&o.dRec>0?kpi('Capital por real de venda nova','R$ '+nf(o.capPorVenda,2)):''}</div>
- <p class="note">ROCE médio: ${pc(o.p.roce)} antes, ${pc(o.c.roce)} agora. O retorno médio mistura o capital antigo com o novo.</p></section>`;
+ <div class="kpis">${kpi('Aluguel do capital novo',mi(o.aluguel,1)+'/ano',nf(o.dc,1)+' × '+pc(o.w))}${kpi('Lucro novo depois do imposto',mi(o.lucroAT,1)+'/ano')}${kpi(o.criado>=0?'Valor criado':'Valor destruído',mi(Math.abs(o.criado),1)+'/ano')}${!pl&&S.grow.cap==null&&isFinite(o.capPorVenda)&&o.dRec>0?kpi('Capital por real de venda nova','R$ '+nf(o.capPorVenda,2)):''}</div>
+ <p class="note">${pl?`O retorno médio da empresa é de ${pc(o.c.roce*(1-o.t))} depois do imposto. O retorno do capital novo é outro número, e é ele que a projeção de crescimento precisa usar.`:`ROCE médio: ${pc(o.p.roce)} antes, ${pc(o.c.roce)} agora. O retorno médio mistura o capital antigo com o novo.`}</p></section>`;
  let a=[];if(o.riAT<o.w)a.push(`Cada ano dessa expansão custa ${mi(o.aluguel,1)} de aluguel e traz ${mi(o.lucroAT,1)} de lucro depois do imposto. A empresa cresce, lucra e fica mais pobre.`);
  if(o.roceCai)a.push('O lucro subiu e o ROCE caiu de um ano para o outro.');
  h+=alerta(o.alert.crescimento,a.join(' '),'O capital novo rende mais do que custa. Vale conferir se a projeção mantém o mesmo capital por real de venda nova.');
@@ -1591,7 +1595,8 @@ const CEN={
   grupos:[{nome:'Multinacionais de embalagem',share:45,taxa:16,dias:30,banco:false},{nome:'Insumos agrícolas e fornecedores médios',share:35,taxa:22,dias:30,banco:true},{nome:'Pequenos: serviços e fretes',share:20,taxa:30,dias:30,banco:true}],
   sacado:{setor:210},
   cat:{nome:'Latas de alumínio',spend:6000,direto:true,quad:'Estratégico',saving:2,dpo:30,precoPrazo:1,estoque:-3,custoProt:25,prejParada:304},
-  base:{tempo:'A Ambev não divulga a divisão do estoque. O cenário supõe que o maior bloco é antecipação: o balanço é de dezembro, quando o estoque está montado para o verão e o carnaval. Ciclo vem dos lotes de produção e da compra de malte e latas; obsoleto é baixo, mas cerveja vence em poucos meses.',
+  grow:{cap:1000,lucro:150},
+  base:{crescimento:'Entre 2024 e 2025, o capital empregado da Ambev caiu R$ 3,6 bi: não houve capital novo para medir. A expansão a medir é a fábrica de vidro de Carambeí: R$ 1 bi investidos (dado) e uma economia que a empresa não divulga; o cenário supõe R$ 150 mi por ano de lucro operacional, antes do imposto.',tempo:'A Ambev não divulga a divisão do estoque. O cenário supõe que o maior bloco é antecipação: o balanço é de dezembro, quando o estoque está montado para o verão e o carnaval. Ciclo vem dos lotes de produção e da compra de malte e latas; obsoleto é baixo, mas cerveja vence em poucos meses.',
    regua:'A decisão é a fábrica de vidro de Carambeí: R$ 1 bi investidos (dado), contra uma economia anual que a empresa não divulga. O cenário supõe R$ 150 mi por ano antes do imposto, menos do que comprar garrafas de terceiros custaria.',
    relogios:'Itens críticos a partir dos fatores de risco do 20-F (poucos fornecedores de latas, vidro e PET). Os dias e a receita por dia são estimativas: latas são cerca de metade do mix, e a margem de contribuição de 45% segue a margem bruta da empresa.',
    protecao:'Proteção para o maior episódio, as latas: homologar um segundo fornecedor em cada fábrica. O custo de R$ 25 mi por ano é uma estimativa do preço a mais pago para manter a segunda fonte ativa.',
@@ -1645,7 +1650,8 @@ const CEN={
   grupos:[{nome:'Grandes indústrias de alimentos',share:55,taxa:16,dias:15,banco:false},{nome:'Fornecedores médios',share:30,taxa:22,dias:15,banco:true},{nome:'Pequenos fornecedores regionais',share:15,taxa:30,dias:15,banco:true}],
   sacado:{setor:60},
   cat:{nome:'Proteínas',spend:6000,direto:true,quad:'Estratégico',saving:1.5,dpo:10,precoPrazo:0.6,estoque:0,custoProt:3,prejParada:37},
-  base:{tempo:'O Assaí não divulga a divisão. Atacarejo gira rápido: o cenário supõe pouca espera em cada forma, com segurança e ciclo como as maiores.',
+  grow:{cap:9400,lucro:1140},
+  base:{crescimento:'Em 2025, o capital do Assaí quase não mudou (+R$ 23 mi) e o lucro operacional caiu: os dois anos não medem capital novo. A expansão a medir é a safra das 64 lojas convertidas de hipermercados: capital estimado em R$ 9,4 bi, e um lucro operacional de cerca de R$ 1,1 bi por ano quando maduras (estimativa da plataforma, a partir do retorno de perto de 8% depois do imposto).',tempo:'O Assaí não divulga a divisão. Atacarejo gira rápido: o cenário supõe pouca espera em cada forma, com segurança e ciclo como as maiores.',
    regua:'Decisão hipotética: alongar 10 dias o prazo pelo convênio com bancos. Libera cerca de R$ 1,8 bi uma vez; o cenário supõe R$ 150 mi por ano de repasse no preço pelos fornecedores.',
    relogios:'Itens críticos estimados para uma rede de atacarejo. Dias e receita por dia são hipóteses; a margem de contribuição de 15% acompanha a margem bruta da empresa.',
    protecao:'Proteção para um CD regional: abastecimento cruzado a partir de outros CDs. Custo estimado de R$ 6 mi por ano.',
@@ -1673,7 +1679,7 @@ const CEN={
    divida:'Sem saldo conhecido em programa com banco. A linha de fornecedores inclui R$ 3,4 bi a pagar por terrenos (dado), um financiamento de longo prazo. O prazo usual de 90 dias é uma referência.',
    compras:'Categoria: cimento e aço, cerca de R$ 1,5 bi por ano (estimativa, perto de 20% do custo das vendas). Alavancas são hipóteses.'}}
 };
-const CENK={tempo:['formas'],regua:['dec'],relogios:['itens'],protecao:['prot'],bancos:['fin.limite'],mapa:['sup.taxa','elos.cli'],prazo:['prog','grupos'],divida:['sacado.setor'],compras:['compras']};
+const CENK={crescimento:['grow.cap','grow.lucro'],tempo:['formas'],regua:['dec'],relogios:['itens'],protecao:['prot'],bancos:['fin.limite'],mapa:['sup.taxa','elos.cli'],prazo:['prog','grupos'],divida:['sacado.setor'],compras:['compras']};
 function aplicaCen(n,ck,ks,force){const c=CEN[ck];if(!c)return;const cp=x=>JSON.parse(JSON.stringify(x));
  const vaz=v=>v==null||v===''||(Array.isArray(v)?v.every(x=>!x||!Object.keys(x).length):typeof v==='object'?!Object.keys(v).length||(v.nome===''):false);
  (ks||Object.keys(CENK)).forEach(k=>CENK[k].forEach(p=>{
@@ -1684,7 +1690,7 @@ function aplicaCen(n,ck,ks,force){const c=CEN[ck];if(!c)return;const cp=x=>JSON.
   else if(p==='grupos'){if(force||vaz(n.grupos))n.grupos=cp(c.grupos)}
   else if(p==='compras'){if(force||!n.compras||!n.compras.cats||!n.compras.cats.some(x=>x&&x.spend))n.compras={i:0,cats:[cp(c.cat)]}}
   else if(p==='prog'){if(force||n.prog==null)n.prog=c.prog}
-  else{const [a,b]=p.split('.');n[a]=n[a]||{};if(force||n[a][b]==null||n[a][b]==='')n[a][b]=c[a][b]}}))}
+  else{const [a,b]=p.split('.');if(!c[a])return;n[a]=n[a]||{};if(force||n[a][b]==null||n[a][b]==='')n[a][b]=c[a][b]}}))}
 function cenBox(k){const ck=S.real&&S.real.k,c=ck&&CEN[ck];if(!c||!CENK[k]||!c.base[k])return '';
  return `<section class="card cen"><h3>Cenário de referência · ${esc(REAIS[ck].nome)}</h3><p>${c.base[k]}</p><p class="note">A empresa não divulga esses dados. Os valores são estimativas da plataforma e aparecem só para leitura: são premissas, não decisões do grupo.</p><div class="row"><button data-act="edita">${EDITA?'Voltar às premissas de referência':'Ajustar premissas (opcional)'}</button></div></section>`}
 if(S.real&&S.real.k&&CEN[S.real.k]){aplicaCen(S,S.real.k,null,false)}
