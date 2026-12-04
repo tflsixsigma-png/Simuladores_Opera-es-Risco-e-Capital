@@ -1568,26 +1568,23 @@ function cardLivro(){return `<section class="card"><div style="display:flex;gap:
 function botoesDossie(){return `<div class="row"><button class="primary" data-act="dossie">Baixar o dossiê para o coach</button><button data-act="dossiecopia">Copiar o texto</button><span class="note" id="dmsg" aria-live="polite"></span></div>`}
 function vGuia(o){const eo=!!S.real;
  let h=`<div class="eyebrow">Trabalho final · Operações, Risco e Capital</div><h1>O que a operação revela sobre o valor de uma empresa</h1>
- <p class="lead">A plataforma é a referência: os números de cinco empresas abertas, as seis lentes e a ponte entre Operações, Risco, Capital e Valuation. O trabalho acontece com o <b>coach</b>, o assessor do grupo com o DNA do seminário.</p>`;
+ <p class="lead">Três passos aqui, e depois todo o trabalho acontece no coach.</p>`;
  h+=`<section class="card ${eo?'ok':'gold'}"><h3 style="display:flex;align-items:center"><span class="passo-n">1</span>Escolham a empresa${eo?' · '+esc(S.nome):''}</h3>
- <div class="opts">${Object.entries(REAIS).map(([k,r])=>{const a=ano(r.cur);return `<button class="opt" data-real="${k}" aria-pressed="${!!(S.real&&S.real.k===k)}"><b>${r.nome}</b><br><span class="note">${r.setor} · ROCE de ${pc(a.roce)} · ${nf(a.dio)} dias de estoque</span></button>`}).join('')}</div>
- <div class="row">${eo?`<button class="primary" data-go="empresa">Ver a ficha de ${esc(S.nome)}</button>`:''}<button data-go="comparar">Comparar as cinco lado a lado</button></div>
- <p class="note">Querem usar outra empresa? Levem o balanço de dois anos direto ao coach.</p></section>`;
- h+=`<section class="card ${eo?'gold':''}"><h3 style="display:flex;align-items:center"><span class="passo-n${eo?'':' off'}">2</span>Levem a empresa ao coach</h3>
- <p>O dossiê reúne tudo o que a plataforma sabe da empresa: os números dos dois anos, os indicadores, os cenários de referência e a leitura de cada lente. Baixem e enviem ao coach com a frase: <i>"Somos o grupo [nome]. Vamos analisar a ${eo?esc(S.nome):'[empresa]'}. Conduza a sessão."</i></p>
- ${eo?botoesDossie():'<p class="note">Escolham a empresa para gerar o dossiê.</p>'}
+ <div class="opts">${Object.entries(REAIS).map(([k,r])=>{const a=ano(r.cur);return `<button class="opt" data-real="${k}" aria-pressed="${!!(S.real&&S.real.k===k)}"><b>${r.nome}</b><br><span class="note">${r.setor} · ROCE de ${pc(a.roce)} · ${nf(a.dio)} dias de estoque</span></button>`}).join('')}</div></section>`;
+ h+=`<section class="card ${eo?'gold':''}"><h3 style="display:flex;align-items:center"><span class="passo-n${eo?'':' off'}">2</span>Baixem o dossiê da empresa</h3>
+ ${eo?botoesDossie():'<p class="note">Escolham a empresa primeiro.</p>'}</section>`;
+ h+=`<section class="card"><h3 style="display:flex;align-items:center"><span class="passo-n${eo?'':' off'}">3</span>Abram o coach e enviem o dossiê</h3>
+ <p>Anexem o arquivo e escrevam: <i>"Somos o grupo [nome]. Vamos analisar a ${eo?esc(S.nome):'[empresa]'}. Conduza a sessão."</i></p>
+ <p>Daqui em diante, tudo acontece no coach: ele ajuda a escolher duas lentes, conduz a análise, uma decisão por vez, e monta a apresentação.</p>
  <p class="note">Ainda não instalaram o coach? <a href="#instalar">Instalar o coach</a>, em dois minutos.</p></section>`;
- h+=`<section class="card"><h3 style="display:flex;align-items:center"><span class="passo-n${eo?'':' off'}">3</span>Em sala: 60 minutos com o coach, depois a apresentação</h3>
- <div class="lin"><div><b>0 a 10 min · A empresa e as lentes</b><br><span class="note">Leiam a ficha da empresa. O coach ajuda a escolher duas lentes que se completam.</span></div></div>
- <div class="lin"><div><b>10 a 45 min · Duas lentes, uma decisão por vez</b><br><span class="note">O coach faz a pergunta, o grupo decide, a conta aparece e o coach cobra o trade-off: o que se ganha, o que se perde e quem paga.</span></div></div>
- <div class="lin"><div><b>45 a 60 min · A apresentação</b><br><span class="note">O coach monta a apresentação com a ponte entre operações e finanças. Se o grupo pedir, escreve também um relatório executivo.</span></div></div>
- <p class="note">Durante a conversa, consultem as lentes aqui na plataforma: cada uma traz a questão relevante, a conta com os números da empresa e a ponte com o valuation.</p></section>`;
- h+=`<section class="card"><h3>As seis lentes, para consulta</h3>${LENTES.filter(ehLente).map((g,i)=>`<div class="lin"><div><b>${g[1]}</b><br><span class="note">${LENTEINFO[i+1].q}</span></div><button data-go="lente${i+1}">Abrir</button></div>`).join('')}</section>`;
+ h+=`<details class="teo"><summary>Para consultar depois da aula</summary><p class="note">A ficha da empresa e as seis lentes, com a questão relevante, a conta, a ponte com o valuation e as perguntas à gestão.</p>
+ <div class="lin"><div><b>A empresa</b></div><button data-go="empresa">Abrir</button></div>
+ ${LENTES.filter(ehLente).map((g,i)=>`<div class="lin"><div><b>Lente ${g[1]}</b><br><span class="note">${LENTEINFO[i+1].q}</span></div><button data-go="lente${i+1}">Abrir</button></div>`).join('')}</details>`;
  h+=cardLivro();
  return h}
 function vEmpresa(o){if(!S.real)return `<div class="eyebrow">A empresa</div><h1>Escolham a empresa</h1><section class="card"><p>Escolham uma das cinco empresas no Início.</p><div class="row"><button class="primary" data-go="guia">Ir para o Início</button></div></section>`;
  const c=o.c,p=o.p,r=REAIS[S.real.k],rs=RESP[S.real.k]||{},fi=S.fin||{},dE=N(fi.ebitda)>0?N(fi.divida)/N(fi.ebitda):NaN;
- let h=`<div class="eyebrow">A empresa · ${esc(r.setor)}</div><h1>${esc(S.nome)}: a ficha para o coach</h1>${avisoReal()}
+ let h=`<div class="eyebrow">A empresa · ${esc(r.setor)}</div><h1>${esc(S.nome)}: a ficha da empresa</h1>${avisoReal()}
  <div class="kpis">${kpi('ROCE',pc(c.roce),'margem '+pc(c.margem)+' × giro '+nf(c.giro,2))}${kpi('Capital por real de receita','R$ '+nf(1/c.giro,2))}${kpi('Ciclo de caixa',nf(o.ciclo)+' dias','antes: '+nf(o.cicloP))}${kpi('Dívida líquida ÷ EBITDA',isFinite(dE)?nf(dE,2)+'×':'—',isFinite(N(fi.limite))&&N(fi.limite)>0?'limite: '+nf(N(fi.limite),2)+'×':'')}</div>`;
  h+=numeros('Os números · R$ milhões',['2024','2025'],[['Receita líquida',nf(S.prev.rec),nf(S.cur.rec)],['Custo das vendas',nf(S.prev.cmv),nf(S.cur.cmv)],['Lucro operacional',nf(S.prev.ebit),nf(S.cur.ebit)],['Estoque',nf(S.prev.est),nf(S.cur.est)],[ehVarejo()?'Recebíveis de cartão':'Contas a receber',nf(S.prev.cr),nf(S.cur.cr)],['Fornecedores',nf(S.prev.forn),nf(S.cur.forn)],['Ativo fixo',nf(S.prev.fixo),nf(S.cur.fixo)],['<b>Capital empregado</b>',nf(p.cap),nf(c.cap)]],'Capital empregado = estoque + contas a receber + ativo fixo − fornecedores.');
  h+=numeros('Em dias',['2024','2025'],[['Estoque (÷ custo das vendas por dia)',nf(p.dio),nf(c.dio)],['Recebimento (÷ receita por dia)',nf(p.dso),nf(c.dso)],['Fornecedor (÷ custo das vendas por dia)',nf(p.dpo),nf(c.dpo)],['<b>Ciclo de caixa</b>',nf(o.cicloP),nf(o.ciclo)]],`Custo de capital de ${nf(S.wacc,1)}% e imposto de ${nf(S.imp)}% são hipóteses do seminário. Régua: R$ 1 de lucro por ano vale R$ ${nf(o.f,2)}.`);
@@ -1625,9 +1622,9 @@ function textoDossie(){const o=calc(S),c=o.c,p=o.p,r=REAIS[S.real.k],rs=RESP[S.r
 function renderSide(o,v){const cur=k=>k===v?'aria-current="page"':'';
  let h=`<div class="sb-brand"><small>Operações, Risco e Capital</small><b>Mesa de avaliação</b></div>
  <div class="sb-emp">${S.real?`<b>${esc(S.nome)}</b><br><span class="note">${esc(REAIS[S.real.k].setor)} · dados públicos</span>`:'<span class="note">Nenhuma empresa escolhida</span>'}</div>
- <div class="sb-nav"><a class="it" href="#guia" ${cur('guia')}>Início</a><a class="it" href="#empresa" ${cur('empresa')}>A empresa</a><div class="sb-h">Lentes, para consulta</div>
- ${LENTES.filter(ehLente).map((g,i)=>`<a class="it sub" href="#lente${i+1}" ${cur('lente'+(i+1))}>${g[1]}</a>`).join('')}
- <div class="sb-h">Apoio</div><a class="it" href="#instalar" ${cur('instalar')}>Instalar o coach</a><a class="it" href="#comparar" ${cur('comparar')}>Comparar as cinco</a><a class="it" href="#glossario" ${cur('glossario')}>Glossário</a><a class="it" href="${LIVRO}" target="_blank" rel="noopener">O livro do seminário ↗</a></div>`;
+ <div class="sb-nav"><a class="it" href="#guia" ${cur('guia')}>Início</a><a class="it" href="#instalar" ${cur('instalar')}>Instalar o coach</a><div class="sb-h">Para consultar</div><a class="it sub" href="#empresa" ${cur('empresa')}>A empresa</a>
+ ${LENTES.filter(ehLente).map((g,i)=>`<a class="it sub" href="#lente${i+1}" ${cur('lente'+(i+1))}>Lente ${g[1]}</a>`).join('')}
+ <div class="sb-h">Apoio</div><a class="it" href="#comparar" ${cur('comparar')}>Comparar as cinco</a><a class="it" href="#glossario" ${cur('glossario')}>Glossário</a><a class="it" href="${LIVRO}" target="_blank" rel="noopener">O livro do seminário ↗</a></div>`;
  document.getElementById('side').innerHTML=h}
 
 /* ---------- render e eventos ---------- */
