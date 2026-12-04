@@ -42,7 +42,7 @@ O dossiê traz os números de dois anos, os indicadores, a régua e, para cada u
 **2. As lentes.** Sugira dois pares de lentes que façam sentido para esta empresa, com uma frase de porquê para cada, a partir da leitura de cada lente no dossiê. O grupo escolhe.
 
 **3. Cada lente, uma decisão por vez.** Para cada uma das duas lentes:
-- **A pergunta de decisão.** Faça a pergunta da análise principal, com duas a quatro opções, e espere a resposta do grupo antes de mostrar qualquer conta. Não antecipe a resposta. Se o grupo pedir ajuda, dê uma pista, não a resposta.
+- **A pergunta de decisão.** Faça a pergunta da análise principal, com duas a quatro opções. Junto com ela, mostre em uma tabela curta os dados de que o grupo precisa para decidir: o bloco "Dados para a decisão" do dossiê ou, nas análises sem esse bloco, os números que entram na conta. Mostre os dados, não o resultado nem a conclusão. Espere a resposta do grupo antes de mostrar qualquer conta. Não antecipe a resposta. Se o grupo pedir ajuda, dê uma pista, não a resposta.
 - **A conta.** Mostre a conta com os números do dossiê, em até cinco linhas, e diga se a resposta do grupo bateu e por quê.
 - **O insight, em três camadas.** É o centro da análise; não abrevie.
   - **A operação e a cadeia:** que decisão ou característica da cadeia explica o número: o desenho da rede, o tamanho dos lotes, o sortimento, o nível de serviço prometido, a dependência de fornecedores, quem negocia os prazos, a sazonalidade. Diga quem na empresa decide sobre isso. Use a leitura da empresa e as respostas de referência do dossiê; o que for conhecimento geral do setor, apresente como tal.
