@@ -716,13 +716,18 @@ const CAD={cofre:[[0,2,4],'O desenho da cadeia define quanto capital fica preso 
  painel:[[0,1,2,3,4],'O painel acompanha a decisão nas quatro frentes, da operação ao valor.']};
 function cadeia(k){const c=CAD[k];if(!c)return '';return `<div class="cadeia" aria-label="Da operação ao valor">${ELOS.map((e,i)=>`<span class="e${c[0].includes(i)?' on':''}">${e}</span>`).join('<i>→</i>')}</div><p class="cadeia-t">${c[1]}</p>`}
 const PRINC={l1:'cofre',l2:'fila',l3:'prazo',l4:'relogios',l5:'compras',l6:'regua'};
-let EDITA=false;const ABRE=new Set();
+let EDITA=false,FOCO=false;const ABRE=new Set();
 const DOBRA=/^(O conceito|Cenário de referência|Os números|E se|O custo do dinheiro|O que pode ser lido|Como ler esta tela|O que fazer nesta tela|O cenário|O programa com banco)/i;
 function posRender(v,o){
  if(L[v]&&feita(v,o))app.querySelectorAll(':scope>section.card').forEach(sc=>{const h=sc.querySelector(':scope>h3');if(!h)return;const t=h.textContent.trim();if(!DOBRA.test(t))return;
   const d=document.createElement('details');d.className=sc.className+' fold';const sm=document.createElement('summary');sm.textContent=t;d.appendChild(sm);h.remove();while(sc.firstChild)d.appendChild(sc.firstChild);sc.replaceWith(d)});
  const ro=!!(L[v]&&S.real&&CEN[S.real.k]&&!EDITA);app.classList.toggle('ro',ro);
- if(ro)app.querySelectorAll('input[type=text][data-k],input[type=text][data-s],input[type=checkbox][data-ck],select[data-sel]').forEach(x=>{if(x.tagName==='INPUT'&&x.type==='text')x.readOnly=true;else x.disabled=true});
+ const ins=[...app.querySelectorAll('input[type=text][data-k],input[type=text][data-s],input[type=checkbox][data-ck],select[data-sel]')];
+ if(ro)ins.forEach(x=>{if(x.tagName==='INPUT'&&x.type==='text')x.readOnly=true;else x.disabled=true});
+ const eb=app.querySelector('[data-act=edita]');
+ if(eb&&!ins.length){const r=eb.closest('.row');if(r)r.innerHTML='<span class="note">As premissas desta análise aparecem depois da decisão do grupo; lá elas podem ser ajustadas.</span>'}
+ if(eb&&ins.length&&EDITA){ins.forEach(x=>{let d=x.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details')}});
+  if(FOCO){FOCO=false;const f=ins.find(x=>x.offsetParent);if(f){f.scrollIntoView({block:'center'});f.focus({preventScroll:true})}}}
  app.querySelectorAll('details').forEach(d=>{const sm=d.querySelector(':scope>summary');if(sm&&ABRE.has(v+'|'+sm.textContent.trim()))d.open=true})}
 function cabeca(k){const l=L[k],g=LENTES.find(x=>ehLente(x)&&x[2].includes(k)),ks=g?g[2].filter(x=>L[x]):[k],i=ks.indexOf(k)+1;
  return `<div class="eyebrow">Lente ${g?g[1]:''} · Análise ${i} de ${ks.length} · ${nome(k)} · ${g&&PRINC[g[0]]===k?'análise principal':'se der tempo'}</div><h1>${l.frase}</h1>${cadeia(k)}${avisoReal()}
@@ -1690,7 +1695,7 @@ app.addEventListener('change',e=>{const t=e.target;
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.rx==='txt'||t.dataset.rx==='nome'){RX[t.dataset.rx]=t.value;return}if(t.dataset.r){setp(S,t.dataset.r,+t.value);save();render(true)}});
 app.addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;const sm=d.querySelector(':scope>summary');if(!sm)return;const k=view()+'|'+sm.textContent.trim();d.open?ABRE.add(k):ABRE.delete(k)},true);
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.act==='edita'){EDITA=!EDITA;render();return}
+ if(b.dataset.act==='edita'){EDITA=!EDITA;FOCO=EDITA;render();return}
  if(b.dataset.ex){abreConta(b.dataset.ex);return}
  if(b.dataset.cen){if(S.real&&CEN[S.real.k]){aplicaCen(S,S.real.k,[b.dataset.cen],true);save();render()}return}
  if(b.dataset.coach){abreCoach(b.dataset.coach);return}
