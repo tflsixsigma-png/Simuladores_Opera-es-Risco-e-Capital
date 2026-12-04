@@ -322,7 +322,7 @@ function calc(S){
  if(hasC&&hasP){o.eEst=(p.dio-c.dio)*c.dia;o.eCr=(p.dso-c.dso)*c.rdia;o.eForn=(c.dpo-p.dpo)*c.dia;
   o.ciclo=c.dio+c.dso-c.dpo;o.cicloP=p.dio+p.dso-p.dpo;
   const arr=[['est',o.eEst],['cr',o.eCr],['forn',o.eForn]].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
-  o.maiorFila=Math.abs(arr[0][1])<c.cap*0.02?'nada':arr[0][0];
+  o.maiorFila=(Math.abs(o.ciclo-o.cicloP)<=1.5||Math.abs(arr[0][1])<c.cap*0.02)?'nada':arr[0][0];
   o.repasse=Math.max(o.eForn,0)*S.sup.taxa/100*S.sup.rep/100;o.repasseVP=o.repasse*f;
   o.alert.fila=o.eForn>c.cap*0.02&&o.eEst<o.eForn*0.5;}
  // 4 régua
@@ -819,17 +819,18 @@ function vTempo(o){if(!o.hasC)return cabeca('tempo')+falta()+rodape('tempo');
 
 function vFila(o){if(!o.hasC||!o.hasP)return cabeca('fila')+falta()+rodape('fila');
  const c=o.c,p=o.p,g=S.guess.fila;let h=cabeca('fila');
- h+=numeros('Os números da empresa · R$ milhões',['Antes','Agora'],[['Receita líquida',nf(S.prev.rec),nf(S.cur.rec)],['Custo das vendas',nf(S.prev.cmv),nf(S.cur.cmv)],['Estoque',nf(S.prev.est),nf(S.cur.est)],[ehVarejo()?'Recebíveis de cartão':'Contas a receber',nf(S.prev.cr),nf(S.cur.cr)],['Fornecedores',nf(S.prev.forn),nf(S.cur.forn)]],'Saldos crescem junto com as vendas. O que importa é se cresceram mais ou menos do que elas, ou seja, se os dias mudaram.');
+ h+=numeros('Os números da empresa · R$ milhões',['Antes','Agora'],[['Receita líquida',nf(S.prev.rec),nf(S.cur.rec)],['Custo das vendas',nf(S.prev.cmv),nf(S.cur.cmv)],['Estoque',nf(S.prev.est),nf(S.cur.est)],[ehVarejo()?'Recebíveis de cartão':'Contas a receber',nf(S.prev.cr),nf(S.cur.cr)],['Fornecedores',nf(S.prev.forn),nf(S.cur.forn)],['<b>Um dia de custo das vendas</b> (custo ÷ 365)',nf(p.dia,1),nf(c.dia,1)],['<b>Um dia de receita</b> (receita ÷ 365)',nf(p.rdia,1),nf(c.rdia,1)]],`Saldos crescem junto com as vendas; por isso a conta é em dias. Estoque e fornecedores dividem-se por um dia de custo das vendas; ${ehVarejo()?'recebíveis':'contas a receber'}, por um dia de receita. Ex.: estoque de agora, ${nf(S.cur.est)} ÷ ${nf(c.dia,1)} = ${nf(c.dio)} dias.`);
  h+=guess('fila','Em dias, de onde veio a maior mudança no ciclo de caixa entre um ano e outro?',[['est','Do estoque: a mercadoria passou a esperar mais ou menos'],['forn','Do fornecedor: o prazo de pagamento mudou'],['cr',ehVarejo()?'Dos recebíveis de cartão: o repasse das vendas demorou mais ou menos':'Do cliente: o prazo de recebimento mudou'],['nada','Quase nada mudou']]);
  if(!g)return h+rodape('fila');
  const nomes={est:'dos dias de estoque',forn:'do prazo de fornecedor',cr:'do prazo ao cliente',nada:'de lugar nenhum: o ciclo quase não mudou'};
- h+=veredito(g===o.maiorFila,`A maior mudança veio <b>${nomes[o.maiorFila]}</b>.`);
+ const dd=[['Estoque',c.dio-p.dio],['Recebimento',c.dso-p.dso],['Fornecedor',c.dpo-p.dpo]].map(([n,v])=>`${n} ${sg(v)} dia${Math.abs(Math.round(v))===1?'':'s'}`).join('; ');
+ h+=veredito(g===o.maiorFila,o.maiorFila==='nada'?`O ciclo <b>quase não mudou</b>: de ${nf(o.cicloP)} para ${nf(o.ciclo)} dias. Houve mudanças, mas elas se anularam (${dd}). Lembrem: o fornecedor entra com sinal de menos, então pagar mais cedo aumenta o ciclo.`:`A maior mudança veio <b>${nomes[o.maiorFila]}</b> (${dd}). O ciclo foi de ${nf(o.cicloP)} para ${nf(o.ciclo)} dias.`);
  const mx=Math.max(Math.abs(o.eEst),Math.abs(o.eCr),Math.abs(o.eForn),1);const cls=v=>v>=0?'pos':'neg';
  h+=`<section class="card"><h3>O ciclo de caixa em dois anos</h3><div class="tw"><table><thead><tr><th>Dias</th><th class="r">Antes</th><th class="r">Agora</th><th class="r">Variação</th></tr></thead><tbody>
- <tr><td>Estoque</td><td class="r num">${nf(p.dio)}</td><td class="r num">${nf(c.dio)}</td><td class="r num">${sg(c.dio-p.dio)}</td></tr>
- <tr><td>Recebimento</td><td class="r num">${nf(p.dso)}</td><td class="r num">${nf(c.dso)}</td><td class="r num">${sg(c.dso-p.dso)}</td></tr>
- <tr><td>Fornecedor</td><td class="r num">${nf(p.dpo)}</td><td class="r num">${nf(c.dpo)}</td><td class="r num">${sg(c.dpo-p.dpo)}</td></tr>
- <tr><td><b>Ciclo de caixa</b></td><td class="r num"><b>${nf(o.cicloP)}</b></td><td class="r num"><b>${nf(o.ciclo)}</b></td><td class="r num"><b>${sg(o.ciclo-o.cicloP)}</b></td></tr></tbody></table></div>
+ <tr><td>Estoque<br><span class="note">${nf(S.cur.est)} ÷ ${nf(c.dia,1)}</span></td><td class="r num">${nf(p.dio)}</td><td class="r num">${nf(c.dio)}</td><td class="r num">${sg(c.dio-p.dio)}</td></tr>
+ <tr><td>Recebimento<br><span class="note">${nf(S.cur.cr)} ÷ ${nf(c.rdia,1)}</span></td><td class="r num">${nf(p.dso)}</td><td class="r num">${nf(c.dso)}</td><td class="r num">${sg(c.dso-p.dso)}</td></tr>
+ <tr><td>Fornecedor<br><span class="note">${nf(S.cur.forn)} ÷ ${nf(c.dia,1)}</span></td><td class="r num">${nf(p.dpo)}</td><td class="r num">${nf(c.dpo)}</td><td class="r num">${sg(c.dpo-p.dpo)}</td></tr>
+ <tr><td><b>Ciclo de caixa</b><br><span class="note">estoque + recebimento − fornecedor</span></td><td class="r num"><b>${nf(o.cicloP)}</b></td><td class="r num"><b>${nf(o.ciclo)}</b></td><td class="r num"><b>${sg(o.ciclo-o.cicloP)}</b></td></tr></tbody></table></div>
  <p class="note">Estoque e fornecedor em dias de custo das vendas, que aqui aproxima as compras. Recebimento em dias de receita.</p></section>`;
  h+=`<section class="card"><h3>Quanto capital cada mudança liberou ou prendeu</h3><div class="bars">
  ${bar('Estoque (desenho)',o.eEst,mx,cls(o.eEst),sg(o.eEst)+' mi')}${bar('Fornecedor (financiamento)',o.eForn,mx,cls(o.eForn),sg(o.eForn)+' mi')}${bar('Cliente (promessa)',o.eCr,mx,cls(o.eCr),sg(o.eCr)+' mi')}</div>
