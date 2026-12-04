@@ -193,6 +193,30 @@ const MSGS=[['1 · Ciclo de caixa','Alongar o prazo de pagamento não reduz nenh
  ['3 · O programa','O banco só barateia a espera de quem tem dinheiro mais caro que o dele. Reduzir dias de estoque e de recebimento libera capital sem passar a conta a ninguém.'],
  ['4 · Depender do banco','O registro segue a norma e a auditoria; a escolha do gestor é quanto da cadeia deixar dependendo de um banco. O analista lê esse prazo como dívida.'],
  ['5 · O painel','Cada indicador financeiro precisa ter ao lado o indicador de operação que o explica, inclusive quem financia a cadeia.']];
+function exportar(){const w=window.open('','_blank');if(!w){alert('Permita janelas pop-up para baixar a análise.');return}
+ const D=desenho(S.q3),r=repasse(),esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const divNova=Math.max(0,INV-D.lib-D.cAno),dA=DIV+divNova,dBlo=dA+D.rLo;
+ const val=D.lib-r*D.dcPos*REGUA+D.valC, val2=(()=>{const D2=desenho({p:{g1:90,g2:90,g3:90},prog:{g1:false,g2:false,g3:false},c:false});return D2.lib-r*D2.dc*REGUA})();
+ const nm={g1:'grandes',g2:'médios',g3:'pequenos'};
+ const pend='<span class="pend">decisão ainda não registrada</span>';
+ const linhas=[
+  ['1 · Ciclo de caixa',S.q1.ok?['Diminui R$ 90 mi','Não muda','Aumenta'][S.q1.d]:pend,'O capital de giro da Vitta cai R$ 90 mi, mas o da cadeia não muda: os dias de estoque e de recebimento continuam os mesmos, e só muda quem carrega a espera.'],
+  ['2 · Prazo é empréstimo',S.q2.ok?({0:'Ninguém repassa',25:'Só os grandes repassam',100:'Todos repassam'}[S.q2.rep]||`Repasse de ${S.q2.rep}%`):pend,`O alongamento puro libera R$ 90 mi uma vez; no cenário escolhido, vale ${sg(val2,0)} pela régua, porque o custo que volta no preço se repete todo ano.`],
+  ['3 · O programa',S.q3.ok?GR.map(g=>`${nm[g.k]}: ${D.g[g.k].p} dias${D.g[g.k].pr?' com banco':''}`).join('; ')+(S.q3.c?'; com o caminho de Renata':''):pend,`Libera ${mi(D.lib,1)} nos fornecedores${S.q3.c?` e R$ 45 mi pelo caminho de Renata, dos quais cerca de R$ 15 mi até dezembro de 2027`:''}; os fornecedores passam a gastar ${mi(D.dcPos,1)} a mais por ano; saldo pela régua de ${sg(val,0)}${divNova>0.05?`; faltam ${mi(divNova,1)} para a linha masculina, que viram dívida nova`:''}.`],
+  ['4 · Depender do banco',S.q4.ok?['Mantém 90 dias com o banco, divulgado em nota','Limita o banco ao prazo usual do setor','Banco só para quem tem dinheiro caro, e acelera o caminho de Renata'][S.q4.d]:pend,`${mi(D.rHi,0)} dependem de o banco manter o programa. Dívida ÷ EBITDA: ${fmt(dA/EBITDA,2)}× pelo balanço e ${fmt(dBlo/EBITDA,2)}× pela leitura do analista, para um limite de 2,5; o acionista vale ${mi(dBlo-dA,0)} a menos nessa leitura.`],
+  ['5 · Painel',S.q5.ok?'Sete indicadores, em dois lados':pend,'Operação: ciclo de caixa por componente, faturas contestadas, janela de exposição. Finanças: prazo comparado ao setor, parcela em programas com bancos, custo do dinheiro dos fornecedores de fonte única, dívida ÷ EBITDA.']];
+ w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Análise do ${esc(S.grupo||'grupo')} · Vitta</title><style>
+ @page{size:A4;margin:16mm}body{font:11pt/1.5 Georgia,serif;color:#14213D;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ h1{font:700 19pt Georgia,serif;margin:0}.sub{font:9pt Helvetica,Arial,sans-serif;color:#555;margin:2pt 0 14pt}
+ .d{border-top:1pt solid #bbb;padding:8pt 0}.d h2{font:700 9pt Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A5A00;margin:0 0 3pt}
+ .dec{font:700 11.5pt Helvetica,Arial,sans-serif;margin:0 0 2pt}.imp{margin:0}.imp b{font-family:Helvetica,Arial,sans-serif;font-size:9.5pt}
+ .pend{color:#B42318;font-weight:400;font-style:italic}.rec{border:1.5pt solid #8A5A00;border-radius:4pt;padding:9pt 11pt;margin-top:10pt}.rec h2{font:700 9pt Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8A5A00;margin:0 0 4pt}.rec p{margin:0;white-space:pre-wrap}
+ .foot{font:8pt Helvetica,Arial,sans-serif;color:#666;margin-top:12pt}</style></head><body>
+ <h1>${esc(S.grupo||'Grupo')} · As decisões do comitê</h1><p class="sub">Caso Vitta Cosméticos · Sessão 3 · Operações, Risco e Capital · COPPEAD/UFRJ · ${new Date().toLocaleDateString('pt-BR')}</p>
+ ${linhas.map(l=>`<div class="d"><h2>${l[0]}</h2><p class="dec">Decisão: ${l[1]}</p><p class="imp"><b>Implicação.</b> ${l[2]}</p></div>`).join('')}
+ ${S.q5.frase?`<div class="rec"><h2>A recomendação do grupo</h2><p>${esc(S.q5.frase)}</p></div>`:''}
+ <p class="foot">Régua do seminário: R$ 1 de capital = R$ 1; R$ 1 de lucro por ano ≈ R$ 5,5; R$ 1 de dívida = −R$ 1 para o acionista.</p>
+ <script>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
 function guia(){const w=window.open('','_blank');if(!w){alert('Permita janelas pop-up para baixar o guia.');return}
  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Guia de bolso · Quem financia a cadeia</title><style>
@@ -429,7 +453,7 @@ const FORA=[['Capital de giro total','esconde quem financia: cai tanto quando a 
 const MONS=['jan','ccc','prog','fat','div2','cdf','pmp'];
 T.push({t:'Quadro 5 · Painel e recomendação',r(){
  const Q=S.q5,D=desenho(S.q3),r=repasse();
- const divNova=Math.max(0,INV-D.lib-D.cAno),dA=DIV+divNova,dBhi=dA+D.rHi;
+ const divNova=Math.max(0,INV-D.lib-D.cAno),dA=DIV+divNova,dBhi=dA+D.rLo;
  Q.m=Q.m||{};const M=k=>Q.m[k]=Q.m[k]||{};
  IND.forEach(i=>{if(M(i.k).fr&&!FRENTES.includes(M(i.k).fr))M(i.k).fr=''});
  const pronto=IND.every(i=>M(i.k).mon&&M(i.k).fr);
@@ -457,12 +481,13 @@ T.push({t:'Quadro 5 · Painel e recomendação',r(){
   const G=D.g,nm={g1:'grandes',g2:'médios',g3:'pequenos e especializados'};
   const partes=GR.map(g=>{const x=G[g.k];return `${nm[g.k]}: ${x.p} dias${x.pr?', com o programa do banco':', sem o banco'}`}).join('; ');
   const trat=['manter o programa com o banco a 90 dias, divulgado em nota','limitar o programa com o banco ao prazo usual do setor','usar o banco só para os fornecedores de dinheiro caro e acelerar o caminho de Renata'][S.q4.d??1];
-  const rasc=()=>`Recomendamos financiar a linha premium masculina da seguinte forma. Prazos de pagamento aos fornecedores: ${partes}. ${S.q3.c?'Incluímos o programa de Renata para reduzir os dias de estoque e de recebimento, que libera R$ 45 milhões em dezoito meses sem passar pelo balanço de ninguém. ':''}O desenho libera ${mi(D.lib+D.c,1).replace(' mi',' milhões')} de capital${D.dcPos>0.05?` e impõe aos fornecedores ${mi(D.dcPos,1).replace(' mi',' milhões')} por ano de custo adicional`:' sem custo adicional para nenhum grupo de fornecedores'}. ${divNova>0.05?`Os ${mi(divNova,1).replace(' mi',' milhões')} restantes serão dívida nova. `:''}A relação entre dívida e EBITDA ficará em ${fmt(dA/EBITDA,2)} vezes, ou ${fmt(dBhi/EBITDA,2)} na leitura mais conservadora do programa, para um limite de 2,5. Propomos ${trat}. O conselho receberá todo trimestre um painel com dois lados: ${FRENTES.map(f=>f.toLowerCase()+' ('+IND.filter(i=>i.cam===f).map(i=>i.n[0].toLowerCase()+i.n.slice(1)).join('; ')+')').join('; ')}.`;
+  const rasc=()=>`Recomendamos financiar a linha premium masculina da seguinte forma. Prazos de pagamento aos fornecedores: ${partes}. ${S.q3.c?'Incluímos o programa de Renata para reduzir os dias de estoque e de recebimento, que libera R$ 45 milhões em dezoito meses sem passar pelo balanço de ninguém. ':''}O desenho libera ${mi(D.lib+D.c,1).replace(' mi',' milhões')} de capital${D.dcPos>0.05?` e impõe aos fornecedores ${mi(D.dcPos,1).replace(' mi',' milhões')} por ano de custo adicional`:' sem custo adicional para nenhum grupo de fornecedores'}. ${divNova>0.05?`Os ${mi(divNova,1).replace(' mi',' milhões')} restantes serão dívida nova. `:''}A relação entre dívida e EBITDA ficará em ${fmt(dA/EBITDA,2)} vezes, ou ${fmt(dBhi/EBITDA,2)} na leitura do analista, para um limite de 2,5. Propomos ${trat}. O conselho receberá todo trimestre um painel com dois lados: ${FRENTES.map(f=>f.toLowerCase()+' ('+IND.filter(i=>i.cam===f).map(i=>i.n[0].toLowerCase()+i.n.slice(1)).join('; ')+')').join('; ')}.`;
   if(!Q.fechado&&(!Q.frase||Q.frase===Q.auto)){Q.frase=rasc();Q.auto=Q.frase;save()}
   const ta=el('textarea',{oninput:e=>{Q.frase=e.target.value;save()}});ta.value=Q.frase;ta.disabled=Q.fechado;ta.style.minHeight='260px';
   rec=el('div',{class:'card'},el('h3',{},'Passo B · A recomendação que Marcos, Renata e Helena assinam'),
    txt('<p style="margin:0 0 10px">O rascunho abaixo foi montado com as escolhas do grupo nos Quadros 3, 4 e 5. Editem à vontade: é o texto que o grupo apresenta em plenária.</p>'),ta,
-   el('div',{class:'row'},Q.fechado?el('span',{class:'note'},'Recomendação concluída.'):chip('Refazer o rascunho',false,()=>{Q.frase=rasc();Q.auto=Q.frase;rr()},false),chip(Q.fechado?'Concluída':'Concluir',Q.fechado,()=>{Q.fechado=true;rr()},Q.fechado)));
+   el('div',{class:'row'},Q.fechado?el('span',{class:'note'},'Recomendação concluída.'):chip('Refazer o rascunho',false,()=>{Q.frase=rasc();Q.auto=Q.frase;rr()},false),chip(Q.fechado?'Concluída':'Concluir',Q.fechado,()=>{Q.fechado=true;rr()},Q.fechado)),
+   el('div',{class:'guia'},H('<b>Análise do grupo.</b> Uma página com cada decisão, a sua implicação e a recomendação.'),chip('Baixar a análise do grupo (PDF)',false,exportar,false)));
  }
  let fim=null;
  if(Q.fechado){const val=D.lib-r*D.dcPos*REGUA+D.valC;
