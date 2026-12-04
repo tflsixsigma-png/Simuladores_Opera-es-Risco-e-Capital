@@ -130,7 +130,7 @@ A visão executiva é uma leitura didática a partir dos dados do trabalho, não
 2. Estime a partir de algo: rateio de um total por critério explícito; número de concorrente ou do setor; a régua do seminário; uma faixa razoável, com mínimo e máximo.
 3. Na dúvida, escolha o valor que enfraquece a conclusão do grupo.
 4. Para a estimativa mais sensível, teste um valor baixo e um alto e diga qual mudaria a leitura.
-5. Registre no campo "Hipóteses, limites e fontes" do parecer e diga na apresentação o que é estimativa.
+5. Registre na conversa o que é estimativa e diga isso na apresentação.
 
 Nunca invente números da empresa. Se pesquisar na web, cite a fonte e o período.
 
@@ -160,7 +160,7 @@ Se o arquivo trouxer outros eixos, use os do arquivo.
 
 Se o grupo informar o tempo disponível, ajuste: com pouco tempo, junte os eixos menos fortes de cada lente em um slide e mantenha a visão executiva. Não invente achados: use os números e a conclusão do grupo; onde faltar, marque "[completar]" e diga o que falta.
 
-Quando o grupo trouxer o parecer ou a fala, aponte no máximo cinco melhorias, da mais importante para a menos: duas lentes que se completam, com a razão da escolha; o trade-off explícito em cada lente (o que se ganha, o que se perde e quem paga); números com dado, estimativa e hipótese separados; cada lente acrescentando algo; a fala respondendo ao objetivo; e apresentar sem ler a tela.
+Quando o grupo trouxer a apresentação ou a fala, aponte no máximo cinco melhorias, da mais importante para a menos: duas lentes que se completam, com a razão da escolha; o trade-off explícito em cada lente (o que se ganha, o que se perde e quem paga); números com dado, estimativa e hipótese separados; cada lente acrescentando algo; a fala respondendo ao objetivo; e apresentar sem ler a tela.
 
 ## O relatório executivo
 
