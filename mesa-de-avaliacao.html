@@ -570,14 +570,14 @@ const RESP={
   fontes:'Release de resultados do 4T25 e de 2025: lojas, capex, capital de giro, convênio, alavancagem, resultado financeiro e lojas convertidas. Contas da mesa com os dados da plataforma. Itens marcados como estimativa usam o cenário de referência.',
   cofre:{ponte:'O Assaí gira o capital 4,4 vezes, mas a margem de 3,6% leva o ROCE a 16,2%, abaixo da régua de 18,2%. E os juros de R$ 2,3 bi comem 80% do lucro operacional: no valuation, o problema é o capital pago com dívida.',
    r:[['D','Preço baixo com sortimento enxuto, para famílias e pequenos comerciantes. O cliente não paga margem: 3,6%. O retorno depende de girar o capital.'],
-      ['D','Ativo fixo de R$ 18,3 bi (lojas grandes, muitas compradas como pontos de hipermercado), maior que todo o capital empregado. Estoque e clientes somam R$ 10,6 bi, e os fornecedores financiam R$ 11,4 bi, mais que a fila inteira.'],
+      ['D','Ativo fixo de R$ 18,3 bi (lojas grandes, muitas compradas como pontos de hipermercado), maior que todo o capital empregado. Estoque e recebíveis de cartão somam R$ 10,6 bi, e os fornecedores financiam R$ 11,4 bi, mais que a fila inteira.'],
       ['H','A RD, também varejista da mesa, tem outra promessa. O comparável certo é outro atacarejo, como o Atacadão, do Carrefour Brasil.']]},
   tempo:{ponte:'Com 43 dias de estoque, o Assaí tem pouca fila a encurtar: cada dia vale R$ 176 mi de capital, mas o ganho está mais no prazo que no estoque. Os dias ficaram estáveis em 2025.',
    r:[['E','No cenário de referência, da espera de segurança e de ciclo. Os dias quase não mudaram (42 para 43).'],
       ['H','Comercial e logística, com o sortimento enxuto. Perguntem se há meta de dias por categoria.'],
       ['H','Em alimentos, o obsoleto é a quebra: produto vencido ou avariado. Perguntem o índice de quebra.']]},
-  fila:{ponte:'O ciclo de caixa é negativo: os fornecedores financiam mais do que a fila. Mas em 2025 o prazo aos clientes subiu 3,5 dias e prendeu R$ 740 mi; parte foi compensada por descontar R$ 1,3 bi de recebíveis com banco, a um custo de R$ 191 mi.',
-   r:[['D','Estoque −R$ 69 mi, fornecedor +R$ 265 mi, clientes −R$ 742 mi. O capital de giro piorou pelo prazo ao cliente, não pela operação.'],
+  fila:{ponte:'O ciclo de caixa é negativo: os fornecedores financiam mais do que a fila. Mas em 2025 os recebíveis de cartão subiram 3,5 dias de venda e prenderam R$ 740 mi; para compensar, o Assaí antecipou R$ 1,3 bi com bancos, a um custo de R$ 191 mi.',
+   r:[['D','Estoque −R$ 69 mi, fornecedor +R$ 265 mi, recebíveis de cartão −R$ 742 mi. O capital de giro piorou porque o dinheiro das vendas no cartão passou a demorar mais para entrar, não pela operação da loja.'],
       ['D','Os fornecedores, com 65 dias, e os bancos, com R$ 990 mi em convênio e R$ 1,3 bi de recebíveis descontados. O desconto de recebíveis custou R$ 191 mi em 2025.'],
       ['D','Sim: R$ 990 mi em "fornecedores – convênio", que a empresa não soma à dívida. Somados, a alavancagem passaria de 2,56× para cerca de 2,8×.']]},
   regua:{ponte:'Pela régua, alongar 10 dias pelo convênio cria R$ 935 mi de valor mesmo com R$ 150 mi por ano de repasse. Mas é dinheiro de banco: o analista o leria como dívida, e a alavancagem subiria.',
@@ -600,10 +600,10 @@ const RESP={
    r:[['H','O release não menciona o limite; 3× é hipótese, a conferir nas escrituras. A folga seria de cerca de R$ 650 mi de EBITDA.'],
       ['H','Em escrituras típicas: taxa maior e, no limite, vencimento antecipado. Perguntem as cláusulas.'],
       ['E','Sim, mas apertado: a parada leva a alavancagem a 2,6×. A proteção do cenário (abastecimento cruzado) reduz o episódio pela metade.']]},
-  mapa:{ponte:'Os fornecedores financiam 108% da fila: estoque e prazo ao cliente inteiros, e ainda parte das lojas. No cenário, esse dinheiro custa 20% ao ano, mais que os 12% do Assaí. O custo volta no preço, e a margem de 3,6% não tem espaço para isso.',
-   r:[['D','O estoque espera 43 dias, o cliente leva 14 e o fornecedor espera 65. No cenário, o dinheiro dos fornecedores custa 20%, e o dos clientes (cartões), 16%.'],
+  mapa:{ponte:'Os fornecedores financiam 108% da fila: estoque e recebíveis de cartão inteiros, e ainda parte das lojas. No cenário, esse dinheiro custa 20% ao ano, mais que os 12% do Assaí. O custo volta no preço, e a margem de 3,6% não tem espaço para isso.',
+   r:[['D','O estoque espera 43 dias e o fornecedor espera 65. O cliente paga no caixa, à vista ou no cartão; quem repassa depois é a operadora do cartão. No cenário, o dinheiro dos fornecedores custa 20% ao ano.'],
       ['H','Os que mais financiam são as grandes indústrias, com dinheiro barato. Os pequenos regionais, com dinheiro caro, financiam menos.'],
-      ['D','O prazo ao cliente é financiado com banco: R$ 1,3 bi de recebíveis descontados, a um custo de R$ 191 mi em 2025.']]},
+      ['D','O cliente não recebe prazo. O que espera é o repasse da operadora de cartão, que o Assaí antecipa com bancos: R$ 1,3 bi descontados, a um custo de R$ 191 mi em 2025.']]},
   prazo:{ponte:'Alongar 15 dias transfere R$ 2,6 bi aos fornecedores. Com repasse total, o ganho cai para R$ 317 mi. Com o convênio, o banco fica no meio: o ganho é do Assaí, o custo é do fornecedor, e o risco volta para o balanço.',
    r:[['E','Os médios (22%) e os pequenos regionais (30%). No cenário, o alongamento vale para todos.'],
       ['D','Sim: o convênio de R$ 990 mi. O ganho vem da diferença entre a taxa do banco ao fornecedor e o custo do fornecedor; o Assaí fica com o prazo.'],
@@ -777,8 +777,8 @@ function vTempo(o){if(!o.hasC)return cabeca('tempo')+falta()+rodape('tempo');
 
 function vFila(o){if(!o.hasC||!o.hasP)return cabeca('fila')+falta()+rodape('fila');
  const c=o.c,p=o.p,g=S.guess.fila;let h=cabeca('fila');
- h+=numeros('Os números da empresa · R$ milhões',['Antes','Agora'],[['Receita líquida',nf(S.prev.rec),nf(S.cur.rec)],['Custo das vendas',nf(S.prev.cmv),nf(S.cur.cmv)],['Estoque',nf(S.prev.est),nf(S.cur.est)],['Contas a receber',nf(S.prev.cr),nf(S.cur.cr)],['Fornecedores',nf(S.prev.forn),nf(S.cur.forn)]],'Saldos crescem junto com as vendas. O que importa é se cresceram mais ou menos do que elas, ou seja, se os dias mudaram.');
- h+=guess('fila','Em dias, de onde veio a maior mudança no ciclo de caixa entre um ano e outro?',[['est','Do estoque: a mercadoria passou a esperar mais ou menos'],['forn','Do fornecedor: o prazo de pagamento mudou'],['cr','Do cliente: o prazo de recebimento mudou'],['nada','Quase nada mudou']]);
+ h+=numeros('Os números da empresa · R$ milhões',['Antes','Agora'],[['Receita líquida',nf(S.prev.rec),nf(S.cur.rec)],['Custo das vendas',nf(S.prev.cmv),nf(S.cur.cmv)],['Estoque',nf(S.prev.est),nf(S.cur.est)],[ehVarejo()?'Recebíveis de cartão':'Contas a receber',nf(S.prev.cr),nf(S.cur.cr)],['Fornecedores',nf(S.prev.forn),nf(S.cur.forn)]],'Saldos crescem junto com as vendas. O que importa é se cresceram mais ou menos do que elas, ou seja, se os dias mudaram.');
+ h+=guess('fila','Em dias, de onde veio a maior mudança no ciclo de caixa entre um ano e outro?',[['est','Do estoque: a mercadoria passou a esperar mais ou menos'],['forn','Do fornecedor: o prazo de pagamento mudou'],['cr',ehVarejo()?'Dos recebíveis de cartão: o repasse das vendas demorou mais ou menos':'Do cliente: o prazo de recebimento mudou'],['nada','Quase nada mudou']]);
  if(!g)return h+rodape('fila');
  const nomes={est:'dos dias de estoque',forn:'do prazo de fornecedor',cr:'do prazo ao cliente',nada:'de lugar nenhum: o ciclo quase não mudou'};
  h+=veredito(g===o.maiorFila,`A maior mudança veio <b>${nomes[o.maiorFila]}</b>.`);
@@ -906,10 +906,11 @@ function vBancos(o){let h=cabeca('bancos');const g=S.guess.bancos,fi=S.fin;
  h+=alerta(o.alert.bancos,o.folga<0?'A empresa já está acima do limite no ano normal.':`No ano da parada, a relação vai a ${nf(o.relRuim,2)}×, acima do limite de ${nf(fi.limite,2)}×. O ano ruim é o ano em que o banco reavalia a linha.`,'O maior episódio cabe na folga com os bancos.');
  return h+perguntas('bancos')+rodape('bancos')}
 
+const ehVarejo=()=>!!(S.real&&S.real.k==='assai');
 function vMapa(o){if(!o.hasC)return cabeca('mapa')+falta()+rodape('mapa');let h=cabeca('mapa');const g=S.guess.mapa,c=o.c;
- h+=`<section class="card"><h3>O custo do dinheiro de cada elo</h3><p class="note">A taxa de desconto de duplicatas é uma boa aproximação do custo do dinheiro de um fornecedor ou cliente.</p>
- <div class="grid">${inp('sup.taxa','Fornecedores, % ao ano')}${inp('elos.cli','Clientes, % ao ano')}<label class="f">A empresa, % ao ano<input type="text" value="${val(S.wacc)}" disabled aria-label="Custo de capital da empresa"><span class="note">Definido em Dados</span></label></div></section>`;
- h+=numeros('Os números da empresa · R$ milhões',null,[['Estoque',nf(S.cur.est)],['Contas a receber',nf(S.cur.cr)],['Fornecedores',nf(S.cur.forn)]],'A fila é o que espera para virar caixa: estoque mais contas a receber. Fornecedores não entram na soma da fila: são uma das fontes que a financiam. O que eles não cobrem, a empresa financia com capital próprio e de bancos.');
+ h+=`<section class="card"><h3>O custo do dinheiro de cada elo</h3><p class="note">${ehVarejo()?'A taxa de desconto de duplicatas é uma boa aproximação do custo do dinheiro de um fornecedor. No varejo, o cliente paga no caixa e não entra nesta conta.':'A taxa de desconto de duplicatas é uma boa aproximação do custo do dinheiro de um fornecedor ou cliente.'}</p>
+ <div class="grid">${inp('sup.taxa','Fornecedores, % ao ano')}${ehVarejo()?'':inp('elos.cli','Clientes, % ao ano')}<label class="f">A empresa, % ao ano<input type="text" value="${val(S.wacc)}" disabled aria-label="Custo de capital da empresa"><span class="note">Definido em Dados</span></label></div></section>`;
+ h+=numeros('Os números da empresa · R$ milhões',null,[['Estoque',nf(S.cur.est)],[ehVarejo()?'Recebíveis de cartão':'Contas a receber',nf(S.cur.cr)],['Fornecedores',nf(S.cur.forn)]],'A fila é o que espera para virar caixa: estoque mais contas a receber. Fornecedores não entram na soma da fila: são uma das fontes que a financiam. O que eles não cobrem, a empresa financia com capital próprio e de bancos.');
  h+=guess('mapa','Da fila da empresa (estoque mais contas a receber), quanto os fornecedores financiam?',[['a','Menos de um terço'],['b','Entre um terço e dois terços'],['c','Mais de dois terços']]);
  if(!g)return h+rodape('mapa');
  h+=veredito(g===o.mapaFx,`Os fornecedores financiam <b>${pc(o.shareForn,0)}</b> da fila.`);
@@ -918,10 +919,10 @@ function vMapa(o){if(!o.hasC)return cabeca('mapa')+falta()+rodape('mapa');let h=
  <p class="note">${nf(S.cur.forn)} ÷ ${nf(o.filaRS)} = ${pc(o.shareForn,0)}. A fila soma só o que espera para virar caixa. Somar os fornecedores a ela misturaria o que é financiado com quem financia.${o.empRS<0?' Aqui os fornecedores financiam mais do que a fila inteira: o capital de giro é negativo.':''}</p></section>`;
  h+=`<section class="card"><h3>Quem carrega, e a que custo</h3><div class="tw"><table><thead><tr><th>Elo</th><th>O que carrega</th><th class="r">Dias</th><th class="r">R$ mi</th><th class="r">Custo do dinheiro</th><th class="r">Custo por ano</th></tr></thead><tbody>
  <tr><td><b>Fornecedores</b></td><td>Esperam o pagamento da empresa</td><td class="r num">${nf(c.dpo)}</td><td class="r num">${nf(S.cur.forn)}</td><td class="r num">${pc(o.tf,0)}</td><td class="r num">${nf(o.cForn,1)}</td></tr>
- <tr><td><b>A empresa</b></td><td>Estoque e contas a receber, menos fornecedores</td><td class="r num">${nf(c.dio)} + ${nf(c.dso)} − ${nf(c.dpo)}</td><td class="r num">${nf(o.empRS)}</td><td class="r num">${pc(o.w,0)}</td><td class="r num">${nf(o.cEmp,1)}</td></tr>
- <tr><td><b>Clientes</b></td><td>Recebem ${nf(c.dso)} dias de prazo da empresa</td><td class="r num">${nf(c.dso)}</td><td class="r num">${nf(S.cur.cr)}</td><td class="r num">${pc(o.tc,0)}</td><td class="r num">—</td></tr></tbody></table></div>
+ <tr><td><b>A empresa</b></td><td>${ehVarejo()?'Estoque e recebíveis de cartão':'Estoque e contas a receber'}, menos fornecedores</td><td class="r num">${nf(c.dio)} + ${nf(c.dso)} − ${nf(c.dpo)}</td><td class="r num">${nf(o.empRS)}</td><td class="r num">${pc(o.w,0)}</td><td class="r num">${nf(o.cEmp,1)}</td></tr>
+ ${ehVarejo()?'':`<tr><td><b>Clientes</b></td><td>Recebem ${nf(c.dso)} dias de prazo da empresa</td><td class="r num">${nf(c.dso)}</td><td class="r num">${nf(S.cur.cr)}</td><td class="r num">${pc(o.tc,0)}</td><td class="r num">—</td></tr>`}</tbody></table></div>
  <p>${o.tf>o.w?`Os fornecedores pagam ${pc(o.tf,0)} pelo dinheiro e a empresa, ${pc(o.w,0)}. Cada real que fica com eles custa ${nf((o.tf-o.w)*100,0)} pontos a mais para a cadeia: <b>${mi(o.extra,1)} por ano</b>, que tendem a voltar no preço.`:`Os fornecedores têm dinheiro mais barato (${pc(o.tf,0)}) que o da empresa (${pc(o.w,0)}). O prazo com eles barateia a cadeia em ${mi(-o.extra,1)} por ano.`}</p>
- <p>${o.tc>o.w?`Os clientes pagam ${pc(o.tc,0)} pelo dinheiro. O prazo dado a eles está no elo certo, desde que esteja no preço.`:`Os clientes têm dinheiro mais barato que o da empresa. O prazo dado a eles encarece a cadeia.`}</p>
+ ${ehVarejo()?'':`<p>${o.tc>o.w?`Os clientes pagam ${pc(o.tc,0)} pelo dinheiro. O prazo dado a eles está no elo certo, desde que esteja no preço.`:`Os clientes têm dinheiro mais barato que o da empresa. O prazo dado a eles encarece a cadeia.`}</p>`}
  <p class="note">Custo do dinheiro dos elos antes do imposto; custo de capital da empresa como informado em Dados.</p></section>`;
  h+=alerta(o.alert.mapa,`O prazo de fornecedor subiu ${nf(o.dpoSobe)} dias, e os fornecedores têm o dinheiro mais caro da cadeia. O capital foi movido para o elo mais caro.`,'O capital não foi movido para um elo mais caro entre os dois anos.');
  return h+perguntas('mapa')+rodape('mapa')}
@@ -1592,7 +1593,7 @@ const CEN={
    relogios:'Itens críticos estimados para uma rede de atacarejo. Dias e receita por dia são hipóteses; a margem de contribuição de 15% acompanha a margem bruta da empresa.',
    protecao:'Proteção para um CD regional: abastecimento cruzado a partir de outros CDs. Custo estimado de R$ 6 mi por ano.',
    bancos:'Dívida líquida e EBITDA são dados do release (alavancagem de 2,56×). O limite de 3× é uma hipótese: confiram o limite nas escrituras de debêntures.',
-   mapa:'Custo do dinheiro estimado com a Selic perto de 15%: fornecedores a 20% na média; clientes a 16%, o custo de antecipar recebíveis de cartão.',
+   mapa:'Custo do dinheiro estimado com a Selic perto de 15%: fornecedores a 20% na média. O cliente do atacarejo paga no caixa e não entra na conta.',
    prazo:'Cenário: a empresa alonga em 15 dias o prazo de todos os grupos. Divisão das compras e taxas estimadas.',
    divida:'O saldo em convênio com bancos (R$ 990 mi) é dado do balanço. O prazo usual de 60 dias é uma referência para o varejo alimentar.',
    compras:'Categoria: proteínas, cerca de R$ 6 bi por ano (estimativa, perto de 10% do custo das vendas). Alavancas são hipóteses de uma negociação típica.'}},
