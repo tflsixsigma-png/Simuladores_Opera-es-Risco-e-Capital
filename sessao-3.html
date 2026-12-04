@@ -33,6 +33,9 @@ main{max-width:1180px;margin:0 auto;padding:26px 24px 90px}
 h2{font:600 32px/1.12 var(--ser);margin:0 0 6px}
 .lead{font:19px/1.5 var(--ser);color:var(--mut);margin:0 0 18px;text-align:justify}
 .card p{text-align:justify}
+.lados{display:grid;grid-template-columns:1fr 1fr;gap:14px}.lado{border:2px solid var(--grn);border-radius:12px;padding:16px 18px;background:var(--bg2)}.lado.fora{border-color:var(--red)}.lado .rot{font:700 13px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.lado .sub{font:600 17px var(--ui);margin:4px 0 10px}.lado .num{font:700 44px var(--ui);line-height:1}.lado .cap{font:14px var(--ui);color:var(--mut);margin-top:4px}.lado .st{font:700 16px var(--ui);margin-top:10px}.lado .vac{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font:18px var(--ui)}.lado .vac b{color:var(--red)}.lado .vac span{font-size:14px;color:var(--mut)}
+details.mais{margin:0 0 26px}details.mais>.card{margin-top:12px}
+@media(max-width:700px){.lados{grid-template-columns:1fr}}
 .lad{display:grid;grid-template-columns:34px 1fr 150px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.lad .ln{width:30px;height:30px;border-radius:50%;background:var(--amb);color:var(--on);font:700 15px var(--ui);display:flex;align-items:center;justify-content:center}.lad .lt b{display:block;font:600 17px var(--ui);margin-bottom:3px}.lad .lt span{font:16px/1.5 var(--ser);color:var(--mut)}.lad .lv{text-align:right;font:700 20px var(--ui)}.lad .lv.big{font-size:26px}.lad.meta{background:var(--bg3);border-radius:8px;padding:12px;border-top:0;margin-top:8px}.lad.meta .ln{background:var(--mut)}
 @media(max-width:700px){.lad{grid-template-columns:30px 1fr}.lad .lv{grid-column:2;text-align:left}}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:0 0 18px}
@@ -151,7 +154,7 @@ const PISTA={
  1:'Somem os dois lados do prazo. O capital de giro da Vitta cai R$ 90 mi. O que acontece com as contas a receber dos fornecedores? Alguma mercadoria passa a circular mais depressa, ou algum cliente paga antes?',
  2:'O Passo B mostra o custo novo dos fornecedores: R$ 14,1 mi por ano. Cada real que voltar no preço se repete todo ano e vale R$ 5,5 pela régua. Antes de escolher, releiam no Exhibit 2 quem já avisou que vai tratar do prazo na tabela de preços.',
  3:'Olhem o saldo da cadeia grupo a grupo: só cria valor alongar o prazo de quem tem dinheiro mais barato que os 12% da Vitta. E lembrem da Sessão 2: quem é fonte única e ainda está com a janela de exposição aberta?',
- 4:'Comparem a relação dívida ÷ EBITDA nas duas leituras com o limite de 2,5. Se a conclusão muda conforme a classificação, a decisão depende da contabilidade, e é exatamente isso que Helena quer saber antes de levar ao conselho.',
+ 4:'Olhem os dois lados do quadro: a operação é a mesma, mas um cabe no limite com os bancos e o outro não. Se o banco deixar de renovar o programa, quem paga os fornecedores no dia 60? A resposta diz se aquilo é fornecedor ou dívida.',
  5:'Um indicador por camada: processo, operação, finanças e quem financia. Teste o painel com uma pergunta: se o capital de giro melhorar no próximo trimestre, o conselho saberá se foi a operação ou o fornecedor?'};
 const PONTE={
  1:'<b>Operação:</b> nenhuma espera encurta; o estoque continua em 75 dias e as redes, em 90. <b>Dinheiro:</b> R$ 90 mi saem do balanço da Vitta e entram, real por real, no dos fornecedores. <b>Valor:</b> o fluxo de caixa da Vitta melhora uma vez, mas o capital da cadeia é o mesmo. A pergunta passa a ser quem o carrega mais barato.',
@@ -331,6 +334,15 @@ T.push({t:'Quadro 4 · Fornecedor ou dívida',r(){
   tr(td(`No ano de uma parada nos frascos (EBITDA de ${EBITDA-EPIS})`),td(cel(dA,EBITDA-EPIS),'n'),td(cel(dBlo,EBITDA-EPIS),'n'),td(cel(dBhi,EBITDA-EPIS),'n')),
   tr(td('Folga até o limite de R$ 550 mi'),td(calc(sg(550-dA,1)),'n'),td(calc(sg(550-dBlo,1)),'n'),td(calc(sg(550-dBhi,1)),'n')),
   tr(td(H('<b>Valor do acionista, comparado à leitura A</b> (R$ 1 de dívida = −R$ 1)')),td(calc('referência'),'n'),td(calc(sg(dA-dBlo,1)),'n'),td(calc(sg(dA-dBhi,1)),'n')));
+ const lado=(rot,sub,d,extra)=>{const x=rt(d,EBITDA),dentro=x<=COV;return el('div',{class:'lado'+(dentro?'':' fora')},el('div',{class:'rot'},rot),el('div',{class:'sub'},sub),
+   el('div',{class:'num'},fmt(x,2)+'×'),el('div',{class:'cap'},`dívida ÷ EBITDA · limite 2,5`),
+   el('div',{class:'st',style:'color:'+cor(x)},dentro?'Dentro do limite com os bancos':'Acima do limite com os bancos'),extra||null)};
+ const leve=el('div',{class:'card'},el('h3',{},'A pergunta de Helena: fornecedor ou dívida?'),
+  txt(`<p style="margin:0 0 14px">Com o programa, o banco paga o fornecedor e a Vitta paga o banco no dia 90. A operação não muda: mesmas fábricas, mesmo estoque, mesmas compras. Muda só a quem a Vitta deve entre o prazo usual do setor (60 dias) e o novo prazo. Em dezembro de 2027, com o desenho do grupo, a mesma Vitta pode ser lida de duas formas:</p>`),
+  el('div',{class:'lados'},
+   lado('Como o balanço mostra','Tudo é fornecedor',dA,null),
+   lado('Como o banco e o analista leem','O que passa de 60 dias é dívida',dBlo,dBlo-dA>0.05?el('div',{class:'vac'},H(`Valor do acionista: <b>${sg(dA-dBlo,1)}</b><br><span>R$ 1 de dívida = −R$ 1</span>`)):null)),
+  txt(`<p style="margin:14px 0 0">${dBlo-dA>0.05?`São R$ ${fmt(dBlo-dA,0)} mi de diferença. Pelo balanço, a Vitta cabe no limite; pela leitura do analista, ${rt(dBlo,EBITDA)>COV?'não cabe':'cabe com menos folga'}, e o acionista vale R$ ${fmt(dBlo-dA,0)} mi a menos. É isso que Helena precisa decidir antes do conselho.`:'Com este desenho, nenhuma parcela passa do prazo usual do setor: as duas leituras coincidem.'}</p>`));
  const passoB=el('div',{class:'card'},el('h3',{},'Passo B · A mesma operação, lida de duas formas'),
   txt('<p style="margin:0 0 10px">A operação da Vitta é a mesma nas três colunas: as mesmas fábricas, o mesmo estoque, as mesmas compras. Muda a leitura do que a Vitta deve ao banco entre o prazo usual e o novo prazo. O contrato de financiamento define dívida como obrigação de natureza financeira, "qualquer que seja a sua denominação contábil".</p>'),tB,
   H('<p class="formula" style="margin-top:10px">Em verde, dentro do limite de 2,5 vezes; em vermelho, acima. A terceira linha repete o teste da Sessão 2: a janela dos frascos segue aberta até outubro, e uma parada típica tira R$ 30 mi do EBITDA.</p>'),
@@ -349,8 +361,8 @@ T.push({t:'Quadro 4 · Fornecedor ou dívida',r(){
   if(rt(dBhi,EBITDA-EPIS)>COV)ps.push(`No ano de uma parada nos frascos, a relação iria a ${fmt(rt(dBhi,EBITDA-EPIS),2)} vezes na leitura conservadora. Até outubro, quando a padronização fecha a janela, a Vitta está exposta ao pior encontro das duas sessões: uma parada que reduz o EBITDA no mesmo ano em que o banco reavalia a linha.`);
   c=com(...ps)}
  return el('div',{},eq(['div'],'Quadro 4: o que se subtrai do valor da operação. R$ 1 de dívida vale R$ 1 a menos para o acionista.'),
-  el('h2',{},'Quadro 4. Fornecedor ou dívida'),el('p',{class:'lead'},'O Exhibit 4 traz os dados financeiros, o compromisso com os bancos e a nota da auditoria. Este quadro calcula a dívida ao fim de 2027 com o desenho do grupo, nas leituras possíveis da operação.'),
-  passoA,passoB,S.q4.ok?null:pista(PISTA[4]),d4,c,S.q4.ok?ponte(PONTE[4]):null,nav(S.q4.ok))}});
+  el('h2',{},'Quadro 4. Fornecedor ou dívida'),el('p',{class:'lead'},'O Exhibit 4 traz os dados financeiros, o compromisso com os bancos e a nota da auditoria. Este quadro mostra a mesma Vitta lida de duas formas e o que isso muda para os bancos e para o acionista.'),
+  leve,el('details',{class:'con mais'},el('summary',{},'Ver as contas completas: de onde vem a dívida, a leitura de 45 dias e o ano da parada'),passoA,passoB),S.q4.ok?null:pista(PISTA[4]),d4,c,S.q4.ok?ponte(PONTE[4]):null,nav(S.q4.ok))}});
 
 // ---------- 5 ----------
 const IND=[
