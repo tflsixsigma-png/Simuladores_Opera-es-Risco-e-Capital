@@ -68,6 +68,19 @@ main{max-width:880px;margin:0 auto;padding:26px 16px 80px;display:flex;flex-dire
 .card.gold{border-left:4px solid var(--gold)}
 .card.alert{border-left:4px solid var(--warn)}
 .card.ok{border-left:4px solid var(--good)}
+.card.decide{border:2px solid var(--gold);background:var(--raise)}
+.card.decide h3{font-size:14px}
+details.fold>summary{cursor:pointer;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);list-style:none}
+details.fold>summary::before{content:'▸ ';color:var(--gold)}
+details.fold[open]>summary::before{content:'▾ '}
+details.fold:not([open]){padding:12px 20px;gap:0}
+.cadeia{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 2px}
+.cadeia span.e{padding:3px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;color:var(--mut)}
+.cadeia span.e.on{background:var(--gold);border-color:var(--gold);color:var(--ongold)}
+.cadeia i{font-style:normal;color:var(--mut);font-size:13px}
+.cadeia-t{font-size:15px;color:var(--ink);margin-top:2px}
+.ro input[readonly]{border-color:transparent!important;background:transparent!important;box-shadow:none!important;color:var(--ink);font-weight:600}
+.chip.pr{background:var(--gold);color:var(--ongold)}
 .card h3{font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 .card.alert h3{color:var(--warn)} .card.ok h3{color:var(--good)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
@@ -398,10 +411,10 @@ function pista(k){let t='';try{const o=calc(S),c=o.c,p=o.p,d=S.dec||{},C=S.cur,f
  t=P[k]?P[k]():''}catch(e){t=''}
  return t&&!/NaN|undefined/.test(t)?`<details class="pista"><summary>Pista para discutir</summary><p>${t}</p></details>`:''}
 function guess(key,pergunta,opts){const g=S.guess[key];
- return `<section class="card gold"><h3>Antes de ver a conta</h3><p>${pergunta}</p><p class="note">Discutam em grupo antes de escolher. A conta aparece depois.</p>${g?'':pista(key)}<div class="opts">${opts.map(([v,t])=>`<button class="opt" data-g="${key}" data-v="${v}" aria-pressed="${g===v}">${t}</button>`).join('')}</div></section>`}
+ return `<section class="card decide"><h3>A decisão do grupo · antes de ver a conta</h3><p>${pergunta}</p><p class="note">É a única escolha desta tela. Discutam antes de marcar; a conta aparece depois.</p>${g?'':pista(key)}<div class="opts">${opts.map(([v,t])=>`<button class="opt" data-g="${key}" data-v="${v}" aria-pressed="${g===v}">${t}</button>`).join('')}</div></section>`}
 function numeros(titulo,cols,rows,nota){return `<section class="card"><h3>${titulo}</h3><div class="tw"><table>${cols?`<thead><tr><th></th>${cols.map(c=>`<th class="r">${c}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="r num"><b>${v}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>${nota?`<p class="note">${nota}</p>`:''}</section>`}
 function veredito(ok,txt){return `<section class="card ${ok?'ok':'alert'}"><h3>${ok?'Seu palpite bateu':'A conta diz outra coisa'}</h3><p>${txt}</p></section>`}
-function alerta(on,txt,okTxt){return on?`<section class="card alert"><h3>Sinal de alerta aceso</h3><p>${txt}</p></section>`:`<section class="card ok"><h3>Sem alerta nesta leitura</h3><p>${okTxt}</p></section>`}
+function alerta(on,txt,okTxt){return on?`<section class="card alert"><h3>Sinal de alerta aceso</h3><p>${txt}</p></section>`:''}
 const RESP={
  ambev:{
   fontes:'Release de resultados de 2025 (12/02/2026); 20-F de 2025 (fatores de risco); ITR do 3T24, nota de fornecedores; Bloomberg Línea, 15/12/2025 (fábrica de vidro de Carambeí). Contas da mesa com os dados da plataforma.',
@@ -687,8 +700,32 @@ function perguntas(k){const o=calc(S),f=feita(k,o);let lic='';try{lic=f?licao(k,
  return `<section class="card ponte"><h3>A ponte entre operações e finanças · ${nm}</h3><p class="ins">${rs.x.ponte}</p><p class="note">Fontes: ${rs.fontes}</p></section>
  <section class="card"><h3>O que perguntar à gestão, e o que os dados de ${nm} respondem</h3>${S.real.alterado?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">O grupo alterou dados nesta mesa. As respostas abaixo usam os dados públicos originais de ${nm}.</p>`:''}<p class="note">Pensem na resposta antes de abrir. Cada uma diz se é dado publicado, estimativa feita com os números da mesa ou hipótese a confirmar com a gestão.</p><ol class="q">${L[k].q.map((x,i)=>{const a=rs.x.r[i];return `<li><p>${x}</p>${a?`<details class="resp"><summary>Ver a resposta para ${nm}</summary><p><span class="tag t${a[0]}">${TIPO[a[0]]}</span> ${a[1]}</p></details>`:''}</li>`}).join('')}</ol></section>`})()}`}
 const avisoReal=()=>S.real?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">Exemplo com dados públicos de ${esc(S.real.nome)}${S.real.alterado?', alterados nesta mesa':''}. Custo de capital e imposto são hipóteses do seminário. Um alerta aceso é o resultado mecânico da conta, e não uma avaliação da empresa.</p>`:'';
+const ELOS=['Operação','Caixa','Capital','Risco','Valor'];
+const CAD={cofre:[[0,2,4],'O desenho da cadeia define quanto capital fica preso por real de receita, e o ROCE diz se ele rende o que custa.'],
+ crescimento:[[0,2,4],'Crescer pede capital novo; ele só cria valor se render mais do que o custo de capital.'],
+ tempo:[[0,1,2,4],'Cada espera na operação vira dias de estoque, capital parado e custo de carregar todo ano.'],
+ fila:[[0,1,2,4],'Estoque, recebimento e fornecedor formam o ciclo de caixa; só a melhora que vem da operação se sustenta no valuation.'],
+ mapa:[[1,2,4],'Os dias de espera da cadeia são financiados por alguém; quem tem o dinheiro mais caro encarece a cadeia inteira.'],
+ prazo:[[1,3,4],'Prazo maior com o fornecedor libera caixa uma vez; o custo que volta no preço se repete todo ano.'],
+ divida:[[1,3,4],'Prazo com banco pode ser lido como dívida: muda a alavancagem, o limite com os bancos e o valor do acionista.'],
+ relogios:[[0,3,4],'Um item crítico parado abre uma janela sem venda; o episódio em reais é o valor em risco.'],
+ protecao:[[0,3,4],'Proteger custa todo ano; só se paga se evitar paradas com a frequência certa.'],
+ bancos:[[0,1,3,4],'Uma parada derruba o EBITDA; se a folga com os bancos não aguentar, o risco operacional vira risco financeiro.'],
+ compras:[[0,1,4],'Saving de preço se repete todo ano; prazo e estoque liberam caixa uma vez.'],
+ regua:[[2,4],'Capital entra uma vez, lucro entra todo ano: a régua põe os dois na mesma base.'],
+ painel:[[0,1,2,3,4],'O painel acompanha a decisão nas quatro frentes, da operação ao valor.']};
+function cadeia(k){const c=CAD[k];if(!c)return '';return `<div class="cadeia" aria-label="Da operação ao valor">${ELOS.map((e,i)=>`<span class="e${c[0].includes(i)?' on':''}">${e}</span>`).join('<i>→</i>')}</div><p class="cadeia-t">${c[1]}</p>`}
+const PRINC={l1:'cofre',l2:'fila',l3:'prazo',l4:'relogios',l5:'compras',l6:'regua'};
+let EDITA=false;const ABRE=new Set();
+const DOBRA=/^(O conceito|Cenário de referência|Os números|E se|O custo do dinheiro|O que pode ser lido|Como ler esta tela|O que fazer nesta tela|O cenário|O programa com banco)/i;
+function posRender(v,o){
+ if(L[v]&&feita(v,o))app.querySelectorAll(':scope>section.card').forEach(sc=>{const h=sc.querySelector(':scope>h3');if(!h)return;const t=h.textContent.trim();if(!DOBRA.test(t))return;
+  const d=document.createElement('details');d.className=sc.className+' fold';const sm=document.createElement('summary');sm.textContent=t;d.appendChild(sm);h.remove();while(sc.firstChild)d.appendChild(sc.firstChild);sc.replaceWith(d)});
+ const ro=!!(L[v]&&S.real&&CEN[S.real.k]&&!EDITA);app.classList.toggle('ro',ro);
+ if(ro)app.querySelectorAll('input[type=text][data-k],input[type=text][data-s],input[type=checkbox][data-ck],select[data-sel]').forEach(x=>{if(x.tagName==='INPUT'&&x.type==='text')x.readOnly=true;else x.disabled=true});
+ app.querySelectorAll('details').forEach(d=>{const sm=d.querySelector(':scope>summary');if(sm&&ABRE.has(v+'|'+sm.textContent.trim()))d.open=true})}
 function cabeca(k){const l=L[k],g=LENTES.find(x=>ehLente(x)&&x[2].includes(k)),ks=g?g[2].filter(x=>L[x]):[k],i=ks.indexOf(k)+1;
- return `<div class="eyebrow">Lente ${g?g[1]:''} · Análise ${i} de ${ks.length} · ${nome(k)}</div><h1>${l.frase}</h1>${avisoReal()}
+ return `<div class="eyebrow">Lente ${g?g[1]:''} · Análise ${i} de ${ks.length} · ${nome(k)} · ${g&&PRINC[g[0]]===k?'análise principal':'se der tempo'}</div><h1>${l.frase}</h1>${cadeia(k)}${avisoReal()}
  <section class="card conceito"><h3>O conceito</h3><p>${l.lead}</p><p class="exec"><b>Por que importa para quem avalia.</b> ${EXEC[k]||''}</p>${teoria(k)}</section>${cenBox(k)}`}
 const txt=(path,label,ph)=>`<label class="f" for="t-${path}">${label}<input type="text" id="t-${path}" data-s="${path}" value="${esc(getp(S,path)||'')}" placeholder="${ph||''}" autocomplete="off"></label>`;
 const cel=(path,al,cls)=>`<input type="text" ${cls?'class="nm"':'inputmode="decimal"'} id="c-${path}" ${cls?'data-s':'data-k'}="${path}" value="${cls?esc(getp(S,path)||''):val(getp(S,path))}" aria-label="${al}" autocomplete="off">`;
@@ -1096,9 +1133,9 @@ function textoLicoes(n,o){const ls=licoesSessao(n,o),sl=metaGrupo(n);let t=`${sl
  t+=`\nNo valuation, mexe em: ${sl.termo}\nPergunta para levar: ${sl.perg}\n`;return t}
 function vLicoes(n,o){const ls=licoesSessao(n,o),sl=metaGrupo(n),lm=S.modo!=='sessoes',prontas=ls.filter(x=>x.pronta),ac=prontas.filter(x=>x.alerta);
  let h=`<div class="eyebrow">${sl.rot} · ${sl.t}</div><h1>${lm?sl.q:'O que a Sessão '+n+' ensina sobre '+esc(S.nome||'esta empresa')}</h1>
- ${lm?(()=>{const pend=ls.find(x=>!x.pronta);return `<section class="card gold"><h3>O que vocês vão analisar</h3><p class="aprende">${LENTE_ESC[grupos()[n][0]]}</p><p class="note">Façam as análises abaixo, na ordem. Cada uma traz o conceito, pede um palpite, mostra a conta e entrega o insight para a empresa. A última etapa, opcional, é a visão executiva com o coach.</p><div class="row">${pend?`<button class="primary" data-go="${pend.k}">${prontas.length?'Continuar':'Começar'}: ${nome(pend.k)}</button>`:`<button class="primary" data-go="coach${n}">Fechar a lente: visão executiva</button>`}</div></section>`})():`<p class="lead">Cada lição vem acompanhada do que a conta mostrou nesta empresa.</p>`}${avisoReal()}
+ ${lm?(()=>{const pk=PRINC[grupos()[n][0]],pend=ls.find(x=>x.k===pk&&!x.pronta)||ls.find(x=>!x.pronta);return `<section class="card gold"><h3>O que vocês vão analisar</h3><p class="aprende">${LENTE_ESC[grupos()[n][0]]}</p><p class="note">Comecem pela <b>análise principal</b>; as outras, se der tempo. Cada análise pede uma decisão (o palpite), mostra a conta e a ponte com o valuation. A última etapa, opcional, é a visão executiva com o coach.</p><div class="row">${pend?`<button class="primary" data-go="${pend.k}">${prontas.length?'Continuar':'Começar'}: ${nome(pend.k)}</button>`:`<button class="primary" data-go="coach${n}">Fechar a lente: visão executiva</button>`}</div></section>`})():`<p class="lead">Cada lição vem acompanhada do que a conta mostrou nesta empresa.</p>`}${avisoReal()}
  <div class="kpis">${kpi('Lições geradas',prontas.length+' de '+ls.length)}${kpi('Com alerta',String(ac.length))}</div>`;
- ls.forEach((x,i)=>{h+=`<section class="card ${x.alerta?'alert':x.pronta?'gold':''}"><div class="row" style="justify-content:space-between"><h3 style="color:var(--gold)">Análise ${i+1} · ${nome(x.k)}</h3>${x.pronta?`<span class="chip ${x.alerta?'a':'o'}">${x.alerta?'Alerta':'Sem alerta'}</span>`:'<span class="chip n">Pendente</span>'}</div>
+ ls.forEach((x,i)=>{h+=`<section class="card ${x.alerta?'alert':x.pronta?'gold':''}"><div class="row" style="justify-content:space-between"><h3 style="color:var(--gold)">Análise ${i+1} · ${nome(x.k)}${lm?(PRINC[grupos()[n][0]]===x.k?' <span class="chip pr">Principal</span>':' <span class="chip n">Se der tempo</span>'):''}</h3>${x.pronta?`<span class="chip ${x.alerta?'a':'o'}">${x.alerta?'Alerta':'Sem alerta'}</span>`:'<span class="chip n">Pendente</span>'}</div>
   <h2>${x.geral}</h2>${x.pronta?`<p><b>Nesta empresa.</b> ${x.texto}</p><p class="note"><b>No valuation.</b> ${L[x.k].ponte}</p>`:`<p class="note">Faça a análise para gerar a lição desta empresa.</p><div class="row"><button data-go="${x.k}">Fazer a análise ${nome(x.k)}</button></div>`}</section>`});
  h+=`<section class="card"><h3>O que fica para o valuation</h3><p><b>Termo da equação de valor.</b> ${sl.termo}</p>
  <p>${prontas.length?(ac.length?`Das ${prontas.length} análises feitas, ${ac.length===1?'uma acendeu':ac.length+' acenderam'} alerta: ${ac.map(x=>nome(x.k)).join(', ')}. É por ${ac.length===1?'ela':'elas'} que a conversa com a gestão deve começar.`:`Nenhuma das ${prontas.length} análises feitas acendeu alerta.`):(lm?'Nenhuma análise desta lente foi feita ainda.':'Nenhuma análise desta sessão foi feita ainda.')}</p>
@@ -1124,7 +1161,7 @@ const LENTE_DADO={l1:'Abre com o balanço da empresa.',l2:'Abre com o balanço; 
 const ehLente=g=>/^l\d$/.test(g[0]);
 function escolhidas(){return ((S.tf&&S.tf.lentes)||[]).filter(k=>LENTE_ESC[k])}
 function gruposOrd(){const an=LENTES.filter(ehLente);return [LENTES[0],...escolhidas().map(k=>an.find(g=>g[0]===k)),LENTES.find(g=>g[0]==='resumo')]}
-const pronto=()=>!!((S.real||(S.proprio&&ano(S.cur).cap>0))&&escolhidas().length>=3);
+const MINL=2;const pronto=()=>!!((S.real||(S.proprio&&ano(S.cur).cap>0))&&escolhidas().length>=MINL);
 function views(){return [].concat(...gruposOrd().map(g=>g[2]))}
 function guardaLentes(f){const lz=escolhidas();f();S.tf=S.tf||{decisao:'',sel:{},hip:''};S.tf.lentes=lz}
 const LENTEINFO={1:{t:'Capital',q:'Onde está o capital, e ele rende o que custa?',termo:'O capital empregado, o investimento e a premissa de crescimento.',perg:'A projeção carrega o capital que a promessa ao cliente e o crescimento exigem?'},
@@ -1146,7 +1183,7 @@ function bloqueio(k,o){const f=[];
 function estado(k,o){if(feita(k,o))return o.alert[k]?'alerta':'feita';return bloqueio(k,o).length?'bloq':'aberta'}
 const ORDEM=['cofre','tempo','fila','crescimento','mapa','relogios','compras','regua','prazo','divida','protecao','bancos','painel'];
 function proximo(o){const V=views(),F=k=>feita(k,o)||!V.includes(k),B=k=>bloqueio(k,o).length>0;
- if(!pronto())return{k:'guia',t:'Escolha a empresa e as lentes',d:'No Início, escolha uma das cinco empresas e no mínimo três lentes.'};
+ if(!pronto())return{k:'guia',t:'Escolha a empresa e as lentes',d:'No Início, escolha uma das cinco empresas e duas lentes.'};
  
  const regras=[
   ['mapa',()=>F('fila')&&o.alert.fila,'O capital de giro melhorou por prazo de fornecedor. Vale ver quem financia a cadeia, e a que custo.'],
@@ -1168,8 +1205,8 @@ function passo(k){return '';const o=calc(S),g=LENTES.find(x=>ehLente(x)&&x[2].in
   p=nx?{k:nx[2][0],t:'Lente '+nx[1],d:'Esta lente está completa. Levem-na para o coach e sigam para a próxima: '+LENTEINFO[LENTES.indexOf(nx)].q}:{k:'resumo',t:'Parecer',d:'As lentes escolhidas estão completas. O parecer reúne o que a operação diz sobre o valor da empresa, e é ele que o grupo projeta.'}}
  return `<section class="card gold"><h3>Próximo passo</h3><p><b>${p.t}.</b> ${p.d}</p><div class="row"><button class="primary" data-go="${p.k}">Seguir</button><button data-go="guia">Voltar ao Início</button></div></section>`}
 function escolhaLentes(){const e=escolhidas(),n=e.length;
- return `<section class="card"><h3>As lentes do grupo · ${n} escolhida${n===1?'':'s'}${n<3?` · faltam ${3-n} para o mínimo`:''}</h3>
- <p class="note">Marquem no mínimo três. As lentes escolhidas passam para o início do guia e do menu (com ★), na ordem em que forem marcadas.${S.modo==='sessoes'?' A ordem só muda na organização por lentes.':''}</p>
+ return `<section class="card"><h3>As lentes do grupo · ${n} escolhida${n===1?'':'s'}${n<MINL?` · falta${MINL-n>1?'m':''} ${MINL-n}`:''}</h3>
+ <p class="note">Marquem duas. As lentes escolhidas passam para o início do guia e do menu (com ★), na ordem em que forem marcadas.${S.modo==='sessoes'?' A ordem só muda na organização por lentes.':''}</p>
  <div style="display:flex;flex-direction:column;gap:8px">${LENTES.filter(ehLente).map((g,i)=>{const pos=e.indexOf(g[0]);return `<label class="ck" for="ln-${g[0]}"><input type="checkbox" id="ln-${g[0]}" data-lente="${g[0]}" ${pos>=0?'checked':''}><span><b>${pos>=0?(pos+1)+'ª · ':''}Lente ${i+1} · ${g[1]}</b><small>${LENTEINFO[i+1].q} ${LENTE_ESC[g[0]]}</small></span></label>`}).join('')}</div></section>`}
 function lenteDaAn(k){return LENTES.find(g=>ehLente(g)&&g[2].includes(k))[0]}
 const slug=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -1189,6 +1226,7 @@ function textoCoach(spec){const o=calc(S),ln=linhas(o),apr=spec==='apresentacao'
    {const rs=respostas(k);if(rs){t+=`- Respostas de referência para ${rs.nome}:\n${L[k].q.map((q,i)=>rs.x.r[i]?`  - ${q}\n    [${TIPO[rs.x.r[i][0]]}] ${rs.x.r[i][1]}`:'').join('\n')}\n- Ponte entre operações e finanças: ${rs.x.ponte}\n`}}
    if(S.notes[k])t+=`- Anotações do grupo: ${S.notes[k]}\n`});
   t+=`\nPergunta para levar: ${m.perg}\n`;
+  {const q=((S.tf&&S.tf.lt)||{})[id]||{};if(q.tese||q.num||q.troca)t+=`\nLeitura do grupo nesta lente:\n- Tese: ${q.tese||'(não preenchida)'}\n- Número que a sustenta: ${q.num||'(não preenchido)'}\n- O que se ganha e o que se perde: ${q.troca||'(não preenchido)'}\n`}
   if(apr)t+=`\nEixos temáticos desta lente na apresentação:\n${eixosLente(id).map((e,i)=>`${i+1}. ${e}`).join('\n')}\n`});
  if(S.tf&&S.tf.hip)t+=`\n## Dados, estimativas e hipóteses do grupo\n${S.tf.hip}\n`;
 
@@ -1203,7 +1241,7 @@ function vCoach(n,o){const g=LENTES[n],id=g[0],ks=g[2].filter(k=>L[k]),fe=ks.fil
  h+=`<section class="card ${fe.length===ks.length?'ok':'alert'}"><h3>${fe.length} de ${ks.length} análises desta lente feitas</h3><p>${fe.length===ks.length?'A lente está completa. A visão executiva sai com todos os números.':'As análises que faltarem vão como "ainda não feitas", e a visão executiva fica parcial.'}</p>${fe.length<ks.length?`<div class="row">${ks.filter(k=>!feita(k,o)).map(k=>`<button data-go="${k}">Fazer ${nome(k)}</button>`).join('')}</div>`:''}</section>`;
  h+=`<section class="card gold"><h3>Como fazer, em três passos</h3><ol class="q"><li>Baixem o arquivo desta lente, ou copiem o texto.</li><li>Abram uma conversa com o coach instalado no Claude, ChatGPT, Gemini ou Copilot. Ainda não instalaram? Vejam <a href="#instalar">Instalar o coach</a>; leva dois minutos.</li><li>Enviem o arquivo. O coach interpreta os números e fecha com a visão executiva.</li></ol>
  <div class="row"><button class="primary" data-act="cbaixa">Baixar o arquivo</button><button data-act="ccopia">Copiar o texto</button><span class="note" id="cmsg" aria-live="polite"></span></div></section>`;
- h+=`<section class="card"><h3>O que o coach devolve</h3><ol class="q"><li>O que os números dizem sobre a operação, em linguagem simples.</li><li>Como isso chega às finanças e que premissa do valuation muda.</li><li>O que é dado, estimativa ou hipótese, e o que perguntar à gestão.</li><li>O que conferir, se algo parecer incoerente.</li><li><b>A visão executiva:</b> a operação, o dinheiro, o valor, a pergunta para a gestão e uma frase que une os três.</li></ol><p class="note">O coach explica e conecta; a leitura final é do grupo. Com três lentes enviadas na mesma conversa, peçam também a visão executiva da empresa, que une todas.</p></section>`;
+ h+=`<section class="card"><h3>O que o coach devolve</h3><ol class="q"><li>O que os números dizem sobre a operação, em linguagem simples.</li><li>Como isso chega às finanças e que premissa do valuation muda.</li><li>O que é dado, estimativa ou hipótese, e o que perguntar à gestão.</li><li>O que conferir, se algo parecer incoerente.</li><li><b>A visão executiva:</b> a operação, o dinheiro, o valor, a pergunta para a gestão e uma frase que une os três.</li></ol><p class="note">O coach explica e conecta; a leitura final é do grupo. Com as duas lentes enviadas na mesma conversa, peçam também a visão executiva da empresa, que une todas.</p></section>`;
  h+=`<details class="teo"><summary>Ver o que vai no arquivo</summary><textarea id="ctexto" readonly style="min-height:260px;font-size:14px;margin-top:8px">${esc(t)}</textarea></details>`;
  return h+rodape('coach'+n)}
 function abreCoach(spec){const t=textoCoach(spec),m=document.getElementById('modal'),id=spec.startsWith('lente:')?spec.slice(6):spec.startsWith('an:')?lenteDaAn(spec.slice(3)):'todas',
@@ -1216,25 +1254,25 @@ function vGuia(o){const e=escolhidas(),ok=pronto();
  const passoN=(n,on)=>`<span class="passo-n${on?'':' off'}">${n}</span>`;
  const proxL=e.find(id=>{const g=LENTES.find(y=>y[0]===id);return !g[2].filter(k=>L[k]).every(k=>feita(k,o))});
  let h=`<div class="eyebrow">Trabalho final · Operações, Risco e Capital</div><h1>O que a operação revela sobre o valor de uma empresa</h1>
- <p class="lead">Em três passos: escolham uma das cinco empresas, escolham no mínimo três lentes e explorem cada uma. Ao final, apresentem à turma o que encontraram, com a apresentação que o coach monta a partir do parecer da plataforma.</p>`;
+ <p class="lead">Escolham uma das cinco empresas e duas lentes, e explorem cada uma. Ao final, apresentem à turma o que encontraram, com a apresentação que o coach monta a partir do parecer da plataforma.</p>`;
  const eo=empresaOK(o);h+=`<section class="card ${eo?'ok':'gold'}"><h3 style="display:flex;align-items:center">${passoN(1,true)}A empresa${eo?' · '+esc(S.nome):''}</h3>
  <p class="note">Escolham uma das cinco empresas abertas, com o balanço de 2024 e 2025 já carregado a partir dos documentos que elas publicam, ou usem dados próprios.</p>
  <div class="opts">${Object.entries(REAIS).map(([k,r])=>{const a=ano(r.cur);return `<button class="opt" data-real="${k}" aria-pressed="${!!(S.real&&S.real.k===k)}"><b>${r.nome}</b><br><span class="note">${r.setor} · ROCE de ${pc(a.roce)} · ${nf(a.dio)} dias de estoque</span></button>`}).join('')}</div>
  <div class="row"><button data-go="comparar">Comparar as cinco lado a lado</button>${S.real?'<button data-go="dados">Ver os dados e as hipóteses</button>':''}</div>
  <div class="lin"><div><b>Dados próprios</b>${S.proprio?' <span class="chip o">em uso</span>':''}<br><span class="note">A empresa de um integrante ou outra empresa aberta. Colem ou enviem o balanço de dois anos; a planilha modelo está no AVA.</span></div><button ${S.proprio?'class="primary"':''} data-act="proprios">${S.proprio?'Ver os dados':'Usar dados próprios'}</button></div></section>`;
- h+=`<section class="card ${!eo?'':e.length>=3?'ok':'gold'}"><h3 style="display:flex;align-items:center">${passoN(2,eo)}As lentes · ${e.length} escolhida${e.length===1?'':'s'}${e.length<3?` · faltam ${3-e.length} para o mínimo`:''}</h3>
- <p class="note">Marquem no mínimo três. Cada lente é um jeito de olhar a operação. Quanto mais lentes, mais completo o parecer.</p>
+ h+=`<section class="card ${!eo?'':e.length>=MINL?'ok':'gold'}"><h3 style="display:flex;align-items:center">${passoN(2,eo)}As lentes · ${e.length} escolhida${e.length===1?'':'s'}${e.length<MINL?` · falta${MINL-e.length>1?'m':''} ${MINL-e.length}`:''}</h3>
+ <p class="note">Marquem duas. Cada lente é um jeito de olhar a operação; duas que se completam bastam para um parecer sólido. Quem terminar antes pode acrescentar uma terceira.</p>
  <div style="display:flex;flex-direction:column;gap:8px">${LENTES.filter(ehLente).map((g,i)=>{const pos=e.indexOf(g[0]);return `<label class="ck" for="ln-${g[0]}"><input type="checkbox" id="ln-${g[0]}" data-lente="${g[0]}" ${pos>=0?'checked':''}><span><b>${g[1]}</b> <span class="note">· ${LENTEINFO[i+1].q}</span><span class="aprende" style="display:block;margin-top:4px">${LENTE_ESC[g[0]]}</span><small>${S.proprio&&!S.real?LENTE_DADO[g[0]]:LENTE_DADO_EX}</small></span></label>`}).join('')}</div></section>`;
  h+=`<section class="card ${ok?'gold':''}"><h3 style="display:flex;align-items:center">${passoN(3,ok)}Explorar as lentes</h3>`;
- if(!ok)h+=`<p class="note">${!eo?'Escolham a empresa e as lentes para começar.':'Escolham mais '+(3-e.length)+' lente'+(3-e.length>1?'s':'')+' para começar.'}</p>`;
- else{h+=`<p class="note">Cada lente abre com uma visão geral, explica o conceito, faz as contas e mostra a ponte entre operações e finanças. A última etapa de cada lente, opcional, é a visão executiva com o coach. <b>Contem com cerca de 15 minutos por lente</b>, para sobrar tempo de montar a apresentação.</p>`;
+ if(!ok)h+=`<p class="note">${!eo?'Escolham a empresa e as lentes para começar.':'Escolham mais '+(MINL-e.length)+' lente'+(MINL-e.length>1?'s':'')+' para começar.'}</p>`;
+ else{h+=`<p class="note">Cada lente abre com uma visão geral, explica o conceito, faz as contas e mostra a ponte entre operações e finanças. A última etapa de cada lente, opcional, é a visão executiva com o coach. <b>Contem com cerca de 25 minutos por lente</b>: a análise principal primeiro, as outras se der tempo. Os últimos 10 minutos são para o parecer.</p>`;
   e.forEach(id=>{const g=LENTES.find(x=>x[0]===id),n=LENTES.indexOf(g),ks=g[2].filter(k=>L[k]),fe=ks.filter(k=>feita(k,o)).length,al=ks.filter(k=>feita(k,o)&&o.alert[k]).length;
-   h+=`<div class="lin"><div><b>${g[1]}</b> <span class="prog">· ${fe} de ${ks.length} análises${al?` · ${al} com alerta`:''}</span><br><span class="note">${LENTEINFO[n].q}</span></div><div class="row" style="flex:none"><button ${proxL===id?'class="primary"':''} data-go="${g[2][0]}">${fe?(fe<ks.length?'Continuar':'Rever'):'Começar'}</button></div></div>`});}
+   h+=`<div class="lin"><div><b>${g[1]}</b> <span class="prog">· ${fe} de ${ks.length} análises${al?` · ${al} com alerta`:''}</span><br><span class="note">Análise principal: ${nome(PRINC[id])}</span></div><div class="row" style="flex:none"><button ${proxL===id?'class="primary"':''} data-go="${g[2][0]}">${fe?(fe<ks.length?'Continuar':'Rever'):'Começar'}</button></div></div>`});}
  h+=`</section>`;
  h+=`<section class="card"><h3 style="display:flex;align-items:center">${passoN(4,ok)}Fechar no parecer</h3><p>Depois de explorar as lentes, abram o <b>Parecer</b>. Ele junta sozinho os resultados, os alertas e as hipóteses de cada lente, e o grupo completa com a sua conclusão.</p><p class="note">No Parecer, o grupo baixa um arquivo e pede ao coach que monte a apresentação: cada lente vira um bloco, construído sobre as frases centrais das análises, com foco na ponte entre operações e finanças.</p><div class="row"><button ${ok&&!proxL?'class="primary"':''} data-go="resumo">Abrir o parecer</button></div></section>`;
  h+=`<details class="teo"><summary>Como funciona o trabalho</summary>
  <p><b>Objetivo.</b> Mostrar que entender a operação ajuda a entender o valor de uma empresa.</p>
- <p><b>Em sala, 05/12, das 15h30 às 17h30.</b> Cada grupo escolhe uma das cinco empresas de exemplo, ou usa dados próprios, e explora no mínimo três lentes: capital, tempo, quem financia a cadeia, risco, compras e decisão. Ao final, apresenta à turma o que encontrou, com a apresentação que o coach monta a partir do parecer da plataforma.</p>
+ <p><b>Em sala, 05/12, das 15h30 às 17h30.</b> Cada grupo escolhe uma das cinco empresas de exemplo, ou usa dados próprios, e explora duas lentes, entre seis: capital, tempo, quem financia a cadeia, risco, compras e decisão. Ao final, apresenta à turma o que encontrou, com a apresentação que o coach monta a partir do parecer da plataforma.</p>
  <p><b>Os números.</b> O balanço de cada empresa vem dos documentos que ela publica. O que ela não publica, como fornecedores críticos, prazos e categorias de compra, o grupo estima e declara no parecer. Custo de capital de 12% e imposto de 34% são hipóteses do seminário e podem ser alterados em "Dados e hipóteses".</p>
  <p><b>O coach.</b> Um assistente de IA com as instruções do trabalho final, que vocês instalam no Claude, no ChatGPT, no Gemini ou no Copilot (Apoio › Instalar o coach). É a última etapa de cada lente, para quem quer ir além: recebe os números e os insights da lente e devolve uma visão executiva que une operações e finanças.</p></details>`;
  return h}
@@ -1458,39 +1496,42 @@ function linhas(o){const c=o.c;return{
  painel:S.guess.painel?`${S.painel.map(i=>IND[i][0]).join('; ')}`:'—'}}
 const KS=Object.keys(L);
 function lenteDe(k){const g=LENTES.find(g=>g[0]!=='inicio'&&g[2].includes(k));return g?g[1]:''}
-function selecionadas(){return KS.filter(k=>S.tf.sel[k]&&S.guess[k])}
+function selecionadas(){const e=escolhidas();return KS.filter(k=>S.guess[k]&&e.includes(lenteDaAn(k)))}
 function textoResumo(o){const ln=linhas(o),sel=selecionadas();
  let t=`PARECER DE OPERAÇÕES E SUPPLY CHAIN · ${S.nome||'Empresa'}\n${S.real?`Dados públicos: ${S.real.fonte}${S.real.alterado?' (alterados)':''}. Alertas são resultado mecânico das contas.\n`:''}Custo de capital ${nf(S.wacc,1)}% · Imposto ${nf(S.imp)}% · Régua: R$ 1 de lucro por ano = R$ ${nf(o.f,2)}\n`;
- if(sel.length){const lns=[...new Set(sel.map(k=>lenteDe(k)))];t+=`\nSUGESTÃO DE ROTEIRO · 8 MINUTOS\n\n1. A EMPRESA, EM UMA FRASE\n${S.nome||'(nome)'}${o.hasC?`: receita de R$ ${nf(S.cur.rec)} mi, lucro operacional de R$ ${nf(S.cur.ebit)} mi, capital empregado de R$ ${nf(o.c.cap)} mi, ROCE de ${pc(o.c.roce)}.`:''}\n\n2. AS LENTES EXPLORADAS, E POR QUÊ\n${lns.join(', ')}${lns.length<3?' (mínimo: três lentes)':''}\n`;
+ if(sel.length){const lns=[...new Set(sel.map(k=>lenteDe(k)))];t+=`\nSUGESTÃO DE ROTEIRO\n\n1. A EMPRESA, EM UMA FRASE\n${S.nome||'(nome)'}${o.hasC?`: receita de R$ ${nf(S.cur.rec)} mi, lucro operacional de R$ ${nf(S.cur.ebit)} mi, capital empregado de R$ ${nf(o.c.cap)} mi, ROCE de ${pc(o.c.roce)}.`:''}\n\n2. AS LENTES EXPLORADAS, E POR QUÊ\n${lns.join(', ')}\n`;
   sel.forEach(k=>t+=`- ${lenteDe(k)} · ${L[k].frase}\n`);
   t+=`\n3. O QUE OS NÚMEROS MOSTRARAM\n`;sel.forEach(k=>{t+=`- ${nome(k)}: ${ln[k]}${o.alert[k]?' [alerta]':''}\n`;if(S.notes[k])t+=`  Anotações: ${S.notes[k]}\n`});
+  escolhidas().forEach(id=>{const q=((S.tf&&S.tf.lt)||{})[id]||{};if(q.tese||q.num||q.troca)t+=`\nLENTE ${LENTES.find(x=>x[0]===id)[1].toUpperCase()} · LEITURA DO GRUPO\nTese: ${q.tese||'-'}\nNúmero: ${q.num||'-'}\nGanha e perde: ${q.troca||'-'}\n`});
   t+=`\n4. O QUE A OPERAÇÃO REVELA SOBRE O VALOR\n${S.tf.decisao||'(o que os demonstrativos, sozinhos, não mostram)'}\n`;sel.forEach(k=>t+=`- ${L[k].ponte}\n`);
   t+=`\nHIPÓTESES, LIMITES E FONTES\n${S.tf.hip||'(separe dado, estimativa e hipótese)'}\n`}
  gruposAn().forEach((g,gi)=>{if(licoesSessao(gi+1,o).some(x=>x.pronta&&feita(x.k,o)))t+='\n'+textoLicoes(gi+1,o)});
  t+=`\nTODAS AS ANÁLISES FEITAS\n`;
  KS.filter(k=>S.guess[k]).forEach(k=>{t+=`\n${nome(k)} · ${L[k].frase}\n   ${ln[k]}\n   Alerta: ${o.alert[k]?'ACESO':'não'}\n`;if(o.alert[k])L[k].q.forEach(q=>t+=`   - ${q}\n`);if(S.notes[k])t+=`   Anotações: ${S.notes[k]}\n`});return t}
-function vResumo(o){const ln=linhas(o),feitas=KS.filter(k=>S.guess[k]),acesos=feitas.filter(k=>o.alert[k]),sel=selecionadas(),blocos=[...new Set(sel.map(k=>lenteDe(k)))];
+function vResumo(o){const ln=linhas(o),feitas=KS.filter(k=>S.guess[k]),acesos=feitas.filter(k=>o.alert[k]),e=escolhidas();
+ const area=(path,label,ph,alt)=>`<label class="f" for="a-${path}">${label}<textarea id="a-${path}" data-area="${path}" placeholder="${ph}" style="min-height:${alt||70}px">${esc(getp(S,path)||'')}</textarea></label>`;
  let h=`<div class="eyebrow">Parecer</div><h1>O que a operação diz sobre o valor de ${esc(S.nome||'a empresa avaliada')}</h1>${avisoReal()}
- <div class="kpis">${kpi('Lentes exploradas',String(escolhidas().length))}${kpi('Análises feitas',String(feitas.length))}${kpi('Alertas acesos',String(acesos.length))}${kpi('Régua da empresa','R$ '+nf(o.f,2),'por R$ 1 de lucro ao ano')}</div>`;
- h+=sinteseParecer(o);
+ <div class="kpis">${kpi('Lentes exploradas',String(e.length))}${kpi('Análises feitas',String(feitas.length))}${kpi('Alertas acesos',String(acesos.length))}${kpi('Régua da empresa','R$ '+nf(o.f,2),'por R$ 1 de lucro ao ano')}</div>
+ <p class="lead">Três linhas por lente bastam para a apresentação: a tese, o número que a sustenta e o que se ganha e se perde. A plataforma já traz a leitura de cada análise; o grupo escreve a sua.</p>`;
+ if(!e.length)h+='<section class="card"><p>Escolham as lentes no Início.</p><div class="row"><button class="primary" data-go="guia">Ir para o Início</button></div></section>';
+ e.forEach(id=>{const g=LENTES.find(x=>x[0]===id),n=LENTES.indexOf(g),m=metaGrupo(n),ks=g[2].filter(k=>L[k]&&feita(k,o)),p='tf.lt.'+id+'.';
+  h+=`<section class="card ${ks.some(k=>o.alert[k])?'alert':'gold'}"><h3>${m.rot} · ${m.q}</h3>
+  ${ks.length?`<details class="teo" style="background:var(--raise)"><summary>O que a plataforma leu nesta lente</summary>${ks.map(k=>`<p><b>${nome(k)}.</b> ${o.alert[k]?'<span class="chip a">Alerta</span> ':''}${licao(k,o)}</p>`).join('')}<p class="note"><b>No valuation, mexe em:</b> ${m.termo}</p></details>`:`<p class="note">Nenhuma análise desta lente feita ainda.</p><div class="row"><button data-go="${PRINC[id]}">Fazer a análise principal: ${nome(PRINC[id])}</button></div>`}
+  ${area(p+'tese','A tese da lente, em uma frase','Ex.: a melhora do capital de giro veio do prazo dos fornecedores, não do estoque')}
+  ${area(p+'num','O número que a sustenta','Ex.: 9 dias a mais de fornecedor = R$ 1,2 bi de caixa, uma vez',48)}
+  ${area(p+'troca','O que se ganha, o que se perde e quem paga','Ex.: ganha caixa uma vez; o fornecedor de dinheiro caro devolve o custo no preço, todo ano')}</section>`});
+ h+=`<section class="card gold"><h3>A tese da empresa</h3>${area('tf.decisao','Em uma frase: o que a operação revela sobre o valor que os demonstrativos, sozinhos, não mostram','Ex.: o retorno alto depende de fornecedores que financiam a operação; a premissa de capital de giro do modelo precisa refletir isso')}
+ ${area('tf.hip','Hipóteses, limites e fontes (opcional)','Separe o que é dado (publicado), estimativa (da plataforma ou do grupo) e hipótese (suposta).',60)}</section>`;
  APR={t:textoCoach('apresentacao'),nome:`apresentacao-${slug(S.nome||'empresa')}.md`};
- h+=`<section class="card ponte"><h3>Montar a apresentação com o coach</h3><p>O coach monta a apresentação com foco na ponte entre operações e finanças. Cada lente vira um bloco, e as frases centrais das análises viram os eixos dos slides, sempre fechando com a visão executiva.</p>
- ${escolhidas().length?`<ol class="q">${escolhidas().map(id=>`<li><b>Lente ${LENTES.find(x=>x[0]===id)[1]}:</b> ${eixosLente(id).join(' · ')}</li>`).join('')}</ol>`:'<p class="note">Escolham as lentes no Início para ver os eixos.</p>'}
- <p class="note">Baixem o arquivo, que leva todas as lentes, os números e os eixos, e enviem ao coach pedindo a apresentação. Ainda não instalaram o coach? <a href="#instalar">Instalar o coach</a>.</p>
+ h+=`<section class="card ponte"><h3>Montar a apresentação com o coach</h3><p>O arquivo leva as lentes, os números, as leituras do grupo e os eixos de cada lente. O coach transforma tudo em uma apresentação com foco na ponte entre operações e finanças.</p>
+ ${e.length?`<ol class="q">${e.map(id=>`<li><b>Lente ${LENTES.find(x=>x[0]===id)[1]}:</b> ${eixosLente(id).join(' · ')}</li>`).join('')}</ol>`:''}
+ <p class="note">Ainda não instalaram o coach? <a href="#instalar">Instalar o coach</a>.</p>
  <div class="row"><button class="primary" data-act="apbaixa">Baixar o arquivo da apresentação</button><button data-act="apcopia">Copiar o texto</button><span class="note" id="apmsg" aria-live="polite"></span></div></section>`;
- h+=`<details class="teo"><summary>Conclusão do grupo, análises escolhidas e hipóteses</summary><section class="card gold" style="border:0;padding:0;background:none"><h3>O que vai para o coach</h3><p class="note">Preencham a conclusão e as hipóteses, e marquem as análises que entram: o coach usa tudo isso para montar a apresentação.</p>
- ${S.real?`<p class="note" style="border-left:3px solid var(--gold);padding-left:12px">${esc(S.real.nome)} é um exemplo da plataforma: o balanço já está carregado. O trabalho do grupo começa onde ele termina: estimar os dados de gestão e da cadeia que a empresa não publica, e interpretar o que aparece.</p>`:''}
- ${txt('tf.decisao','O que a operação revela sobre o valor da empresa','Ex.: a melhora do capital de giro veio do prazo dos fornecedores, não do estoque')}
- <p class="note">Marque abaixo as análises que entram na apresentação. Selecionadas: <b style="color:var(--ink)">${sel.length}</b>${sel.length?` · lentes: ${blocos.join(', ')}`:''}${sel.length&&blocos.length<3?` · faltam ${3-blocos.length} lente${3-blocos.length>1?'s':''} para o mínimo de três`:''}</p>
- <label class="f" for="t-hip">Hipóteses, limites e fontes<textarea id="t-hip" data-area="tf.hip" placeholder="Separe o que é dado (publicado ou fornecido), estimativa (calculada pelo grupo) e hipótese (suposta).">${esc(S.tf.hip||'')}</textarea></label></section></details>
- <h2>Todas as análises</h2>`;
- gruposOrd().filter(ehLente).forEach(([sk,sn,ks])=>{h+=`<div class="row" style="justify-content:space-between"><h3 style="font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)">Lente ${sn}</h3><button data-go="${ks[0]}">Visão geral</button></div>`;ks.filter(k=>L[k]).forEach(k=>{const feito=!!S.guess[k],on=feito&&o.alert[k];
-  h+=`<section class="card ${on?'alert':''}"><div class="row" style="justify-content:space-between"><h3 style="color:var(--gold)">${nome(k)}</h3><span class="chip ${!feito?'n':on?'a':'o'}">${!feito?'Não feita':on?'Alerta':'Sem alerta'}</span></div>
-  <p><b>${L[k].frase}</b></p>${feito?`<p class="num">${esc(ln[k])}</p>`:''}
-  ${on?`<ol class="q">${L[k].q.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
-  ${S.notes[k]?`<p class="note"><b>Anotações:</b> ${esc(S.notes[k])}</p>`:''}
-  ${feito?`<label class="ck" for="u-${k}"><input type="checkbox" id="u-${k}" data-tf="${k}" ${S.tf.sel[k]?'checked':''}><span>Levar para a apresentação</span></label>`:`<div class="row"><button data-go="${k}">Fazer esta análise</button></div>`}</section>`})});
- h+=`<div class="row"><button class="primary" data-act="copiar">Copiar o ${sel.length?'roteiro':'parecer'} em texto</button>${window.self===window.top?'<button data-act="imprimir">Imprimir ou salvar em PDF</button>':''}<span class="note" id="copiado" aria-live="polite"></span></div>
+ h+=`<details class="teo"><summary>Rever as análises</summary>`;
+ gruposOrd().filter(ehLente).forEach(([sk,sn,ks])=>{h+=`<h3 style="font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:10px">Lente ${sn}</h3>`;ks.filter(k=>L[k]).forEach(k=>{const feito=!!S.guess[k],on=feito&&o.alert[k];
+  h+=`<div class="lin"><div><b>${nome(k)}</b>${PRINC[sk]===k?' ★':''} <span class="chip ${!feito?'n':on?'a':'o'}">${!feito?'Não feita':on?'Alerta':'Feita'}</span>${feito?`<br><span class="note num">${esc(ln[k])}</span>`:''}</div><button data-go="${k}">${feito?'Rever':'Fazer'}</button></div>`})});
+ h+=`</details>
+ <div class="row"><button data-act="copiar">Copiar o parecer em texto</button>${window.self===window.top?'<button data-act="imprimir">Imprimir ou salvar em PDF</button>':''}<span class="note" id="copiado" aria-live="polite"></span></div>
  <label class="f hide" id="copia-wrap" for="copia">Selecione e copie o texto<textarea id="copia" readonly style="min-height:220px"></textarea></label>
  <p class="note">Conceitos do seminário Operações, Risco e Capital (EMBA COPPEAD/UFRJ, Prof. Dr. Thiago Fernandes Lima). As contas usam os números informados, que ficam guardados apenas neste navegador.</p>`;
  return h+rodape('resumo')}
@@ -1503,10 +1544,10 @@ function renderSide(o,v){const e=escolhidas(),st=k=>feita(k,o)?(o.alert[k]?'a':'
  let h=`<div class="sb-brand"><small>Operações, Risco e Capital</small><b>Mesa de avaliação</b></div>
  <div class="sb-emp">${empresaOK(o)?`<b>${esc(S.nome||'Empresa')}</b><br><span class="note">${S.real?esc(REAIS[S.real.k].setor)+' · dados públicos':'dados próprios'}</span>`:'<span class="note">Nenhuma empresa escolhida</span>'}${e.length?`<div class="note" style="margin-top:8px">${fe} de ${tot.length} análises feitas</div><div class="sb-prog"><i style="width:${tot.length?Math.round(fe/tot.length*100):0}%"></i></div>`:''}</div>
  <div class="sb-nav"><a class="it" href="#guia" ${cur('guia')}>Início</a><div class="sb-h">Lentes do grupo</div>`;
- if(!e.length)h+=`<p class="note" style="padding:0 10px">Escolham no mínimo três lentes no Início.</p>`;
+ if(!e.length)h+=`<p class="note" style="padding:0 10px">Escolham duas lentes no Início.</p>`;
  e.forEach(id=>{const g=LENTES.find(x=>x[0]===id),ks=g[2].filter(k=>L[k]),f=ks.filter(k=>feita(k,o)).length;
   h+=`<a class="it lens" href="#${g[2][0]}" ${cur(g[2][0])}>${g[1]}<span class="ct">${f}/${ks.length}</span></a>`;
-  ks.forEach(k=>{const x=st(k);h+=`<a class="it sub" href="#${k}" ${cur(k)}><span class="st ${x}" aria-label="${x==='f'?'feita':x==='a'?'feita, com alerta':'a fazer'}">${ic[x]||''}</span>${nome(k)}</a>`});
+  ks.forEach(k=>{const x=st(k);h+=`<a class="it sub" href="#${k}" ${cur(k)}><span class="st ${x}" aria-label="${x==='f'?'feita':x==='a'?'feita, com alerta':'a fazer'}">${ic[x]||''}</span>${nome(k)}${PRINC[id]===k?' ★':''}</a>`});
   const ck='coach'+LENTES.indexOf(g);h+=`<a class="it sub" href="#${ck}" ${cur(ck)}><span class="st c" aria-hidden="true">◆</span>Visão executiva</a>`});
  if(e.length&&e.length<6)h+=`<a class="it sub" href="#guia">+ Adicionar lente</a>`;
  h+=`<div class="sb-h">Fechamento</div><a class="it" href="#resumo" ${cur('resumo')}>Parecer</a><div class="sb-h">Apoio</div><a class="it" href="#comparar" ${cur('comparar')}>Comparar as cinco</a><a class="it" href="#dados" ${cur('dados')}>Dados e hipóteses</a><a class="it" href="#glossario" ${cur('glossario')}>Glossário</a><a class="it" href="#instalar" ${cur('instalar')}>Instalar o coach</a></div>`;
@@ -1521,6 +1562,7 @@ function render(keep){const o=calc(S),v=view();document.getElementById('tema').t
  renderSide(o,v);
  document.getElementById('regua-top').textContent=`${S.nome?S.nome+' · ':''}R$ 1 de lucro por ano = R$ ${nf(o.f,2)}`;
  app.innerHTML=pinta((({raiox:vRaioX,guia:vGuia,glossario:vGlossario,instalar:vInstalar,licoes5:o=>vLicoes(5,o),licoes6:o=>vLicoes(6,o),compras:vCompras,licoes4:o=>vLicoes(4,o),licoes1:o=>vLicoes(1,o),licoes2:o=>vLicoes(2,o),licoes3:o=>vLicoes(3,o),comparar:vComparar,dados:vDados,cofre:vCofre,tempo:vTempo,fila:vFila,regua:vRegua,crescimento:vCresc,relogios:vRelogios,protecao:vProtecao,bancos:vBancos,mapa:vMapa,prazo:vPrazo,divida:vDivida,painel:vPainel,resumo:vResumo})[v]||(o=>vCoach(+v.slice(5),o)))(o));
+ posRender(v,o);
  if(act){const el=document.getElementById(act);if(el)el.focus({preventScroll:true})}
  }
 function touch(p){if(S.exemplo){S.exemplo=false}if(S.real&&(!p||/^(cur|prev)\.|^fin\.(ebitda|divida)$|^sacado\.saldo$/.test(p)))S.real.alterado=true;save()}
@@ -1629,7 +1671,7 @@ function aplicaCen(n,ck,ks,force){const c=CEN[ck];if(!c)return;const cp=x=>JSON.
   else if(p==='prog'){if(force||n.prog==null)n.prog=c.prog}
   else{const [a,b]=p.split('.');n[a]=n[a]||{};if(force||n[a][b]==null||n[a][b]==='')n[a][b]=c[a][b]}}))}
 function cenBox(k){const ck=S.real&&S.real.k,c=ck&&CEN[ck];if(!c||!CENK[k]||!c.base[k])return '';
- return `<section class="card cen"><h3>Cenário de referência · ${esc(REAIS[ck].nome)}</h3><p>${c.base[k]}</p><p class="note">A empresa não divulga esses dados. Os valores abaixo são estimativas da plataforma e já vêm preenchidos: leiam e interpretem. Se quiserem, mudem algum valor para testar "e se?".</p></section>`}
+ return `<section class="card cen"><h3>Cenário de referência · ${esc(REAIS[ck].nome)}</h3><p>${c.base[k]}</p><p class="note">A empresa não divulga esses dados. Os valores são estimativas da plataforma e aparecem só para leitura: são premissas, não decisões do grupo.</p><div class="row"><button data-act="edita">${EDITA?'Voltar às premissas de referência':'Ajustar premissas (opcional)'}</button></div></section>`}
 if(S.real&&S.real.k&&CEN[S.real.k]){aplicaCen(S,S.real.k,null,false)}
 function carregaReal(k){const r=REAIS[k],n=JSON.parse(JSON.stringify(VAZIO));n.nome=r.nome;n.cur=Object.assign({},r.cur);n.prev=Object.assign({},r.prev);n.fin=Object.assign({},r.fin);if(r.sacado)n.sacado=Object.assign({},r.sacado);n.real={k,nome:r.nome,fonte:r.fonte,url:r.url,notas:r.notas};aplicaCen(n,k,null,true);n.modo=S.modo;S=n;save()}
 app.addEventListener('change',e=>{const t=e.target;
@@ -1646,7 +1688,9 @@ app.addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.grow){S.grow[t.dataset.grow]=parse(t.value);delete S.guess.crescimento;save();render(true)}
  else if(t.dataset.note){S.notes[t.dataset.note]=t.value;save()}});
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.rx==='txt'||t.dataset.rx==='nome'){RX[t.dataset.rx]=t.value;return}if(t.dataset.r){setp(S,t.dataset.r,+t.value);save();render(true)}});
+app.addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;const sm=d.querySelector(':scope>summary');if(!sm)return;const k=view()+'|'+sm.textContent.trim();d.open?ABRE.add(k):ABRE.delete(k)},true);
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.act==='edita'){EDITA=!EDITA;render();return}
  if(b.dataset.ex){abreConta(b.dataset.ex);return}
  if(b.dataset.cen){if(S.real&&CEN[S.real.k]){aplicaCen(S,S.real.k,[b.dataset.cen],true);save();render()}return}
  if(b.dataset.coach){abreCoach(b.dataset.coach);return}
