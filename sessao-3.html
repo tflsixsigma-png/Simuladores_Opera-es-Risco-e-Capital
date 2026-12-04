@@ -171,7 +171,7 @@ const PISTA={
  2:'Releiam no Exhibit 2 o que cada grupo disse a Daniel. Quem tem poder para repassar o custo no preço? E quem não tem, como devolve a conta?',
  3:'Olhem o saldo da cadeia grupo a grupo: só cria valor alongar o prazo de quem tem dinheiro mais barato que os 12% da Vitta. E lembrem da Sessão 2: quem é fonte única e ainda está com a janela de exposição aberta?',
  4:'Imaginem o pior ano: uma parada nos frascos tira EBITDA e, no mesmo ano, o Meridional não renova a linha. Qual dos três desenhos o conselho gostaria de ter escolhido?',
- 5:'Para cada indicador, perguntem: ele avisa antes (processo), mede a operação (operacional), mostra o resultado para os bancos (financeira) ou diz quem está pagando a espera (quem financia)? Se o capital de giro melhorar, qual deles mostra se foi a operação ou o fornecedor?'};
+ 5:'Para cada indicador, perguntem: ele mede algo que acontece na cadeia física, como estoque, entregas e faturas, ou algo que acontece com o dinheiro, como prazos, bancos e dívida? Se o capital de giro melhorar, qual deles mostra se foi a operação ou o fornecedor?'};
 const PONTE={
  1:'<b>Operação:</b> nenhuma espera encurta; o estoque continua em 75 dias e as redes, em 90. <b>Dinheiro:</b> R$ 90 mi saem do balanço da Vitta e entram, real por real, no dos fornecedores. <b>Valor:</b> o fluxo de caixa da Vitta melhora uma vez, mas o capital da cadeia é o mesmo. A pergunta passa a ser quem o carrega mais barato.',
  2:'<b>Operação:</b> cada fornecedor passa a esperar 45 dias a mais. <b>Dinheiro:</b> R$ 90 mi liberados uma vez, contra R$ 14,1 mi por ano de custo novo para os fornecedores. <b>Valor:</b> o que voltar no preço é margem perdida todo ano, e cada real vale R$ 5,5 pela régua. Capital entra uma vez; margem sai para sempre.',
@@ -383,45 +383,46 @@ T.push({t:'Quadro 4 · Depender do banco',r(){
 
 // ---------- 5 ----------
 const IND=[
- {k:'pmp',n:'Prazo médio de pagamento, comparado ao do setor',cam:'Quem financia',mon:'Se o prazo da Vitta passou do usual do setor e virou financiamento'},
- {k:'prog',n:'Parcela das contas a pagar em programas com bancos',cam:'Quem financia',mon:'Quanto da conta de fornecedores depende de um banco renovar'},
- {k:'div2',n:'Dívida ÷ EBITDA nas duas leituras do programa',cam:'Financeira',mon:'Se o limite com os bancos aguenta a leitura conservadora'},
- {k:'jan',n:'Janela de exposição dos fornecedores críticos, em dias',cam:'Operacional',mon:'Quantos dias a Vitta ficaria sem um insumo de fonte única'},
- {k:'cdf',n:'Custo do dinheiro dos fornecedores de fonte única',cam:'Processo',mon:'Se o prazo está sufocando quem a Vitta não pode perder'},
- {k:'ccc',n:'Ciclo de caixa, por componente',cam:'Operacional',mon:'Se a melhora de caixa veio da fila mais curta ou do prazo maior'},
- {k:'fat',n:'Faturas contestadas pelas redes',cam:'Processo',mon:'A causa operacional que atrasa o recebimento'}];
-const FRENTES=['Processo','Operacional','Financeira','Quem financia'];
+ {k:'pmp',n:'Prazo médio de pagamento, comparado ao do setor',cam:'Finanças',mon:'Se a Vitta paga bem mais tarde do que o mercado'},
+ {k:'prog',n:'Parcela das contas a pagar em programas com bancos',cam:'Finanças',mon:'Quanto da conta de fornecedores depende de um banco renovar'},
+ {k:'div2',n:'Dívida ÷ EBITDA',cam:'Finanças',mon:'Quanta folga a Vitta tem até o limite combinado com os bancos'},
+ {k:'jan',n:'Janela de exposição dos fornecedores críticos, em dias',cam:'Operação',mon:'Quantos dias a Vitta ficaria sem um insumo de fonte única'},
+ {k:'cdf',n:'Custo do dinheiro dos fornecedores de fonte única',cam:'Finanças',mon:'Se o prazo está sufocando quem a Vitta não pode perder'},
+ {k:'ccc',n:'Ciclo de caixa, por componente',cam:'Operação',mon:'Se a melhora de caixa veio da fila mais curta ou do prazo maior'},
+ {k:'fat',n:'Faturas contestadas pelas redes',cam:'Operação',mon:'A causa operacional que atrasa o recebimento'}];
+const FRENTES=['Operação','Finanças'];
 const FORA=[['Capital de giro total','esconde quem financia: cai tanto quando a fila encurta quanto quando muda de mãos'],['Preço médio de compra','premia o comprador pelo preço e ignora o prazo e o capital que a decisão transfere'],['EBITDA do trimestre','não se altera com o programa; é o indicador que deixaria tudo passar']];
 const MONS=['jan','ccc','prog','fat','div2','cdf','pmp'];
 T.push({t:'Quadro 5 · Painel e recomendação',r(){
  const Q=S.q5,D=desenho(S.q3),r=repasse();
  const divNova=Math.max(0,INV-D.lib-D.cAno),dA=DIV+divNova,dBhi=dA+D.rHi;
  Q.m=Q.m||{};const M=k=>Q.m[k]=Q.m[k]||{};
+ IND.forEach(i=>{if(M(i.k).fr&&!FRENTES.includes(M(i.k).fr))M(i.k).fr=''});
  const pronto=IND.every(i=>M(i.k).mon&&M(i.k).fr);
  if(Q.ok&&!pronto){Q.ok=false;Q.fechado=false}
  const certo=i=>({mon:M(i.k).mon===i.k,fr:M(i.k).fr===i.cam});
  const selx=(val,opts,on)=>{const e=el('select',{class:'ms',onchange:ev=>{on(ev.target.value);rr()}},el('option',{value:''},'Escolha…'),...opts.map(([v,t])=>el('option',Object.assign({value:v},v===val?{selected:''}:{}),t)));if(Q.ok)e.disabled=true;return e};
  const mark=(ok)=>Q.ok?el('span',{class:'mk',style:'color:'+(ok?'var(--grn)':'var(--red)')},ok?' ✓':' ✗'):null;
- const tab=el('table',{class:'liga'},tr(el('th',{style:'width:30%'},'Indicador'),el('th',{style:'width:48%'},'O que ele ajuda a monitorar'),el('th',{style:'width:22%'},'Frente')),
+ const tab=el('table',{class:'liga'},tr(el('th',{style:'width:30%'},'Indicador'),el('th',{style:'width:48%'},'O que ele ajuda a monitorar'),el('th',{style:'width:22%'},'Lado')),
   ...IND.map(i=>{const m=M(i.k),ck=certo(i);return tr(td(el('b',{},i.n)),
    td(el('div',{},selx(m.mon,MONS.map(k=>[k,IND.find(x=>x.k===k).mon]),v=>m.mon=v),mark(ck.mon),Q.ok&&!ck.mon?el('div',{class:'note'},'Resposta: '+i.mon):null)),
    td(el('div',{},selx(m.fr,FRENTES.map(f=>[f,f]),v=>m.fr=v),mark(ck.fr),Q.ok&&!ck.fr?el('div',{class:'note'},'Resposta: '+i.cam):null)))}));
- const passoA=el('div',{class:'card'},el('h3',{},'Passo A · Ligue cada indicador ao que ele monitora e à frente do painel'),
+ const passoA=el('div',{class:'card'},el('h3',{},'Passo A · Ligue cada indicador ao que ele monitora e ao seu lado do painel'),
   el('div',{class:'msg'},H('<b>A mensagem central.</b> Um painel só protege o conselho se cada número financeiro puder ser rastreado até a sua causa na operação, e se mostrar quem está financiando a cadeia.')),
-  txt('<p style="margin:0 0 10px">O painel do conselho tem quatro frentes, ligadas por causa e efeito: <b>processo</b>, que antecipa o problema; <b>operacional</b>, que mede serviço, custo e caixa; <b>financeira</b>, que mostra o resultado para quem financia a empresa; e a linha que esta sessão acrescenta, <b>quem financia a cadeia</b>. Para cada indicador, escolham o que ele ajuda a monitorar e a frente a que pertence.</p>'),tab,
+  txt('<p style="margin:0 0 10px">O painel tem dois lados: <b>operação</b>, o que acontece na cadeia física (estoque, entregas, faturas, exposição a uma parada); e <b>finanças</b>, o que acontece com o dinheiro (prazos, quem financia, dívida). Para cada indicador, escolham o que ele ajuda a monitorar e o lado a que pertence.</p>'),tab,
   el('div',{class:'row'},el('span',{class:'note'},Q.ok?'Ligações conferidas.':pronto?'Tudo ligado. Confiram.':'Escolham as duas colunas de cada linha.'),
    Q.ok?chip('Refazer as ligações',false,()=>{Q.ok=false;Q.fechado=false;rr()},false):chip('Conferir as ligações',false,()=>{if(pronto){Q.ok=true;rr()}},!pronto)));
  let c=null,rec=null;
  if(Q.ok){const sel=IND,ps=[];const acM=IND.filter(i=>certo(i).mon).length,acF=IND.filter(i=>certo(i).fr).length;
-  ps.push(`O grupo acertou ${acM} de 7 ligações e ${acF} de 7 frentes. As marcas ao lado de cada escolha mostram a resposta de referência.`);
-  ps.push('O painel funciona como uma corrente: <b>faturas contestadas</b> e o <b>custo do dinheiro dos fornecedores de fonte única</b> avisam antes; o <b>ciclo de caixa por componente</b> e a <b>janela de exposição</b> mostram se a operação melhorou ou só mudou de mãos; a <b>dívida nas duas leituras</b> mostra o efeito para os bancos; e o <b>prazo comparado ao setor</b> e a <b>parcela em programas com bancos</b> dizem quem financia a cadeia. Sem esta última linha, o conselho veria o capital de giro melhorar e não saberia por quê.');
+  ps.push(`O grupo acertou ${acM} de 7 ligações e ${acF} de 7 lados. As marcas ao lado de cada escolha mostram a resposta de referência.`);
+  ps.push('O painel funciona aos pares, um número de operação ao lado de um de finanças. O <b>ciclo de caixa por componente</b> e as <b>faturas contestadas</b> mostram se a fila encurtou de verdade; o <b>prazo comparado ao setor</b> e a <b>parcela em programas com bancos</b> mostram se a melhora veio só de mudar quem paga. A <b>janela de exposição</b> mostra o risco de parada; o <b>custo do dinheiro dos fornecedores de fonte única</b> mostra se o prazo está aumentando esse risco. E a <b>dívida ÷ EBITDA</b> mostra a folga para absorver um ano ruim. Sem os números de finanças, o conselho veria o capital de giro melhorar e não saberia por quê.');
   ps.push('<b>Por que três indicadores conhecidos ficaram de fora.</b> '+FORA.map(([n,p])=>`${n}: ${p}.`).join(' '));
   c=com(...ps);
   // recomendação
   const G=D.g,nm={g1:'grandes',g2:'médios',g3:'pequenos e especializados'};
   const partes=GR.map(g=>{const x=G[g.k];return `${nm[g.k]}: ${x.p} dias${x.pr?', com o programa do banco':', sem o banco'}`}).join('; ');
   const trat=['manter o programa com o banco a 90 dias, divulgado em nota','limitar o programa com o banco ao prazo usual do setor','usar o banco só para os fornecedores de dinheiro caro e acelerar o caminho de Renata'][S.q4.d??1];
-  const rasc=()=>`Recomendamos financiar a linha premium masculina da seguinte forma. Prazos de pagamento aos fornecedores: ${partes}. ${S.q3.c?'Incluímos o programa de Renata para encurtar a fila, que libera R$ 45 milhões em dezoito meses sem passar pelo balanço de ninguém. ':''}O desenho libera ${mi(D.lib+D.c,1).replace(' mi',' milhões')} de capital${D.dcPos>0.05?` e impõe aos fornecedores ${mi(D.dcPos,1).replace(' mi',' milhões')} por ano de custo adicional`:' sem custo adicional para nenhum grupo de fornecedores'}. ${divNova>0.05?`Os ${mi(divNova,1).replace(' mi',' milhões')} restantes serão dívida nova. `:''}A relação entre dívida e EBITDA ficará em ${fmt(dA/EBITDA,2)} vezes, ou ${fmt(dBhi/EBITDA,2)} na leitura mais conservadora do programa, para um limite de 2,5. Propomos ${trat}. O conselho receberá todo trimestre um painel em quatro frentes: ${FRENTES.map(f=>f.toLowerCase()+' ('+IND.filter(i=>i.cam===f).map(i=>i.n[0].toLowerCase()+i.n.slice(1)).join('; ')+')').join('; ')}.`;
+  const rasc=()=>`Recomendamos financiar a linha premium masculina da seguinte forma. Prazos de pagamento aos fornecedores: ${partes}. ${S.q3.c?'Incluímos o programa de Renata para encurtar a fila, que libera R$ 45 milhões em dezoito meses sem passar pelo balanço de ninguém. ':''}O desenho libera ${mi(D.lib+D.c,1).replace(' mi',' milhões')} de capital${D.dcPos>0.05?` e impõe aos fornecedores ${mi(D.dcPos,1).replace(' mi',' milhões')} por ano de custo adicional`:' sem custo adicional para nenhum grupo de fornecedores'}. ${divNova>0.05?`Os ${mi(divNova,1).replace(' mi',' milhões')} restantes serão dívida nova. `:''}A relação entre dívida e EBITDA ficará em ${fmt(dA/EBITDA,2)} vezes, ou ${fmt(dBhi/EBITDA,2)} na leitura mais conservadora do programa, para um limite de 2,5. Propomos ${trat}. O conselho receberá todo trimestre um painel com dois lados: ${FRENTES.map(f=>f.toLowerCase()+' ('+IND.filter(i=>i.cam===f).map(i=>i.n[0].toLowerCase()+i.n.slice(1)).join('; ')+')').join('; ')}.`;
   if(!Q.fechado&&(!Q.frase||Q.frase===Q.auto)){Q.frase=rasc();Q.auto=Q.frase;save()}
   const ta=el('textarea',{oninput:e=>{Q.frase=e.target.value;save()}});ta.value=Q.frase;ta.disabled=Q.fechado;ta.style.minHeight='260px';
   rec=el('div',{class:'card'},el('h3',{},'Passo B · A recomendação que Marcos, Renata e Helena assinam'),
