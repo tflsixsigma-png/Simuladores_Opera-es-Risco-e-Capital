@@ -168,11 +168,9 @@ const plen=Q=>{Q.pl=Q.pl||{k:'',a1:'',a2:'',a3:''};const P=Q.pl;
  const sel=el('select',{class:'ms',style:'max-width:520px',onchange:e=>{P.k=e.target.value;save()}},el('option',{value:''},'Escolham um indicador…'),...IND.map(i=>el('option',Object.assign({value:i.k},P.k===i.k?{selected:''}:{}),i.n)));
  const area=(f,t,ph)=>{const a=el('textarea',{placeholder:ph,oninput:e=>{P[f]=e.target.value;save()}});a.value=P[f]||'';a.style.minHeight='70px';return el('label',{class:'f3'},el('b',{},t),a)};
  return el('div',{class:'card ponte'},el('h3',{},'Passo C · Para a plenária: um indicador'),
-  txt('<p style="margin:0 0 12px">Cada grupo escolhe um indicador do painel e o apresenta à turma em três minutos, respondendo a três perguntas. O guia de bolso traz, para cada indicador, como calcular, o sinal de alerta e onde achar o dado.</p>'),
-  sel,area('a1','1. O que esse indicador mostrou na Vitta?','O sinal que o grupo viu no caso'),
-  area('a2','2. O que a decisão do grupo fez com ele?','Melhorou, piorou ou deixou em risco, e por quê'),
-  area('a3','3. Como ele aparece na empresa de vocês?','Quem mede, onde está o dado e qual seria o sinal de alerta'),
-  el('div',{class:'row',style:'margin-top:10px'},el('span',{class:'note'},'As respostas entram no resumo em PDF.'),chip('Baixar a análise do grupo (PDF)',false,exportar,false)))};
+  txt('<p style="margin:0 0 12px">Cada grupo escolhe um indicador do painel e o apresenta à turma no tempo orientado pelo professor.</p>'),
+  sel,
+  el('div',{class:'row',style:'margin-top:12px'},el('span'),chip('Baixar a análise do grupo (PDF)',false,exportar,false)))};
 const pista=t=>el('details',{class:'pista'},el('summary',{},'Pista para discutir'),H(`<div class="b">${t}</div>`));
 const ponte=(t,l)=>el('div',{class:'card ponte'},el('h3',{},'A ponte entre operações e finanças'),H(`<p class="pt">${t}</p>`+(l?`<p class="leve"><b>Leve para a sua empresa:</b> ${l}</p>`:'')));
 const LEVE={1:'“Nosso capital de giro melhorou porque reduzimos os dias de estoque e de recebimento, ou porque passamos a pagar mais tarde?”',2:'“Quando alongamos o prazo, quem paga a espera, a que taxa, e isso volta no preço?”',3:'“Nosso programa com banco ajuda os fornecedores de dinheiro caro, ou é só prazo maior para todos?”',4:'“Se o banco deixar de oferecer o programa, quanto caixa precisamos para voltar ao prazo antigo?”',5:'“Cada indicador financeiro do nosso painel tem, ao lado, o indicador de operação que o explica?”'};
@@ -224,7 +222,7 @@ function exportar(){const w=window.open('','_blank');if(!w){alert('Permita janel
  <h1>${esc(S.grupo||'Grupo')} · As decisões do comitê</h1><p class="sub">Caso Vitta Cosméticos · Sessão 3 · Operações, Risco e Capital · COPPEAD/UFRJ · ${new Date().toLocaleDateString('pt-BR')}</p>
  ${linhas.map(l=>`<div class="d"><h2>${l[0]}</h2><p class="dec">Decisão: ${l[1]}</p><p class="imp"><b>Implicação.</b> ${l[2]}</p></div>`).join('')}
  ${S.q5.frase?`<div class="rec"><h2>A consolidação da análise</h2><p>${esc(S.q5.frase)}</p></div>`:''}
- ${S.q5.pl&&S.q5.pl.k?`<div class="rec" style="border-color:#14213D"><h2 style="color:#14213D">Para a plenária · ${esc(IND.find(i=>i.k===S.q5.pl.k).n)}</h2><p><b>O que mostrou na Vitta.</b> ${esc(S.q5.pl.a1)||'—'}</p><p><b>O que a decisão do grupo fez com ele.</b> ${esc(S.q5.pl.a2)||'—'}</p><p><b>Como aparece na nossa empresa.</b> ${esc(S.q5.pl.a3)||'—'}</p></div>`:''}
+ ${S.q5.pl&&S.q5.pl.k?`<div class="rec" style="border-color:#14213D"><h2 style="color:#14213D">Para a plenária</h2><p>Indicador escolhido pelo grupo: <b>${esc(IND.find(i=>i.k===S.q5.pl.k).n)}</b></p></div>`:''}
  <p class="foot">Régua do seminário: R$ 1 de capital = R$ 1; R$ 1 de lucro por ano ≈ R$ 5,5; R$ 1 de dívida = −R$ 1 para o acionista.</p>
  <script>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
 function guia(){const w=window.open('','_blank');if(!w){alert('Permita janelas pop-up para baixar o guia.');return}
@@ -503,7 +501,7 @@ T.push({t:'Quadro 5 · Painel e recomendação',r(){
   fim=el('div',{class:'card',style:'border-left:5px solid var(--amb)'},el('h3',{},'Resumo da análise · '+(S.grupo||'Grupo')),
    el('div',{class:'kpis'},kpi('Capital liberado',mi(D.lib+D.c,1),'amb'),kpi('Fornecedores: custo a mais/ano',mi(D.dcPos,1),D.dcPos>0.05?'red':'grn'),kpi('Valor pela régua',sg(val,0),val>=0?'grn':'red'),kpi('Dívida ÷ EBITDA',fmt(dA/EBITDA,2)+'× a '+fmt(dBhi/EBITDA,2)+'×',dBhi/EBITDA>COV?'red':'grn')),
    el('table',{},tr(th('Grupo de fornecedores'),th('Prazo','n'),th('Banco','n'),th('Ganho (+) ou perda (−) por ano','n')),...GR.map(g=>{const x=D.g[g.k];return tr(td(g.n),td(x.p+' dias','n'),td(x.pr?'Sim':'Não','n'),td(el('b',{style:'color:'+(x.d<=0.005?'var(--grn)':'var(--red)')},Math.abs(x.d)<0.005?'0,0':sg(-x.d,1)),'n'))})),
-   txt('<p style="margin:12px 0 0">Este é o resumo da análise do grupo. Na plenária, o grupo não repete estes números: apresenta um indicador do painel, no Passo C.</p>'));
+   txt('<p style="margin:12px 0 0">Este é o resumo da análise do grupo. Na plenária, o grupo apresenta um indicador do painel, no Passo C.</p>'));
  }
  return el('div',{},eq(['fc','i','div'],'Quadro 5: o painel mantém sob observação as premissas do fluxo de caixa, do capital e da dívida.'),
   el('h2',{},'Quadro 5. O painel do conselho e a recomendação'),el('p',{class:'lead'},'Helena pediu que a proposta viesse acompanhada do que o conselho passaria a acompanhar. Este quadro monta o painel e, com as decisões dos quadros anteriores, a recomendação do comitê.'),
