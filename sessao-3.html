@@ -513,12 +513,20 @@ T.push({t:'Quadro 5 · Painel',r(){
   passoA,Q.ok?null:pista(PISTA[5]),c,rec,fim,Q.ok?plen(Q):null,nav(false,true))}});
 
 // ===================== NAVEGAÇÃO =====================
-function go(){save();window.scrollTo(0,0);rr()}
+
+let ANC=null;
+function marcaAncora(root,ctx){document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,summary,label,input,select,textarea');if(!t||!root().contains(t))return;const c=t.closest('.card');if(!c){ANC=null;return}const h=c.querySelector(':scope>h3,:scope>summary')||c.querySelector('h3');ANC=h?{key:h.textContent.trim(),top:c.getBoundingClientRect().top,ctx:ctx(),t:Date.now()}:null},true)}
+function ancora(root,ctx){if(!ANC)return;const a=ANC;if(Date.now()-a.t>4000||a.ctx!==ctx()){ANC=null;return}
+ const c=[...root().querySelectorAll('.card')].find(x=>{const h=x.querySelector(':scope>h3,:scope>summary')||x.querySelector('h3');return h&&h.textContent.trim()===a.key});
+ if(c){const d=c.getBoundingClientRect().top-a.top;if(Math.abs(d)>2)window.scrollBy(0,d)}}
+marcaAncora(()=>document.getElementById('main'),()=>S.step);
+function go(){save();ANC=null;window.scrollTo(0,0);rr()}
 function rr(){save();
  const st=document.getElementById('steps');st.innerHTML='';
  T.forEach((t,i)=>st.append(el('span',{class:i===S.step?'cur':(i<S.step?'done':''),onclick:()=>{if(i<=S.step||i===0||S.livre){S.step=i;go()}}},t.t)));
  const m=document.getElementById('main');m.innerHTML='';m.append(T[Math.max(0,Math.min(S.step,T.length-1))].r());
  const c=document.getElementById('livre');if(c)c.checked=!!S.livre;
+ ancora(()=>document.getElementById('main'),()=>S.step);
 }
 document.getElementById('livre').onchange=e=>{S.livre=e.target.checked;rr()};
 (()=>{const t=document.getElementById('tema'),de=document.documentElement,rot=()=>{t.textContent=de.dataset.theme==='light'?'Fundo escuro':'Fundo claro'};rot();t.onclick=()=>{if(de.dataset.theme==='light'){de.removeAttribute('data-theme');LS.set('vitta-tema','dark')}else{de.setAttribute('data-theme','light');LS.set('vitta-tema','light')}rot()}})();

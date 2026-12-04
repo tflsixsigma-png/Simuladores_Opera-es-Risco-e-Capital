@@ -1567,7 +1567,7 @@ function render(keep){const o=calc(S),v=view();document.getElementById('tema').t
  renderSide(o,v);
  document.getElementById('regua-top').textContent=`${S.nome?S.nome+' · ':''}R$ 1 de lucro por ano = R$ ${nf(o.f,2)}`;
  app.innerHTML=pinta((({raiox:vRaioX,guia:vGuia,glossario:vGlossario,instalar:vInstalar,licoes5:o=>vLicoes(5,o),licoes6:o=>vLicoes(6,o),compras:vCompras,licoes4:o=>vLicoes(4,o),licoes1:o=>vLicoes(1,o),licoes2:o=>vLicoes(2,o),licoes3:o=>vLicoes(3,o),comparar:vComparar,dados:vDados,cofre:vCofre,tempo:vTempo,fila:vFila,regua:vRegua,crescimento:vCresc,relogios:vRelogios,protecao:vProtecao,bancos:vBancos,mapa:vMapa,prazo:vPrazo,divida:vDivida,painel:vPainel,resumo:vResumo})[v]||(o=>vCoach(+v.slice(5),o)))(o));
- posRender(v,o);
+ posRender(v,o);ancora(()=>app,()=>view());
  if(act){const el=document.getElementById(act);if(el)el.focus({preventScroll:true})}
  }
 function touch(p){if(S.exemplo){S.exemplo=false}if(S.real&&(!p||/^(cur|prev)\.|^fin\.(ebitda|divida)$|^sacado\.saldo$/.test(p)))S.real.alterado=true;save()}
@@ -1733,7 +1733,14 @@ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='
  if(e.target.id==='mbaixa'){try{const bl=new Blob([COACH.t],{type:'text/markdown;charset=utf-8'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=COACH.nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);document.getElementById('mmsg').textContent='Arquivo baixado: '+COACH.nome}catch(err){document.getElementById('mmsg').textContent='Não foi possível baixar. Use "Copiar o texto".'}}
  if(e.target.id==='mcopia'){const a=document.getElementById('mtexto'),msg=document.getElementById('mmsg'),fb=()=>{a.focus();a.select();msg.textContent='Selecione o texto e copie (Ctrl+C).'};try{navigator.clipboard.writeText(a.value).then(()=>{msg.textContent='Texto copiado.'},fb)}catch(err){fb()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaConta()});
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+
+let ANC=null;
+function marcaAncora(root,ctx){document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,summary,label,input,select,textarea');if(!t||!root().contains(t))return;const c=t.closest('.card');if(!c){ANC=null;return}const h=c.querySelector(':scope>h3,:scope>summary')||c.querySelector('h3');ANC=h?{key:h.textContent.trim(),top:c.getBoundingClientRect().top,ctx:ctx(),t:Date.now()}:null},true)}
+function ancora(root,ctx){if(!ANC)return;const a=ANC;if(Date.now()-a.t>4000||a.ctx!==ctx()){ANC=null;return}
+ const c=[...root().querySelectorAll('.card')].find(x=>{const h=x.querySelector(':scope>h3,:scope>summary')||x.querySelector('h3');return h&&h.textContent.trim()===a.key});
+ if(c){const d=c.getBoundingClientRect().top-a.top;if(Math.abs(d)>2)window.scrollBy(0,d)}}
+marcaAncora(()=>app,()=>view());
+window.addEventListener('hashchange',()=>{ANC=null;render();window.scrollTo(0,0)});
 document.getElementById('menu').addEventListener('click',()=>menu(!document.getElementById('side').classList.contains('open')));
 document.getElementById('veu').addEventListener('click',()=>menu(false));
 document.getElementById('side').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
