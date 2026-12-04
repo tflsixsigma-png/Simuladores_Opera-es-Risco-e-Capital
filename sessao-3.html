@@ -164,7 +164,7 @@ const T=[];
 T.push({t:'Apresentação',r(){return el('div',{},
  eq(['fc','i','div'],'A equação do valor, agora até a última linha: o que pertence ao acionista é o valor da operação menos a dívida.'),
  el('h2',{},'Roteiro de análise'),
- el('p',{class:'lead'},'Este roteiro organiza a análise do caso Vitta Cosméticos: quem paga a fila em cinco quadros, na ordem das perguntas do comitê. Cada quadro apresenta os dados do exhibit correspondente, o cálculo feito pela plataforma, com a fórmula à vista, uma explicação que pode ser aberta em cada passo e a decisão que o quadro exige. O comentário que segue cada decisão a discute à luz das Notas de Ensino 3. Percorra os quadros com o caso impresso: o valor do trabalho está em interpretar os números e defender a decisão em plenária.'),
+ el('p',{class:'lead'},'Este roteiro organiza a análise do caso Vitta Cosméticos: quem paga a fila em cinco quadros, na ordem das perguntas do comitê. Cada quadro apresenta os dados do exhibit correspondente, o cálculo feito pela plataforma, com a fórmula à vista, uma explicação que pode ser aberta em cada passo e a decisão que o quadro exige. Antes de cada decisão, uma pista para discutir, fechada, orienta o raciocínio sem dar a resposta. Depois que o grupo confirma, aparecem a resposta de referência, que discute a escolha à luz das Notas de Ensino 3, e a ponte entre operações e finanças: o que a operação faz, onde isso aparece no dinheiro e o que muda no valor. Percorra os quadros com o caso impresso: o valor do trabalho está em interpretar os números e defender a decisão em plenária.'),
  el('div',{class:'card'},el('h3',{},'Identificação do grupo'),el('input',{type:'text',placeholder:'Grupo (ex.: Grupo 2)',value:S.grupo,oninput:e=>{S.grupo=e.target.value;save();const b=document.getElementById('btn-q1');if(b)b.disabled=!(S.grupo.trim()||S.livre)}})),
  el('div',{class:'card'},el('h3',{},'Parâmetros do caso'),el('table',{},
   tr(td('Custo de capital da Vitta'),td('12% a.a.','n'),td('Régua: R$ 1 de lucro recorrente ≈ R$ 5,5; R$ 1 de capital = R$ 1; R$ 1 de dívida = − R$ 1'),td('0,66 ÷ 0,12','n')),
@@ -202,7 +202,7 @@ T.push({t:'Quadro 1 · Ciclo de caixa',r(){
   c=com(...ps)}
  return el('div',{},eq(['fc'],'Quadro 1: o capital de giro é parte do fluxo de caixa. Quem o financia?'),
   el('h2',{},'Quadro 1. O ciclo de caixa: quem espera pelo dinheiro'),el('p',{class:'lead'},'O Exhibit 1 traz os saldos de dezembro de 2026. Este quadro os converte em dias, mostra quem financia cada etapa e o que a proposta de Marcos altera.'),
-  passoA,passoB,d1,S.q1.ok?null:pista(PISTA[1]),c,S.q1.ok?ponte(PONTE[1]):null,nav(S.q1.ok))}});
+  passoA,passoB,S.q1.ok?null:pista(PISTA[1]),d1,c,S.q1.ok?ponte(PONTE[1]):null,nav(S.q1.ok))}});
 
 // ---------- 2 ----------
 T.push({t:'Quadro 2 · Prazo é empréstimo',r(){
@@ -244,7 +244,7 @@ T.push({t:'Quadro 2 · Prazo é empréstimo',r(){
   c=com(...ps)}
  return el('div',{},eq(['fc'],'Quadro 2: o capital de giro melhora o fluxo de caixa uma vez; a margem perdida o reduz todos os anos.'),
   el('h2',{},'Quadro 2. Prazo é empréstimo'),el('p',{class:'lead'},'Este quadro calcula quanto capital o alongamento transfere a cada grupo de fornecedores, quanto isso custa a quem passa a esperar e o que a régua diz da troca.'),
-  passoA,passoB,passoC,d2,S.q2.ok?null:pista(PISTA[2]),c,S.q2.ok?ponte(PONTE[2]):null,nav(S.q2.ok))}});
+  passoA,passoB,passoC,S.q2.ok?null:pista(PISTA[2]),d2,c,S.q2.ok?ponte(PONTE[2]):null,nav(S.q2.ok))}});
 
 // ---------- 3 ----------
 T.push({t:'Quadro 3 · O programa',r(){
@@ -296,7 +296,7 @@ T.push({t:'Quadro 3 · O programa',r(){
   c=com(...ps)}
  return el('div',{},eq(['fc'],'Quadro 3: trocar o financiador muda o custo de carregar o capital; encurtar a fila reduz o capital.'),
   el('h2',{},'Quadro 3. Trocar o financiador ou encurtar a fila'),el('p',{class:'lead'},'O Exhibit 3 traz o programa do banco e os três caminhos. Este quadro permite desenhar o programa por grupo de fornecedores e compará-lo com a contraproposta de Renata.'),
-  passoA,passoB,res,d3,Q.ok?null:pista(PISTA[3]),c,Q.ok?ponte(PONTE[3]):null,nav(Q.ok))}});
+  passoA,passoB,res,Q.ok?null:pista(PISTA[3]),d3,c,Q.ok?ponte(PONTE[3]):null,nav(Q.ok))}});
 
 // ---------- 4 ----------
 T.push({t:'Quadro 4 · Fornecedor ou dívida',r(){
@@ -318,7 +318,8 @@ T.push({t:'Quadro 4 · Fornecedor ou dívida',r(){
   tr(td('Dívida líquida (R$ mi)'),td(calc(fmt(dA,1)),'n'),td(calc(fmt(dBlo,1)),'n'),td(calc(fmt(dBhi,1)),'n')),
   tr(td('Dívida ÷ EBITDA de R$ 220 mi · limite 2,5'),td(cel(dA,EBITDA),'n'),td(cel(dBlo,EBITDA),'n'),td(cel(dBhi,EBITDA),'n')),
   tr(td(`No ano de uma parada nos frascos (EBITDA de ${EBITDA-EPIS})`),td(cel(dA,EBITDA-EPIS),'n'),td(cel(dBlo,EBITDA-EPIS),'n'),td(cel(dBhi,EBITDA-EPIS),'n')),
-  tr(td('Folga até o limite de R$ 550 mi'),td(calc(sg(550-dA,1)),'n'),td(calc(sg(550-dBlo,1)),'n'),td(calc(sg(550-dBhi,1)),'n')));
+  tr(td('Folga até o limite de R$ 550 mi'),td(calc(sg(550-dA,1)),'n'),td(calc(sg(550-dBlo,1)),'n'),td(calc(sg(550-dBhi,1)),'n')),
+  tr(td(H('<b>Valor do acionista, comparado à leitura A</b> (R$ 1 de dívida = −R$ 1)')),td(calc('referência'),'n'),td(calc(sg(dA-dBlo,1)),'n'),td(calc(sg(dA-dBhi,1)),'n')));
  const passoB=el('div',{class:'card'},el('h3',{},'Passo B · A mesma operação, lida de duas formas'),
   txt('<p style="margin:0 0 10px">A operação da Vitta é a mesma nas três colunas: as mesmas fábricas, o mesmo estoque, as mesmas compras. Muda a leitura do que a Vitta deve ao banco entre o prazo usual e o novo prazo. O contrato de financiamento define dívida como obrigação de natureza financeira, "qualquer que seja a sua denominação contábil".</p>'),tB,
   H('<p class="formula" style="margin-top:10px">Em verde, dentro do limite de 2,5 vezes; em vermelho, acima. A terceira linha repete o teste da Sessão 2: a janela dos frascos segue aberta até outubro, e uma parada típica tira R$ 30 mi do EBITDA.</p>'),
@@ -337,7 +338,7 @@ T.push({t:'Quadro 4 · Fornecedor ou dívida',r(){
   c=com(...ps)}
  return el('div',{},eq(['div'],'Quadro 4: o que se subtrai do valor da operação. R$ 1 de dívida vale R$ 1 a menos para o acionista.'),
   el('h2',{},'Quadro 4. Fornecedor ou dívida'),el('p',{class:'lead'},'O Exhibit 4 traz os dados financeiros, o compromisso com os bancos e a nota da auditoria. Este quadro calcula a dívida ao fim de 2027 com o desenho do grupo, nas leituras possíveis da operação.'),
-  passoA,passoB,d4,S.q4.ok?null:pista(PISTA[4]),c,S.q4.ok?ponte(PONTE[4]):null,nav(S.q4.ok))}});
+  passoA,passoB,S.q4.ok?null:pista(PISTA[4]),d4,c,S.q4.ok?ponte(PONTE[4]):null,nav(S.q4.ok))}});
 
 // ---------- 5 ----------
 const IND=[
