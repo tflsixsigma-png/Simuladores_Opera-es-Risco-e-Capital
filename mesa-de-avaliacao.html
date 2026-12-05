@@ -1715,8 +1715,8 @@ function vAtividades(o){
   <div class="row">${(()=>{const m=NE[ATIV_NE[s.n]];return (m&&m.ok?`<a class="btn" href="${m.arq}" target="_blank" rel="noopener">Notas de Ensino ${m.n} ↗</a>`:'')+(m&&m.caso?`<a class="btn" href="${m.caso[1]}" target="_blank" rel="noopener">${s.n===1?'Minicasos':'Caso'} (PDF) ↗</a>`:'')})()}${s.links.map((l,j)=>`<a class="btn${j===0?' primary':''}" href="${l[1]}"${l[1][0]==='#'?'':' target="_blank" rel="noopener"'}>${l[0]}${l[1][0]==='#'?'':' ↗'}</a>`).join('')}</div></section>`});
  return h+rodape('atividades')}
 const MEM=[
- {n:1,data:'10/10/2026',t:'Desenho da cadeia e capital',arq:'memorias/memoria-sessao-1.pdf',ok:false,r:'A abertura com o triângulo serviço, custo e caixa, o ROCE como árbitro, a reserva de segurança e o minicaso da Vitta apresentado em sala.'},
- {n:2,data:'20/11/2026',t:'Risco e resiliência',arq:'memorias/memoria-sessao-2.pdf',ok:false,r:'A revisão dos minicasos da Sessão 1, o caso de Albuquerque, a matriz de Kraljic, as salinhas e as conclusões da plenária sobre o comitê da Vitta.'},
+ {n:1,data:'10/10/2026',t:'Desenho da cadeia e capital',arq:'memorias/memoria-sessao-1.pdf',ok:true,r:'A abertura com o triângulo serviço, custo e caixa, o ROCE como árbitro, a reserva de segurança e o minicaso da Vitta apresentado em sala.'},
+ {n:2,data:'20/11/2026',t:'Risco e resiliência',arq:'memorias/memoria-sessao-2.pdf',ok:true,r:'A revisão dos minicasos da Sessão 1, o caso de Albuquerque, a matriz de Kraljic, as salinhas e as conclusões da plenária sobre o comitê da Vitta.'},
  {n:3,data:'05/12/2026',t:'Quem financia a cadeia',arq:'memorias/memoria-sessao-3.pdf',ok:false,r:'Disponível depois da aula.'},
  {n:4,data:'05/12/2026',t:'Trabalho final',arq:'memorias/memoria-sessao-4.pdf',ok:false,r:'Disponível depois da aula.'}];
 function vMemorias(o){
