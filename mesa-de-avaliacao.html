@@ -1637,7 +1637,7 @@ function renderSide(o,v){const cur=k=>k===v?'aria-current="page"':'';
  document.getElementById('side').innerHTML=h}
 
 /* ---------- seminário: apostila das lentes, atividades das sessões e memórias ---------- */
-Object.assign(NOME_F,{apostila:'Apostila das lentes',atividades:'Atividades das sessões',memorias:'Memórias das aulas'});
+Object.assign(NOME_F,{notas:'Notas de Ensino',livro:'O livro do seminário',apostila:'Apostila das lentes',atividades:'Atividades das sessões',memorias:'Memórias das aulas'});
 const APO={
  1:{olhar:'Onde a operação prende capital (ativo fixo, estoque, recebíveis, menos fornecedores) e se ele rende mais do que custa; quanto capital cada real de crescimento exige.',
     val:'O ROCE contra o custo de capital, o capital por real de receita na projeção e o retorno do capital novo: crescer pode destruir valor.',
@@ -1712,7 +1712,7 @@ function vAtividades(o){
  ATIV.forEach(s=>{h+=`<section class="card${s.n===4?' gold':''}"><div class="row" style="justify-content:space-between"><h3>Sessão ${s.n} · ${s.t}</h3><span class="chip">${s.data}</span></div>
   <p>${s.o}</p><p class="note"><b>Lentes:</b> ${s.lentes}</p>
   ${s.it.map(x=>`<div class="lin"><div><b>${x[0]}</b><br><span class="note">${x[1]}</span></div></div>`).join('')}
-  <div class="row">${s.links.map((l,j)=>`<a class="btn${j===0?' primary':''}" href="${l[1]}"${l[1][0]==='#'?'':' target="_blank" rel="noopener"'}>${l[0]}${l[1][0]==='#'?'':' ↗'}</a>`).join('')}</div></section>`});
+  <div class="row">${(()=>{const m=NE[ATIV_NE[s.n]];return m&&m.ok?`<a class="btn" href="${m.arq}" target="_blank" rel="noopener">Notas de Ensino ${m.n} ↗</a>`:''})()}${s.links.map((l,j)=>`<a class="btn${j===0?' primary':''}" href="${l[1]}"${l[1][0]==='#'?'':' target="_blank" rel="noopener"'}>${l[0]}${l[1][0]==='#'?'':' ↗'}</a>`).join('')}</div></section>`});
  return h+rodape('atividades')}
 const MEM=[
  {n:1,data:'10/10/2026',t:'Desenho da cadeia e capital',arq:'memorias/memoria-sessao-1.pdf',ok:false,r:'A abertura com o triângulo serviço, custo e caixa, o ROCE como árbitro, a reserva de segurança e o minicaso da Vitta apresentado em sala.'},
@@ -1724,14 +1724,28 @@ function vMemorias(o){
  MEM.forEach(m=>{h+=`<section class="card"><div class="row" style="justify-content:space-between"><h3>Sessão ${m.n} · ${m.t}</h3><span class="chip">${m.data}</span></div><p>${m.r}</p>
   <div class="row">${m.ok?`<a class="btn primary" href="${m.arq}" target="_blank" rel="noopener">Abrir a memória (PDF) ↗</a>`:'<span class="note">Em preparação.</span>'}</div></section>`});
  return h+rodape('memorias')}
-function views(){return ['guia','empresa','lente1','lente2','lente3','lente4','lente5','lente6','comparar','glossario','apostila','atividades','memorias','instalar']}
+const NE=[
+ {n:1,t:'Desenho da cadeia e capital',arq:'notas/notas-de-ensino-1.pdf',ok:false,r:'O triângulo serviço, custo e caixa; onde o capital fica preso; as esperas do estoque; o ciclo de caixa; a régua; o crescimento que cria ou destrói valor.'},
+ {n:2,t:'Risco e resiliência',arq:'notas/notas-de-ensino-2.pdf',ok:true,r:'Os dois relógios e a exposição; o custo esperado de uma parada; evitar, adiar ou compensar; o ano ruim e a folga com os bancos.'},
+ {n:3,t:'Quem financia a cadeia',arq:'notas/notas-de-ensino-3.pdf',ok:true,r:'O ciclo de caixa e quem espera pelo dinheiro; prazo é empréstimo; trocar o financiador ou reduzir o ciclo; quando o prazo vira dívida; o painel de acompanhamento.'}];
+function vNotas(o){
+ let h=`<div class="eyebrow">O seminário</div><h1>Notas de Ensino</h1><p class="lead">A leitura prévia de cada sessão: os conceitos, com exemplos do dia a dia da empresa.</p>`;
+ NE.forEach(m=>{h+=`<section class="card"><h3>Notas de Ensino ${m.n} · ${m.t}</h3><p>${m.r}</p>
+  <div class="row">${m.ok?`<a class="btn primary" href="${m.arq}" target="_blank" rel="noopener">Abrir (PDF) ↗</a>`:'<span class="note">Em preparação.</span>'}</div></section>`});
+ return h+rodape('notas')}
+function vLivro(o){
+ let h=`<div class="eyebrow">O seminário</div><h1>O livro do seminário</h1>`+cardLivro();
+ h+=`<section class="card"><h3>Onde cada lente aparece no livro</h3>${LENTES.filter(ehLente).map((g,i)=>`<div class="lin"><div><b>${g[1]}</b><br><span class="note">${APO[i+1].livro}</span></div></div>`).join('')}</section>`;
+ return h+rodape('livro')}
+const ATIV_NE={1:0,2:1,3:2};
+function views(){return ['guia','empresa','lente1','lente2','lente3','lente4','lente5','lente6','comparar','glossario','notas','apostila','atividades','memorias','livro','instalar']}
 function renderSide(o,v){const cur=k=>k===v?'aria-current="page"':'';
  let h=`<div class="sb-brand"><small>Operações, Risco e Capital</small><b>Mesa de avaliação</b></div>
  <div class="sb-emp">${S.real?`<b>${esc(S.nome)}</b><br><span class="note">${esc(REAIS[S.real.k].setor)} · dados públicos</span>`:'<span class="note">Nenhuma empresa escolhida</span>'}</div>
  <div class="sb-nav"><a class="it" href="#guia" ${cur('guia')}>Início</a><a class="it" href="#instalar" ${cur('instalar')}>Instalar o mentor</a><div class="sb-h">Para consultar</div><a class="it sub" href="#empresa" ${cur('empresa')}>A empresa</a>
  ${LENTES.filter(ehLente).map((g,i)=>`<a class="it sub" href="#lente${i+1}" ${cur('lente'+(i+1))}>Lente ${g[1]}</a>`).join('')}
  <div class="sb-h">Apoio</div><a class="it" href="#comparar" ${cur('comparar')}>Comparar as cinco</a><a class="it" href="#glossario" ${cur('glossario')}>Glossário</a>
- <div class="sb-h">O seminário</div><a class="it" href="#apostila" ${cur('apostila')}>Apostila das lentes</a><a class="it" href="#atividades" ${cur('atividades')}>Atividades das sessões</a><a class="it" href="#memorias" ${cur('memorias')}>Memórias das aulas</a><a class="it" href="${LIVRO}" target="_blank" rel="noopener">O livro do seminário ↗</a></div>`;
+ <div class="sb-h">O seminário</div><a class="it" href="#notas" ${cur('notas')}>Notas de Ensino</a><a class="it" href="#apostila" ${cur('apostila')}>Apostila das lentes</a><a class="it" href="#atividades" ${cur('atividades')}>Atividades das sessões</a><a class="it" href="#memorias" ${cur('memorias')}>Memórias das aulas</a><a class="it" href="#livro" ${cur('livro')}>O livro do seminário</a></div>`;
  document.getElementById('side').innerHTML=h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="apoabrir"],[data-act="apoimprimir"]');if(!b)return;
  document.querySelectorAll('details.apo').forEach(d=>d.open=true);if(b.dataset.act==='apoimprimir')setTimeout(()=>window.print(),50)});
@@ -1761,7 +1775,7 @@ function render(keep){const o=calc(S),v=view();document.getElementById('tema').t
  const act=keep&&document.activeElement&&document.activeElement.id?document.activeElement.id:null;
  renderSide(o,v);
  document.getElementById('regua-top').textContent=`${S.nome?S.nome+' · ':''}R$ 1 de lucro por ano = R$ ${nf(o.f,2)}`;
- app.innerHTML=pinta((({apostila:vApostila,atividades:vAtividades,memorias:vMemorias,empresa:vEmpresa,lente1:o=>vLente(1,o),lente2:o=>vLente(2,o),lente3:o=>vLente(3,o),lente4:o=>vLente(4,o),lente5:o=>vLente(5,o),lente6:o=>vLente(6,o),raiox:vRaioX,guia:vGuia,glossario:vGlossario,instalar:vInstalar,licoes5:o=>vLicoes(5,o),licoes6:o=>vLicoes(6,o),compras:vCompras,licoes4:o=>vLicoes(4,o),licoes1:o=>vLicoes(1,o),licoes2:o=>vLicoes(2,o),licoes3:o=>vLicoes(3,o),comparar:vComparar,dados:vDados,cofre:vCofre,tempo:vTempo,fila:vFila,regua:vRegua,crescimento:vCresc,relogios:vRelogios,protecao:vProtecao,bancos:vBancos,mapa:vMapa,prazo:vPrazo,divida:vDivida,painel:vPainel,resumo:vResumo})[v]||(o=>vCoach(+v.slice(5),o)))(o));
+ app.innerHTML=pinta((({notas:vNotas,livro:vLivro,apostila:vApostila,atividades:vAtividades,memorias:vMemorias,empresa:vEmpresa,lente1:o=>vLente(1,o),lente2:o=>vLente(2,o),lente3:o=>vLente(3,o),lente4:o=>vLente(4,o),lente5:o=>vLente(5,o),lente6:o=>vLente(6,o),raiox:vRaioX,guia:vGuia,glossario:vGlossario,instalar:vInstalar,licoes5:o=>vLicoes(5,o),licoes6:o=>vLicoes(6,o),compras:vCompras,licoes4:o=>vLicoes(4,o),licoes1:o=>vLicoes(1,o),licoes2:o=>vLicoes(2,o),licoes3:o=>vLicoes(3,o),comparar:vComparar,dados:vDados,cofre:vCofre,tempo:vTempo,fila:vFila,regua:vRegua,crescimento:vCresc,relogios:vRelogios,protecao:vProtecao,bancos:vBancos,mapa:vMapa,prazo:vPrazo,divida:vDivida,painel:vPainel,resumo:vResumo})[v]||(o=>vCoach(+v.slice(5),o)))(o));
  posRender(v,o);ancora(()=>app,()=>view());
  if(act){const el=document.getElementById(act);if(el)el.focus({preventScroll:true})}
  }
