@@ -1636,6 +1636,106 @@ function renderSide(o,v){const cur=k=>k===v?'aria-current="page"':'';
  <div class="sb-h">Apoio</div><a class="it" href="#comparar" ${cur('comparar')}>Comparar as cinco</a><a class="it" href="#glossario" ${cur('glossario')}>Glossário</a><a class="it" href="${LIVRO}" target="_blank" rel="noopener">O livro do seminário ↗</a></div>`;
  document.getElementById('side').innerHTML=h}
 
+/* ---------- seminário: apostila das lentes, atividades das sessões e memórias ---------- */
+Object.assign(NOME_F,{apostila:'Apostila das lentes',atividades:'Atividades das sessões',memorias:'Memórias das aulas'});
+const APO={
+ 1:{olhar:'Onde a operação prende capital (ativo fixo, estoque, recebíveis, menos fornecedores) e se ele rende mais do que custa; quanto capital cada real de crescimento exige.',
+    val:'O ROCE contra o custo de capital, o capital por real de receita na projeção e o retorno do capital novo: crescer pode destruir valor.',
+    nao:'O tamanho do capital é decidido por escolhas de desenho da cadeia (fábricas próprias ou terceiros, número de centros de distribuição, nível de serviço prometido), não pelo financeiro. Crescer com mais produtos e canais multiplica estoque de segurança e complexidade: o capital por real de receita nova costuma ser maior que o médio.',
+    livro:'Cap. 1, p. 1–5 (o triângulo serviço, custo e caixa; a empresa que cresceu para trás); Cap. 2, p. 7–8 (margem × giro, custo de capital); Cap. 6–7, p. 24–27 (Fisher e a linha da indiferença); Dilemas 02, 04 e 11.'},
+ 2:{olhar:'Quantos dias o dinheiro espera no estoque, no cliente e no fornecedor, e se a melhora veio da operação ou do prazo.',
+    val:'O investimento em capital de giro projetado, e se a melhora recente é permanente ou só financiamento.',
+    nao:'O estoque tem cinco formas, cada uma com um dono e uma causa. O estoque de segurança cresce com a variabilidade e o prazo de reposição, não com as vendas. Corte por meta vira ruptura e venda perdida, que o balanço não mostra. A data do balanço, no pico sazonal, distorce os dias.',
+    livro:'Cap. 3, p. 14–16 (as cinco formas de estoque e as três alavancas do ciclo); Cap. 4, p. 18 (o custo invisível do estoque); Cap. 5, p. 20–21 (efeito chicote e S&OP); Dilemas 01 e 07.'},
+ 3:{olhar:'Quem paga cada dia de espera da cadeia e a que custo; os programas com banco.',
+    val:'A margem futura (o custo do prazo volta no preço) e a dívida líquida (parte da conta de fornecedores pode ser dívida).',
+    nao:'O prazo de um é o recebimento do outro. O fornecedor devolve o custo da espera no preço, na qualidade ou na prioridade em tempo de escassez. Fornecedor de fonte única e dinheiro caro é risco operacional, não ganho de caixa.',
+    livro:'Cap. 3, p. 15–16 (o prazo de um é o recebimento do outro); Cap. 2, p. 11–12 (ROIC e os passivos sem custo); Cap. 9, p. 33; Dilemas 05 e 06.'},
+ 4:{olhar:'As janelas de exposição a uma parada da cadeia, em dias e em reais, e a folga com os bancos.',
+    val:'O cenário de estresse, o valor em risco e o prêmio de risco que o mercado cobra depois de uma falha.',
+    nao:'O que importa é a janela entre o tempo para recuperar e o tempo para sobreviver de cada item crítico, e não a média. Um corte de estoque ou de segundo fornecedor encurta o tempo de sobrevivência sem aparecer em nenhum indicador financeiro.',
+    livro:'Cap. 8, p. 29–30 (Hendricks e Singhal: −10,28% no anúncio e cerca de −40% em dois anos); Dilema 13.'},
+ 5:{olhar:'O ganho que se repete (preço) contra o que entra uma vez (prazo, estoque), e o custo total.',
+    val:'A margem recorrente contra o capital de giro: o que entra todo ano vale cerca de 5,5 vezes o que entra uma vez.',
+    nao:'O preço unitário esconde o custo total: lote mínimo, prazo de reposição, frete, qualidade e o estoque que a compra gera. O comprador premiado por preço pode estar comprando capital de giro.',
+    livro:'Cap. 4, p. 19 (a falsa economia do sourcing global e o custo total de aquisição); Dilemas 03 e 08.'},
+ 6:{olhar:'Uma decisão de operações posta na régua do valor, e o painel que a acompanha.',
+    val:'O valor criado pela decisão e os indicadores que mostram se as premissas do modelo continuam de pé.',
+    nao:'Indicadores e incentivos de cada área (utilização de fábrica, preço de compra, volume de vendas) podem destruir o ROCE do conjunto. Sem um planejamento de vendas e operações que traduza volume em capital, o financeiro só vê o problema no fechamento do trimestre.',
+    livro:'Cap. 2, p. 8–10 (EVA); Cap. 9, p. 32–37 (o painel de três camadas e os incentivos); Dilemas 03 e 14 a 16.'}};
+const SESS_L={1:'Sessão 1',2:'Sessão 1',3:'Sessão 3',4:'Sessão 2',5:'Sessões 3 e 4',6:'Sessões 1 e 3'};
+function apoConceito(k){const t=TEO[k];if(!t||!L[k])return '';const n=t.length;
+ return `<div style="border-top:1px solid var(--line);padding-top:14px;margin-top:6px"><h3>${nome(k)}</h3><p style="margin-top:6px"><i>${L[k].frase}</i></p>${t.slice(0,n-2).map(x=>`<p style="margin-top:10px">${x}</p>`).join('')}<p class="calc" style="font-size:19px;margin-top:10px">${t[n-2]}</p><p style="margin-top:10px"><b>No valuation:</b> ${L[k].ponte}</p></div>`}
+function vApostila(o){
+ let h=`<div class="eyebrow">Apostila · Operações, Risco e Capital</div><h1>As seis lentes: da operação ao valor</h1>
+ <p class="lead">A teoria do seminário, lente por lente. Para ler antes de usar a Mesa e para consultar depois.</p>
+ <div class="row"><button data-act="apoabrir">Abrir todos os capítulos</button><button data-act="apoimprimir">Imprimir ou salvar em PDF</button></div>`;
+ h+=`<details class="teo apo" open><summary>Introdução · a ponte entre a operação e o valor</summary>
+ <p>Uma empresa vale o caixa que vai gerar, trazido a valor de hoje pelo custo de capital. O caixa de cada ano é o lucro operacional depois do imposto menos o que a empresa precisa investir para continuar operando e crescendo: fábricas, lojas, estoque, prazo aos clientes.</p>
+ <p class="calc" style="font-size:19px">Valor = Σ fluxo de caixa ÷ (1 + custo de capital)<sup>t</sup> · Fluxo de caixa = lucro operacional × (1 − imposto) − investimento em capital fixo e de giro</p>
+ <p>Quase toda decisão de operações mexe em um destes termos: na margem (custo, preço, perdas), no capital (estoque, recebíveis, fornecedores, ativo fixo), no crescimento (quanto capital cada real de receita nova exige), no risco (o ano ruim) ou na dívida (o prazo que vira empréstimo). As seis lentes são seis portas de entrada para esses termos.</p>
+ <p><b>A régua do seminário.</b> Capital e lucro são dinheiros de natureza diferente. Capital liberado entra uma vez; lucro a mais se repete todo ano e vale hoje como uma perpetuidade.</p>
+ <p class="calc" style="font-size:19px">R$ 1 de capital = R$ 1 · R$ 1 de lucro por ano = (1 − imposto) ÷ custo de capital ≈ R$ 5,5 · R$ 1 de dívida = R$ 1 a menos para o acionista</p>
+ <p><b>O árbitro.</b> O retorno sobre o capital empregado (ROCE = margem × giro) diz se o capital que a operação prende rende o que custa. Serviço e custo movem a margem; caixa move o capital (DeSmet, 2018).</p>
+ <p><b>Três camadas em cada lente.</b> A operação e a cadeia (que decisão explica o número e quem a toma), os números (onde ela aparece) e o valuation (que premissa do modelo muda, em que direção e quanto).</p></details>`;
+ LENTES.filter(ehLente).forEach((g,i)=>{const n=i+1,m=LENTEINFO[n],a=APO[n];
+  h+=`<details class="teo apo"><summary>Capítulo ${n} · ${g[1]}</summary>
+  <h2 style="margin-top:4px">${m.q}</h2><p class="note">Vista na ${SESS_L[n]}.</p>
+  <p style="margin-top:10px"><b>O que olhamos.</b> ${a.olhar}</p>
+  <p><b>Por que importa no valuation.</b> ${a.val}</p>
+  ${anKs(n).map(apoConceito).join('')}
+  <div style="border-left:4px solid var(--gold);padding:10px 14px;background:var(--raise);border-radius:8px;margin-top:14px"><p><b>O que quem olha só finanças não vê.</b> ${a.nao}</p></div>
+  <p style="margin-top:12px"><b>Pergunta para levar ao modelo:</b> ${m.perg}</p>
+  <p class="note"><b>No livro:</b> ${a.livro}</p></details>`});
+ h+=`<p class="note">Referências centrais: DeSmet (2018), <i>Supply Chain Strategy and Financial Metrics</i>; Fisher (1997), <i>What is the right supply chain for your product?</i>; Hendricks e Singhal (2003; 2005); Christopher e Ryals (1999); Lima (2026), <i>A interface entre Supply Chain e Finanças Corporativas</i>.</p>`;
+ h+=cardLivro();
+ return h+rodape('apostila')}
+const ATIV=[
+ {n:1,data:'10/10/2026',t:'Desenho da cadeia e capital',lentes:'Capital, Tempo e Decisão',
+  o:'Cada grupo analisou um minicaso numa salinha e apresentou a decisão em plenária, ligando o desenho da cadeia ao capital e ao valor pela régua.',
+  it:[['Minicaso 1 · Vitta Cosméticos','Que cadeia, quanto capital'],['Minicaso 2 · Supermercados Bom Preço','Mudar o desenho ou mudar quem paga'],['Minicaso 3 · Embalagens Sul','Quanto vale uma decisão'],['Minicaso 4 · Farmácias Vida','Crescer para a frente ou para trás'],['Plenária · Autopar','Onde o dinheiro fica parado']],
+  links:[['Simulador dos minicasos','index.html'],['Vídeo · revisão da Sessão 1','videos/video-sessao-1-revisao-narrado.mp4']]},
+ {n:2,data:'20/11/2026',t:'Risco e resiliência',lentes:'Risco',
+  o:'Os grupos atuaram como o comitê da Vitta Cosméticos diante de uma ameaça na cadeia de suprimentos: mediram a exposição, compararam proteções e recomendaram uma combinação, depois de abrir a aula com o caso de Albuquerque (Philips, Nokia e Ericsson, 2000).',
+  it:[['Quadro 1 · Exposição','Em que famílias, e por quantos dias, o caixa pode parar'],['Quadro 2 · Custo esperado','A exposição em reais e a chance de acontecer'],['Quadro 3 · Proteções','Evitar, adiar ou compensar'],['Quadro 4 · A combinação vale?','O custo da proteção contra o episódio evitado'],['Quadro 5 · Uma década','O ano ruim e a folga com os bancos'],['Quadro 6 · Recomendação','A frase do comitê ao conselho']],
+  links:[['Roteiro de análise do comitê','sessao-2.html'],['Vídeo · preparação','videos/video-sessao-2-preparacao-narrado.mp4'],['Vídeo · abertura','videos/video-sessao-2-abertura-narrado.mp4'],['Vídeo · fechamento','videos/video-sessao-2-fechamento-narrado.mp4']]},
+ {n:3,data:'05/12/2026',t:'Quem financia a cadeia',lentes:'Quem financia, Compras e Decisão',
+  o:'De novo como comitê da Vitta, os grupos decidem quem paga a espera da cadeia: o ciclo de caixa, o prazo como empréstimo, a dependência do banco e o painel que acompanha a decisão.',
+  it:[['Quadro 1','O ciclo de caixa: quem espera pelo dinheiro'],['Quadro 2','Prazo é empréstimo'],['Quadro 3','Trocar o financiador ou reduzir o ciclo'],['Quadro 4','Quanto depender do banco'],['Quadro 5','O painel de acompanhamento']],
+  links:[['Vitta · quem paga a fila','sessao-3.html']]},
+ {n:4,data:'05/12/2026',t:'Trabalho final',lentes:'Duas lentes à escolha do grupo',
+  o:'Cada grupo escolhe uma das cinco empresas abertas, analisa duas lentes com o Mentor Operações & Valor e apresenta à turma o que a operação revela sobre o valor da empresa.',
+  it:[['Passo 1 · Plataforma','Escolher a empresa e baixar o dossiê'],['Passo 2 · Mentor','Analisar duas lentes, uma de cada vez'],['Passo 3 · Apresentação','Uma tese, um bloco por lente e o que muda no modelo do analista']],
+  links:[['Começar na Mesa','#guia'],['Instalar o mentor','#instalar']]}];
+function vAtividades(o){
+ let h=`<div class="eyebrow">O seminário</div><h1>As atividades de cada sessão</h1><p class="lead">O que cada sessão trabalhou, com as ferramentas e os vídeos de apoio.</p>`;
+ ATIV.forEach(s=>{h+=`<section class="card${s.n===4?' gold':''}"><div class="row" style="justify-content:space-between"><h3>Sessão ${s.n} · ${s.t}</h3><span class="chip">${s.data}</span></div>
+  <p>${s.o}</p><p class="note"><b>Lentes:</b> ${s.lentes}</p>
+  ${s.it.map(x=>`<div class="lin"><div><b>${x[0]}</b><br><span class="note">${x[1]}</span></div></div>`).join('')}
+  <div class="row">${s.links.map((l,j)=>`<a class="btn${j===0?' primary':''}" href="${l[1]}"${l[1][0]==='#'?'':' target="_blank" rel="noopener"'}>${l[0]}${l[1][0]==='#'?'':' ↗'}</a>`).join('')}</div></section>`});
+ return h+rodape('atividades')}
+const MEM=[
+ {n:1,data:'10/10/2026',t:'Desenho da cadeia e capital',arq:'memorias/memoria-sessao-1.pdf',ok:false,r:'A abertura com o triângulo serviço, custo e caixa, o ROCE como árbitro, a reserva de segurança e o minicaso da Vitta apresentado em sala.'},
+ {n:2,data:'20/11/2026',t:'Risco e resiliência',arq:'memorias/memoria-sessao-2.pdf',ok:false,r:'A revisão dos minicasos da Sessão 1, o caso de Albuquerque, a matriz de Kraljic, as salinhas e as conclusões da plenária sobre o comitê da Vitta.'},
+ {n:3,data:'05/12/2026',t:'Quem financia a cadeia',arq:'memorias/memoria-sessao-3.pdf',ok:false,r:'Disponível depois da aula.'},
+ {n:4,data:'05/12/2026',t:'Trabalho final',arq:'memorias/memoria-sessao-4.pdf',ok:false,r:'Disponível depois da aula.'}];
+function vMemorias(o){
+ let h=`<div class="eyebrow">O seminário</div><h1>Memórias das aulas</h1><p class="lead">O registro do que foi discutido em cada encontro, com os conceitos, os casos e as conclusões da turma. Participantes anonimizados.</p>`;
+ MEM.forEach(m=>{h+=`<section class="card"><div class="row" style="justify-content:space-between"><h3>Sessão ${m.n} · ${m.t}</h3><span class="chip">${m.data}</span></div><p>${m.r}</p>
+  <div class="row">${m.ok?`<a class="btn primary" href="${m.arq}" target="_blank" rel="noopener">Abrir a memória (PDF) ↗</a>`:'<span class="note">Em preparação.</span>'}</div></section>`});
+ return h+rodape('memorias')}
+function views(){return ['guia','empresa','lente1','lente2','lente3','lente4','lente5','lente6','apostila','atividades','memorias','comparar','glossario','instalar']}
+function renderSide(o,v){const cur=k=>k===v?'aria-current="page"':'';
+ let h=`<div class="sb-brand"><small>Operações, Risco e Capital</small><b>Mesa de avaliação</b></div>
+ <div class="sb-emp">${S.real?`<b>${esc(S.nome)}</b><br><span class="note">${esc(REAIS[S.real.k].setor)} · dados públicos</span>`:'<span class="note">Nenhuma empresa escolhida</span>'}</div>
+ <div class="sb-nav"><a class="it" href="#guia" ${cur('guia')}>Início</a><a class="it" href="#instalar" ${cur('instalar')}>Instalar o mentor</a><div class="sb-h">Para consultar</div><a class="it sub" href="#empresa" ${cur('empresa')}>A empresa</a>
+ ${LENTES.filter(ehLente).map((g,i)=>`<a class="it sub" href="#lente${i+1}" ${cur('lente'+(i+1))}>Lente ${g[1]}</a>`).join('')}
+ <div class="sb-h">O seminário</div><a class="it" href="#apostila" ${cur('apostila')}>Apostila das lentes</a><a class="it" href="#atividades" ${cur('atividades')}>Atividades das sessões</a><a class="it" href="#memorias" ${cur('memorias')}>Memórias das aulas</a><a class="it" href="${LIVRO}" target="_blank" rel="noopener">O livro do seminário ↗</a>
+ <div class="sb-h">Apoio</div><a class="it" href="#comparar" ${cur('comparar')}>Comparar as cinco</a><a class="it" href="#glossario" ${cur('glossario')}>Glossário</a></div>`;
+ document.getElementById('side').innerHTML=h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="apoabrir"],[data-act="apoimprimir"]');if(!b)return;
+ document.querySelectorAll('details.apo').forEach(d=>d.open=true);if(b.dataset.act==='apoimprimir')setTimeout(()=>window.print(),50)});
+
 /* ---------- render e eventos ---------- */
 const app=document.getElementById('app');
 const empresaOK=o=>!!(S.real||(S.proprio&&o.hasC));
@@ -1661,7 +1761,7 @@ function render(keep){const o=calc(S),v=view();document.getElementById('tema').t
  const act=keep&&document.activeElement&&document.activeElement.id?document.activeElement.id:null;
  renderSide(o,v);
  document.getElementById('regua-top').textContent=`${S.nome?S.nome+' · ':''}R$ 1 de lucro por ano = R$ ${nf(o.f,2)}`;
- app.innerHTML=pinta((({empresa:vEmpresa,lente1:o=>vLente(1,o),lente2:o=>vLente(2,o),lente3:o=>vLente(3,o),lente4:o=>vLente(4,o),lente5:o=>vLente(5,o),lente6:o=>vLente(6,o),raiox:vRaioX,guia:vGuia,glossario:vGlossario,instalar:vInstalar,licoes5:o=>vLicoes(5,o),licoes6:o=>vLicoes(6,o),compras:vCompras,licoes4:o=>vLicoes(4,o),licoes1:o=>vLicoes(1,o),licoes2:o=>vLicoes(2,o),licoes3:o=>vLicoes(3,o),comparar:vComparar,dados:vDados,cofre:vCofre,tempo:vTempo,fila:vFila,regua:vRegua,crescimento:vCresc,relogios:vRelogios,protecao:vProtecao,bancos:vBancos,mapa:vMapa,prazo:vPrazo,divida:vDivida,painel:vPainel,resumo:vResumo})[v]||(o=>vCoach(+v.slice(5),o)))(o));
+ app.innerHTML=pinta((({apostila:vApostila,atividades:vAtividades,memorias:vMemorias,empresa:vEmpresa,lente1:o=>vLente(1,o),lente2:o=>vLente(2,o),lente3:o=>vLente(3,o),lente4:o=>vLente(4,o),lente5:o=>vLente(5,o),lente6:o=>vLente(6,o),raiox:vRaioX,guia:vGuia,glossario:vGlossario,instalar:vInstalar,licoes5:o=>vLicoes(5,o),licoes6:o=>vLicoes(6,o),compras:vCompras,licoes4:o=>vLicoes(4,o),licoes1:o=>vLicoes(1,o),licoes2:o=>vLicoes(2,o),licoes3:o=>vLicoes(3,o),comparar:vComparar,dados:vDados,cofre:vCofre,tempo:vTempo,fila:vFila,regua:vRegua,crescimento:vCresc,relogios:vRelogios,protecao:vProtecao,bancos:vBancos,mapa:vMapa,prazo:vPrazo,divida:vDivida,painel:vPainel,resumo:vResumo})[v]||(o=>vCoach(+v.slice(5),o)))(o));
  posRender(v,o);ancora(()=>app,()=>view());
  if(act){const el=document.getElementById(act);if(el)el.focus({preventScroll:true})}
  }
