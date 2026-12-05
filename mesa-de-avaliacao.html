@@ -134,7 +134,7 @@ svg text{font-family:var(--body)}
 .hide{display:none!important}
 @media (max-width:640px){table.inputs thead{display:none}table.inputs tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}table.inputs td{border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:4px}table.inputs td:first-child{grid-column:1/-1}table.inputs td::before{content:attr(data-l);font-size:13px;color:var(--mut)}table.inputs td input[type=text]{width:100%;text-align:left}}
 @media (max-width:480px){body{font-size:17px}.card{padding:16px}.barrow{grid-template-columns:1fr auto}.barrow>span:first-child{grid-column:1/-1;margin-bottom:-6px}}
-@media print{header.top,.foot,button{display:none!important}body{background:#fff;color:#000}.card{border-color:#999;background:#fff}.kpi{background:#f2f2f2}.eyebrow,.card h3,.frase i{color:#6b4c00}.lead,.note,.kpi small,.kpi em,th,label.f{color:#333}}
+@media print{header.top,header.topbar,#side,#veu,.foot,button,a.btn{display:none!important}body{background:#fff;color:#000}.card{border-color:#999;background:#fff}.kpi{background:#f2f2f2}.eyebrow,.card h3,.frase i{color:#6b4c00}.lead,.note,.kpi small,.kpi em,th,label.f{color:#333}}
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .25s}}
 
 .shell{display:grid;grid-template-columns:1fr;min-height:100vh}
@@ -1669,7 +1669,7 @@ function apoConceito(k){const t=TEO[k];if(!t||!L[k])return '';const n=t.length;
 function vApostila(o){
  let h=`<div class="eyebrow">Apostila · Operações, Risco e Capital</div><h1>As seis lentes: da operação ao valor</h1>
  <p class="lead">A teoria do seminário, lente por lente. Para ler antes de usar a Mesa e para consultar depois.</p>
- <div class="row"><button data-act="apoabrir">Abrir todos os capítulos</button><button data-act="apoimprimir">Imprimir ou salvar em PDF</button></div>`;
+ <div class="row"><button data-act="apoabrir">Abrir todos os capítulos</button><a class="btn primary" href="notas/apostila-das-lentes.pdf" target="_blank" rel="noopener">Baixar a apostila (PDF) ↗</a><button data-act="apoimprimir">Imprimir</button></div>`;
  h+=`<details class="teo apo" open><summary>Introdução · a ponte entre a operação e o valor</summary>
  <p>Uma empresa vale o caixa que vai gerar, trazido a valor de hoje pelo custo de capital. O caixa de cada ano é o lucro operacional depois do imposto menos o que a empresa precisa investir para continuar operando e crescendo: fábricas, lojas, estoque, prazo aos clientes.</p>
  <p class="calc" style="font-size:19px">Valor = Σ fluxo de caixa ÷ (1 + custo de capital)<sup>t</sup> · Fluxo de caixa = lucro operacional × (1 − imposto) − investimento em capital fixo e de giro</p>
@@ -1748,7 +1748,7 @@ function renderSide(o,v){const cur=k=>k===v?'aria-current="page"':'';
  <div class="sb-h">O seminário</div><a class="it" href="#notas" ${cur('notas')}>Notas de Ensino</a><a class="it" href="#apostila" ${cur('apostila')}>Apostila das lentes</a><a class="it" href="#atividades" ${cur('atividades')}>Atividades das sessões</a><a class="it" href="#memorias" ${cur('memorias')}>Memórias das aulas</a><a class="it" href="#livro" ${cur('livro')}>O livro do seminário</a></div>`;
  document.getElementById('side').innerHTML=h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="apoabrir"],[data-act="apoimprimir"]');if(!b)return;
- document.querySelectorAll('details.apo').forEach(d=>d.open=true);if(b.dataset.act==='apoimprimir')setTimeout(()=>window.print(),50)});
+ document.querySelectorAll('details.apo').forEach(d=>d.open=true);if(b.dataset.act==='apoimprimir'){try{window.print()}catch(err){}}});
 
 /* ---------- render e eventos ---------- */
 const app=document.getElementById('app');
