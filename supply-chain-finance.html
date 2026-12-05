@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBA Supply Chain Finance — Evolução, Taxonomia GSCFF &amp; Arquitetura</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f2942;
+      border: 2px solid #0d9488;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #0d9488;
+    }
+
+    /* Presentation Mode */
+    body.presentation-mode {
+      font-size: 112%;
+    }
+    body.presentation-mode header {
+      padding-top: 1.25rem;
+      padding-bottom: 1.25rem;
+    }
+
+    /* Print Styles */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        font-size: 10pt;
+      }
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 2rem;
+        page-break-inside: avoid;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+      }
+    }
+
+    /* Smooth fade transition */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- TOP EXECUTIVE HEADER -->
+  <header class="bg-gradient-to-r from-[#0b1f33] via-[#0f2942] to-[#163a5c] text-white border-b-4 border-teal-500 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide uppercase bg-teal-500 text-slate-950">
+              Plataforma Interativa • MBA Executivo
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-slate-200 border border-white/20">
+              GSCFF Framework &amp; Mercado Brasileiro (2026)
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Supply Chain Finance (SCF): Evolução, Taxonomia &amp; Arquitetura
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-slate-300 max-w-3xl">
+            Laboratório pedagógico para análise da evolução teórica, classificação internacional (GSCFF), modelagem de arbitragem de crédito e governança contábil.
+          </p>
+        </div>
+
+        <!-- Toolbar Controls -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="btnPresentation" onclick="togglePresentationMode()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer">
+            <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span id="presentationLabel">Modo Sala de Aula</span>
+          </button>
+          <button onclick="window.print()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-teal-500 hover:bg-teal-400 text-slate-950 transition shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Imprimir / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Macro KPI Ribbon -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/15">
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+          <div class="text-xs font-medium text-teal-300 uppercase tracking-wider">Volume Global SCF (2025)</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">~US$ 2,6 Tri</div>
+          <div class="text-xs text-slate-300 mt-0.5">&gt; US$ 1 tri em <em>funds in use</em> (BCR)</div>
+        </div>
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+          <div class="text-xs font-medium text-amber-300 uppercase tracking-wider">Gap de Crédito PME</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">US$ 5,7 Tri</div>
+          <div class="text-xs text-slate-300 mt-0.5">Déficit estrutural global (IFC / ADB)</div>
+        </div>
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+          <div class="text-xs font-medium text-teal-300 uppercase tracking-wider">Spread Brasil (2026)</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">2,2% vs 4,5% a.m.</div>
+          <div class="text-xs text-slate-300 mt-0.5">Leilão Risco Sacado vs CET Giro PME</div>
+        </div>
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+          <div class="text-xs font-medium text-sky-300 uppercase tracking-wider">Selic Referência (Nov/26)</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">13,75% a.a.</div>
+          <div class="text-xs text-slate-300 mt-0.5">Hurdle rate para <em>Dynamic Discounting</em></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY NAVIGATION TABS -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex space-x-1 sm:space-x-2 overflow-x-auto py-2.5" role="tablist">
+        <button onclick="switchTab('tab-timeline')" id="btn-tab-timeline" role="tab"
+          class="tab-btn active-tab flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-[#0f2942] text-white shadow-sm">
+          <span class="w-5 h-5 rounded-full bg-teal-500 text-slate-950 text-xs font-bold flex items-center justify-center">1</span>
+          Evolução Histórica (1970–2026)
+        </button>
+        <button onclick="switchTab('tab-taxonomy')" id="btn-tab-taxonomy" role="tab"
+          class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">2</span>
+          Taxonomia GSCFF
+        </button>
+        <button onclick="switchTab('tab-simulator')" id="btn-tab-simulator" role="tab"
+          class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">3</span>
+          Simulador Financeiro (Brasil)
+        </button>
+        <button onclick="switchTab('tab-architecture')" id="btn-tab-architecture" role="tab"
+          class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-slate-100">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">4</span>
+          Arquitetura, Riscos &amp; Crises
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 1: LINHA DO TEMPO INTERATIVA DA EVOLUÇÃO DO SCF                -->
+    <!-- ===================================================================== -->
+    <section id="tab-timeline" class="tab-panel fade-in">
+      <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Módulo 1 • Gênese Teórica &amp; Tecnológica</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Evolução Histórica do Supply Chain Finance</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Selecione cada estágio evolutivo abaixo para explorar os marcos acadêmicos, a arquitetura de fluxos e os vetores macroeconômicos globais.
+          </p>
+        </div>
+        <div class="text-xs text-slate-500 bg-white px-3 py-2 rounded-lg border border-slate-200">
+          <strong>Premissa Central:</strong> O SCF desloca o foco da <em>otimização isolada do balanço</em> para a <em>eficiência financeira interorganizacional</em>.
+        </div>
+      </div>
+
+      <!-- Interactive Timeline Stepper -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3" id="timelineSelector">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Detailed Era Card -->
+        <div id="timelineDetail" class="mt-6 pt-6 border-t border-slate-200">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Synthesis Matrix & Global Growth Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- SVG Chart: Global SCF Growth & SME Gap -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Escala Global vs. Déficit de Crédito PME</h3>
+            <p class="text-xs text-slate-500 mt-1">Comparativo estrutural (US$ Trilhões — BCR Publishing / IFC / ADB)</p>
+          </div>
+          <div class="my-4">
+            <svg viewBox="0 0 400 230" class="w-full h-auto" role="img" aria-label="Gráfico de escala global de SCF e gap de crédito PME">
+              <!-- Grid lines -->
+              <line x1="50" y1="20" x2="380" y2="20" stroke="#e2e8f0" stroke-dasharray="3 3" />
+              <line x1="50" y1="70" x2="380" y2="70" stroke="#e2e8f0" stroke-dasharray="3 3" />
+              <line x1="50" y1="120" x2="380" y2="120" stroke="#e2e8f0" stroke-dasharray="3 3" />
+              <line x1="50" y1="170" x2="380" y2="170" stroke="#94a3b8" stroke-width="1.5" />
+
+              <!-- Y-axis labels -->
+              <text x="42" y="24" text-anchor="end" font-size="10" fill="#64748b">$6T</text>
+              <text x="42" y="74" text-anchor="end" font-size="10" fill="#64748b">$4T</text>
+              <text x="42" y="124" text-anchor="end" font-size="10" fill="#64748b">$2T</text>
+              <text x="42" y="174" text-anchor="end" font-size="10" fill="#64748b">$0</text>
+
+              <!-- Bar 1: Funds in Use (>1.0T) -->
+              <rect x="75" y="142" width="65" height="28" rx="4" fill="#0d9488" />
+              <text x="107" y="135" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2942">&gt;US$ 1,0T</text>
+              <text x="107" y="188" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Funds in Use</text>
+              <text x="107" y="201" text-anchor="middle" font-size="9" fill="#64748b">(Estoque Ativo)</text>
+
+              <!-- Bar 2: Volume Anual SCF (~2.6T) -->
+              <rect x="180" y="105" width="65" height="65" rx="4" fill="#0f2942" />
+              <text x="212" y="98" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2942">~US$ 2,6T</text>
+              <text x="212" y="188" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Volume SCF</text>
+              <text x="212" y="201" text-anchor="middle" font-size="9" fill="#64748b">(Fluxo Anual 2025)</text>
+
+              <!-- Bar 3: SME Financing Gap (5.7T) -->
+              <rect x="285" y="27" width="65" height="143" rx="4" fill="#d97706" />
+              <text x="317" y="20" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">US$ 5,7T</text>
+              <text x="317" y="188" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Gap PMEs</text>
+              <text x="317" y="201" text-anchor="middle" font-size="9" fill="#64748b">(Demanda Não Atendida)</text>
+            </svg>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+            <strong>Insight para Debate MBA:</strong> Mesmo após atingir US$ 2,6 trilhões em volume global, o SCF tradicional ainda cobre apenas uma fração do déficit de US$ 5,7 trilhões das PMEs, concentrando-se nos fornecedores <em>Tier-1</em> e motivando a corrida pelo <strong>Deep-Tier SCF</strong>.
+          </div>
+        </div>
+
+        <!-- Paradigm Shift Table -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-3">Mudança de Paradigma: Gestão Tradicional vs. SCF Colaborativo</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider">
+                  <th class="p-3 rounded-tl-lg">Dimensão</th>
+                  <th class="p-3">Abordagem Tradicional (Jogo Soma Zero)</th>
+                  <th class="p-3 rounded-tr-lg">Abordagem SCF 2.0 / 3.0 (Arbitragem)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">Unidade de Análise</td>
+                  <td class="p-3 text-slate-600">Firma isolada (maximização unilateral do DPO)</td>
+                  <td class="p-3 text-slate-800">Cadeia de suprimentos integrada (custo de capital da rede)</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">Precificação do Risco</td>
+                  <td class="p-3 text-slate-600">Rating individual do fornecedor PME (spread elevado)</td>
+                  <td class="p-3 text-slate-800">Rating da compradora âncora (<em>investment grade</em> / AAA)</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">Infraestrutura de Funding</td>
+                  <td class="p-3 text-slate-600">Linhas bilaterais fechadas (monobanco)</td>
+                  <td class="p-3 text-slate-800">Ecossistemas multi-lender, FIDCs e leilão reverso</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">Alcance na Cadeia</td>
+                  <td class="p-3 text-slate-600">Restrito a grandes fornecedores diretos (Tier-1)</td>
+                  <td class="p-3 text-slate-800">Expansão para Tier-2 e Tier-3 via tokens/obrigações divisíveis</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">Governança Interna</td>
+                  <td class="p-3 text-slate-600">Silos entre Compras (preço/prazo) e Tesouraria (caixa)</td>
+                  <td class="p-3 text-slate-800"><em>Procurement Finance</em> integrado com KPIs compartilhados</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 2: EXPLORADOR DA TAXONOMIA DO GSCFF                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-taxonomy" class="tab-panel hidden fade-in">
+      <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Módulo 2 • Padronização Internacional (GSCFF 2016 / 2021)</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Explorador da Taxonomia Global Supply Chain Finance Forum</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Filtre por categoria macro ou selecione um instrumento para inspecionar o risco precificado, a estrutura jurídica e os impactos contábeis.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-2" id="taxonomyFilters">
+          <button onclick="filterTaxonomy('ALL')" data-cat="ALL"
+            class="tax-filter-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0f2942] text-white cursor-pointer transition">
+            Todos (11 Instrumentos)
+          </button>
+          <button onclick="filterTaxonomy('RECEIVABLES')" data-cat="RECEIVABLES"
+            class="tax-filter-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            1. Receivables Purchase (4)
+          </button>
+          <button onclick="filterTaxonomy('PAYABLES')" data-cat="PAYABLES"
+            class="tax-filter-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            2. Advanced Payables (3)
+          </button>
+          <button onclick="filterTaxonomy('LOAN')" data-cat="LOAN"
+            class="tax-filter-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            3. Loan / Advance-based (4)
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid of Instruments + Inspector Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Cards Grid -->
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 content-start" id="taxonomyCards">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Sticky Inspector Drawer -->
+        <div class="lg:col-span-5">
+          <div id="taxonomyInspector" class="bg-white rounded-2xl border-2 border-[#0f2942] p-6 shadow-md sticky top-20">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 3: SIMULADOR INTERATIVO DE MODELAGEM FINANCEIRA (BRASIL)       -->
+    <!-- ===================================================================== -->
+    <section id="tab-simulator" class="tab-panel hidden fade-in">
+      <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Módulo 3 • Laboratório Quantitativo de Tesouraria &amp; Compras</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Simulador de Arbitragem de Crédito &amp; Break-Even (Cenário Brasil)</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Modele o impacto da extensão de prazo (DPO), compare o custo do <em>Reverse Factoring</em> frente ao giro PME e avalie o ponto de equilíbrio do <em>Dynamic Discounting</em> sob a Selic a 13,75% a.a.
+          </p>
+        </div>
+
+        <!-- Preset Scenarios -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="applyPreset('base')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer transition">
+            Cenário Base Brasil
+          </button>
+          <button onclick="applyPreset('enterprise')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-100 hover:bg-teal-200 text-teal-900 cursor-pointer transition">
+            Grande Âncora (Spend R$ 2 Bi)
+          </button>
+          <button onclick="applyPreset('dd_viable')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 cursor-pointer transition">
+            Dynamic Discounting Viável
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- LEFT COLUMN: SLIDERS & INPUTS -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Block A: Programa Âncora (DPO & FCF) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-[#0f2942] border-b border-slate-100 pb-2.5 mb-4">
+              A. Parâmetros do Programa (Visão Âncora)
+            </h3>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-700">Spend Anual Elegível (COGS)</span>
+                  <span class="text-teal-700 font-bold" id="valSpend">R$ 500,0 mi</span>
+                </div>
+                <input type="range" id="inSpend" min="50" max="3000" step="50" value="500" oninput="runSimulation()">
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-slate-700">DPO Atual</span>
+                    <span class="text-slate-900 font-bold" id="valDpoOld">30 dias</span>
+                  </div>
+                  <input type="range" id="inDpoOld" min="15" max="90" step="5" value="30" oninput="runSimulation()">
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-slate-700">Novo DPO</span>
+                    <span class="text-teal-700 font-bold" id="valDpoNew">75 dias</span>
+                  </div>
+                  <input type="range" id="inDpoNew" min="30" max="150" step="5" value="75" oninput="runSimulation()">
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-700">Custo de Oportunidade / Selic (a.a.)</span>
+                  <span class="text-slate-900 font-bold" id="valSelic">13,75% a.a.</span>
+                </div>
+                <input type="range" id="inSelic" min="8.0" max="16.5" step="0.25" value="13.75" oninput="runSimulation()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Block B: Operação Pontual de Fatura (Fornecedor vs Dynamic Discounting) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-[#0f2942] border-b border-slate-100 pb-2.5 mb-4">
+              B. Análise da Fatura (Arbitragem vs. Dynamic Discounting)
+            </h3>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-700">Valor de Face da Fatura</span>
+                  <span class="text-slate-900 font-bold" id="valInvoice">R$ 100.000</span>
+                </div>
+                <input type="range" id="inInvoice" min="20000" max="1000000" step="10000" value="100000" oninput="runSimulation()">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-700">Dias Antecipados (Prazo Remanescente)</span>
+                  <span class="text-slate-900 font-bold" id="valDays">60 dias</span>
+                </div>
+                <input type="range" id="inDays" min="15" max="120" step="5" value="60" oninput="runSimulation()">
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-slate-700">CET Giro PME (a.m.)</span>
+                    <span class="text-rose-700 font-bold" id="valRatePme">4,50%</span>
+                  </div>
+                  <input type="range" id="inRatePme" min="2.5" max="6.5" step="0.1" value="4.5" oninput="runSimulation()">
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-slate-700">Taxa Leilão SCF (a.m.)</span>
+                    <span class="text-teal-700 font-bold" id="valRateScf">2,25%</span>
+                  </div>
+                  <input type="range" id="inRateScf" min="1.2" max="3.5" step="0.05" value="2.25" oninput="runSimulation()">
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-700">Desconto Ofertado no Dynamic Discounting (%)</span>
+                  <span class="text-amber-700 font-bold" id="valDiscount">2,00%</span>
+                </div>
+                <input type="range" id="inDiscount" min="0.5" max="6.0" step="0.1" value="2.0" oninput="runSimulation()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: RESULTS, CHARTS & FORMULAS -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- KPI Cards Output -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#0f2942] p-4 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Liberação de Caixa (ΔFCF)</div>
+              <div class="text-2xl font-extrabold text-[#0f2942] mt-1" id="outDeltaFcf">R$ 61,64 mi</div>
+              <div class="text-xs text-slate-600 mt-1" id="outDpoDelta">+45 dias no ciclo de pagamento</div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-teal-500 p-4 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Ganho Financeiro Âncora</div>
+              <div class="text-2xl font-extrabold text-teal-700 mt-1" id="outAnchorGain">R$ 8,48 mi/ano</div>
+              <div class="text-xs text-slate-600 mt-1">Rendimento sobre caixa retido (Selic)</div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-emerald-500 p-4 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Economia Fornecedor (Fatura)</div>
+              <div class="text-2xl font-extrabold text-emerald-700 mt-1" id="outSupplierSave">R$ 4.647</div>
+              <div class="text-xs text-slate-600 mt-1" id="outSupplierPct">Redução de 50,5% no custo financeiro</div>
+            </div>
+          </div>
+
+          <!-- Comparison Visual Bar Chart (SVG) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Custo Financeiro da Antecipação na Fatura (R$)</h3>
+                <p class="text-xs text-slate-500">Comparação entre linha bancária tradicional da PME e leilão reverso de Risco Sacado</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200" id="badgeSpread">
+                Arbitragem: -2,25 p.p./mês
+              </span>
+            </div>
+
+            <svg id="simChartSvg" viewBox="0 0 540 135" class="w-full h-auto" role="img" aria-label="Gráfico comparativo de custo financeiro">
+              <!-- Rendered dynamically via JS -->
+            </svg>
+          </div>
+
+          <!-- Dynamic Discounting Break-Even & Tax Impact Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-900">
+                Avaliação de Dynamic Discounting: APR Simples vs. Retorno Composto &amp; Efeito Fiscal
+              </h3>
+              <span id="ddVerdictBadge" class="px-3 py-1 rounded-full text-xs font-bold">
+                <!-- Dynamic -->
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">APR Simples (Fórmula Clássica)</div>
+                <div class="text-lg font-extrabold text-slate-900 mt-0.5" id="outAprSimple">12,42% a.a.</div>
+                <div class="text-[11px] text-slate-500 font-mono mt-0.5">[d / (1 - d)] × (365 / Dias)</div>
+              </div>
+
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Retorno Efetivo Composto</div>
+                <div class="text-lg font-extrabold text-slate-900 mt-0.5" id="outAprCompound">13,08% a.a.</div>
+                <div class="text-[11px] text-slate-500 font-mono mt-0.5">[1 / (1 - d)]^(365/Dias) - 1</div>
+              </div>
+
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase">Desconto Mínimo (Break-Even)</div>
+                <div class="text-lg font-extrabold text-amber-700 mt-0.5" id="outMinDiscount">2,10%</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Para empatar com Selic (<span id="lblSelicRef">13,75%</span>)</div>
+              </div>
+            </div>
+
+            <!-- Fiscal Alert Box (37,07% Lucro Real) -->
+            <div class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs leading-relaxed">
+              <div class="flex items-center gap-2 font-bold text-teal-400 mb-1">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Nota Fiscal Executiva (Lucro Real — Carga Marginal 37,07%):
+              </div>
+              <p class="text-slate-300" id="ddFiscalExplanation">
+                <!-- Dynamic explanation -->
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 4: ARQUITETURA OPERACIONAL, RISCOS & ESTUDO DE CRISES          -->
+    <!-- ===================================================================== -->
+    <section id="tab-architecture" class="tab-panel hidden fade-in space-y-8">
+      <!-- Part A: 4-Stage Operational Diagram -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="mb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Módulo 4A • Engenharia Contratual e Infraestrutura</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">Arquitetura Operacional em 4 Etapas (Padrão Brasil 2026–2028)</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Clique em cada etapa do fluxo para inspecionar os instrumentos jurídicos (PSA vs. RPA), registradoras autorizadas (B3, CERC, Núclea) e requisitos de integração ERP.
+          </p>
+        </div>
+
+        <!-- Interactive 4-Step Flow Diagram -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5" id="archStepsContainer">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Selected Step Deep-Dive -->
+        <div id="archStepDetail" class="bg-slate-50 rounded-xl border border-slate-200 p-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Part B: Risk Mitigation Matrix -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Módulo 4B • Controles Internos e Compliance</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-1">Matriz de Mitigação de Riscos Estruturais em Programas de SCF</h3>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#0f2942] text-white text-xs uppercase tracking-wider">
+                <th class="p-3.5 rounded-tl-lg">Vetor de Risco</th>
+                <th class="p-3.5">Mecanismo de Materialização</th>
+                <th class="p-3.5 rounded-tr-lg">Controles &amp; Salvaguardas Institucionais</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-3.5 font-bold text-slate-900">1. Risco de Diluição<br><span class="text-xs font-normal text-slate-500">(Disputas Comerciais)</span></td>
+                <td class="p-3.5 text-slate-600">Devoluções de mercadorias, avarias, notas de crédito ou glosas reduzem o valor líquido devido após o financiador já ter desembolsado ao fornecedor.</td>
+                <td class="p-3.5 text-slate-800">
+                  <strong>Compromisso Irrevogável de Pagamento (IPU):</strong> Âncora renuncia ao direito de compensação (<em>set-off</em>) frente ao financiador após o aceite da fatura, acertando eventuais glosas em faturas futuras.
+                </td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-bold text-slate-900">2. Fraude &amp; Dupla Cessão<br><span class="text-xs font-normal text-slate-500">(Faturas Fictícias)</span></td>
+                <td class="p-3.5 text-slate-600">Emissão de notas fiscais sem lastro físico real (<em>fatura fria</em>) ou cessão simultânea do mesmo recebível a múltiplos bancos/FIDCs.</td>
+                <td class="p-3.5 text-slate-800">
+                  <strong>Three-way matching</strong> (Pedido + Recebimento Físico + NF-e), registro obrigatório em registradora (B3/CERC/Núclea) e cumprimento do <strong>Ofício-Circular CVM 1/2026</strong> (prova de entrega além do XML).
+                </td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-bold text-slate-900">3. KYC / AML &amp; Cadeia<br><span class="text-xs font-normal text-slate-500">(Risco Reputacional)</span></td>
+                <td class="p-3.5 text-slate-600">Entrada de fornecedores de fachada, empresas sancionadas ou envolvidas em trabalho análogo à escravidão/crimes ambientais.</td>
+                <td class="p-3.5 text-slate-800">
+                  <em>Onboarding</em> digital automatizado (KYC/KYB), validação de beneficiário final, bloqueio automático de CNPJs restritos e integração com <em>scores</em> ESG (ex.: modelo Vestas–Santander/EcoVadis).
+                </td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-bold text-slate-900">4. Concentração &amp; Rollover<br><span class="text-xs font-normal text-slate-500">(Liquidez da Âncora)</span></td>
+                <td class="p-3.5 text-slate-600">Dependência de um único banco ou FIDC que corta limites abruptamente em cenários de estresse macroeconômico, exigindo pagamento à vista aos fornecedores.</td>
+                <td class="p-3.5 text-slate-800">
+                  Arquitetura <strong>multi-lender</strong> com leilão reverso (diversificação entre bancos, FIDCs e SCDs) e monitoramento de limites máximos de alavancagem comercial sobre o EBITDA.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Part C: Comparative Crisis Case Studies + IAS 7 / CPC 03 Checklist -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Crisis Cases -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Módulo 4C • Patologias de Governança</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-1 mb-4">Estudo Comparado de Crises Globais e Brasileiras</h3>
+
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900">Carillion plc (Reino Unido, 2018)</span>
+                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-800">Dívida Oculta &amp; Extensão de Prazo</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Gigante da construção britânica estendeu prazos para <strong>120 dias</strong> e classificou cerca de <strong>£ 498 milhões</strong> de passivos de SCF dentro de "Outros Credores", mascarando sua alavancagem real antes de colapsar em liquidação forçada e catalisar a revisão internacional das normas contábeis.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900">Greensill Capital / Credit Suisse (2021)</span>
+                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">Recebíveis Futuros &amp; Concentração</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Empacotou recebíveis em fundos do Credit Suisse (US$ 10 bi), mas extrapolou o SCF tradicional ao financiar <strong>"recebíveis futuros"</strong> baseados em projeções de vendas sem fatura emitida e com alta concentração na GFG Alliance, levando à insolvência após perda de seguro de crédito.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900">Lojas Americanas (Brasil, 2023)</span>
+                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-800">Fraude Contábil (~R$ 20 bi)</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Combinação de operações de risco sacado não registradas como dívida bancária e contratos fictícios de Verbas de Propaganda Cooperada (VPC). Gerou queda de 77,33% nas ações em um pregão e retração de R$ 12 bi no crédito ao varejo brasileiro.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-slate-900">Casas Bahia (Brasil, 2026)</span>
+                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-sky-100 text-sky-800">Alavancagem Comercial (Sem Fraude)</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Pedido de Recuperação Judicial em ago/2026 com passivo de <strong>R$ 17–17,3 bi</strong> (R$ 8,987 bi em fornecedores/convênio vs. dívida líquida reportada de R$ 1,2 bi). Demonstra que, mesmo com transparência, a dependência excessiva de capital de giro comercial amplia a fragilidade sob juros altos.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Reclassification Checklist (IAS 7 / IFRS 7 / CPC 03 / CPC 40) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border-2 border-[#0f2942] p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Diagnóstico de Auditoria • CPC 03 (R2) &amp; CPC 40 (R1)</span>
+            <h3 class="text-lg font-bold text-slate-900 mt-1">Gatilhos de Reclassificação Contábil</h3>
+            <p class="text-xs text-slate-600 mt-1 mb-4">
+              Marque as características presentes no contrato de Risco Sacado da empresa para avaliar o risco de reclassificação de <em>Fornecedores</em> para <em>Empréstimos e Financiamentos</em>:
+            </p>
+
+            <div class="space-y-2.5" id="auditChecklist">
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 audit-trigger" onchange="evaluateAuditRisk()">
+                <span class="text-xs text-slate-700">
+                  <strong>Extensão atípica de prazo:</strong> O DPO foi dilatado muito além da prática comercial do setor apenas para os fornecedores dentro do convênio bancário.
+                </span>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 audit-trigger" onchange="evaluateAuditRisk()">
+                <span class="text-xs text-slate-700">
+                  <strong>Custo financeiro assumido pela âncora:</strong> A compradora paga juros, tarifas ou <em>rebates</em> diretamente ao banco/FIDC pela dilação do prazo.
+                </span>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 audit-trigger" onchange="evaluateAuditRisk()">
+                <span class="text-xs text-slate-700">
+                  <strong>Garantias reais ou covenants financeiros:</strong> O contrato exige aval, alienação fiduciária ou cláusulas de vencimento antecipado cruzado (<em>cross-default</em>).
+                </span>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input type="checkbox" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 audit-trigger" onchange="evaluateAuditRisk()">
+                <span class="text-xs text-slate-700">
+                  <strong>Novação da obrigação original:</strong> A obrigação comercial com o fornecedor é juridicamente extinta e substituída por um novo título de dívida financeira.
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div id="auditResultBox" class="mt-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+            <!-- Dynamic result -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
+    Dashboard Pedagógico Executivo (MBA) • Baseado na Taxonomia do Global Supply Chain Finance Forum (GSCFF) e no Ambiente Regulatório Brasileiro (CVM 175, CPC 03/40, Duplicata Escritural).
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                            -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // DATA 1: TIMELINE EVOLUTION (1970 - 2026)
+    // -------------------------------------------------------------------------
+    const timelineData = [
+      {
+        id: 'era1',
+        period: 'Anos 1970–1990',
+        shortTitle: 'Firma Isolada & Factoring Clássico',
+        badge: 'Pré-SCF',
+        authors: 'Gestão Tradicional de Working Capital / Factoring Bilateral',
+        context: 'Visão fragmentada da cadeia de suprimentos: cada empresa buscava maximizar unilateralmente seu próprio Ciclo de Conversão de Caixa (CCC), pressionando fornecedores por prazos maiores sem suporte financeiro.',
+        mechanism: 'O desconto de duplicatas e o factoring tradicional ocorriam de forma reativa pelo fornecedor, precificados exclusivamente pelo risco de crédito do cedente (PME), gerando taxas proibitivas que voltavam embutidas no preço dos insumos.',
+        innovation: 'Primeiras experiências embrionárias de confirming bancário na Europa (Espanha/Reino Unido) e na indústria automotiva, ainda baseadas em papel e processos manuais.'
+      },
+      {
+        id: 'era2',
+        period: '2002–2009',
+        shortTitle: 'Formalização Conceitual do SCF',
+        badge: 'Gênese Acadêmica',
+        authors: 'Stemmler (2002), Hofmann (2005), Pfohl & Gomm (2009)',
+        context: 'Consolidação teórica na literatura europeia de logística e finanças: o SCF passa a ser definido como a otimização conjunta dos fluxos financeiros entre duas ou mais organizações da cadeia.',
+        mechanism: 'Formalização do modelo de arbitragem de risco de crédito: o custo de capital da cadeia cai quando o financiador substitui o risco do fornecedor pelo risco da empresa compradora âncora.',
+        innovation: 'Integração conceitual entre fluxos físicos, informacionais e financeiros, criando as bases para o conceito de Procurement Finance.'
+      },
+      {
+        id: 'era3',
+        period: '2008–2014',
+        shortTitle: 'SCF 1.0: Modelo "1+N" Pós-Crise',
+        badge: 'SCF 1.0',
+        authors: 'Bancos Globais & Grandes Compradoras Âncora',
+        context: 'Após a crise financeira global de 2008, a contração de crédito bancário atingiu severamente as PMEs, enquanto grandes corporações acumularam liquidez e buscaram preservar suas cadeias de fornecimento.',
+        mechanism: 'Estrutura "1+N": um grande banco comercial estrutura um programa exclusivo para uma empresa âncora ("1") atender seus fornecedores diretos ("N" — Tier-1) via Reverse Factoring.',
+        innovation: 'Padronização inicial dos programas de Confirming, embora ainda marcada por forte concentração monobancária e alto custo de onboarding manual.'
+      },
+      {
+        id: 'era4',
+        period: '2015–2019',
+        shortTitle: 'SCF 2.0: Plataformas & 4 Fluxos Online',
+        badge: 'SCF 2.0',
+        authors: 'GSCFF (2016), Fintechs de SCF & Integração ERP',
+        context: 'Publicação da Standard Definitions for Techniques of Supply Chain Finance pelo Global Supply Chain Finance Forum (2016) e ascensão de plataformas independentes baseadas em nuvem.',
+        mechanism: 'Sincronização digital dos 4 fluxos (físico, informacional, documental e financeiro) via APIs conectadas aos ERPs, habilitando leilões competitivos e Dynamic Discounting automatizado.',
+        innovation: 'Quebra do monopólio monobancário através de marketplaces de funding e início do escrutínio contábil após o colapso da Carillion (2018).'
+      },
+      {
+        id: 'era5',
+        period: '2020–2026',
+        shortTitle: 'SCF 3.0: Multi-lender, Deep-Tier & IA',
+        badge: 'SCF 3.0',
+        authors: 'Ecossistemas CaaS, FIDCs (CVM 175) & Duplicata Escritural',
+        context: 'Choque pós-pandemia, juros elevados (Selic 13,75% no Brasil em 2026), normas rígidas de transparência (IAS 7/IFRS 7; CPC 03/40) e volume global de ~US$ 2,6 trilhões.',
+        mechanism: 'Arquitetura multi-lender em tempo real (leilão reverso em milissegundos), expansão para fornecedores Tier-2 e Tier-3 (Deep-Tier SCF), gatilhos ESG e registradoras eletrônicas.',
+        innovation: 'Uso de Inteligência Artificial para detecção de anomalias/fraudes, score dinâmico e tokenização/fracionamento de obrigações de pagamento.'
+      }
+    ];
+
+    let activeEraId = 'era5';
+
+    function renderTimeline() {
+      const selector = document.getElementById('timelineSelector');
+      selector.innerHTML = timelineData.map((era, idx) => {
+        const isActive = era.id === activeEraId;
+        return `
+          <button onclick="selectEra('${era.id}')"
+            class="text-left p-3.5 rounded-xl border transition cursor-pointer flex flex-col justify-between ${
+              isActive
+                ? 'bg-[#0f2942] text-white border-[#0f2942] shadow-md ring-2 ring-teal-400'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }">
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider ${isActive ? 'text-teal-300' : 'text-teal-700'}">
+                ${era.period}
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+                isActive ? 'bg-white/15 text-white' : 'bg-slate-200 text-slate-600'
+              }">
+                0${idx + 1}
+              </span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold leading-snug">${era.shortTitle}</div>
+          </button>
+        `;
+      }).join('');
+
+      const current = timelineData.find(e => e.id === activeEraId);
+      const detail = document.getElementById('timelineDetail');
+      detail.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-teal-100 text-teal-900">${current.badge} • ${current.period}</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1.5">${current.shortTitle}</h3>
+          </div>
+          <div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+            <strong>Marcos / Referências:</strong> ${current.authors}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold uppercase text-slate-500 mb-1">Contexto Econômico</div>
+            <p class="text-sm text-slate-700 leading-relaxed">${current.context}</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold uppercase text-teal-700 mb-1">Mecanismo Financeiro</div>
+            <p class="text-sm text-slate-700 leading-relaxed">${current.mechanism}</p>
+          </div>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold uppercase text-[#0f2942] mb-1">Inovação &amp; Ruptura</div>
+            <p class="text-sm text-slate-700 leading-relaxed">${current.innovation}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectEra(id) {
+      activeEraId = id;
+      renderTimeline();
+    }
+
+    // -------------------------------------------------------------------------
+    // DATA 2: GSCFF TAXONOMY
+    // -------------------------------------------------------------------------
+    const taxonomyData = [
+      {
+        id: 'payables_finance',
+        category: 'RECEIVABLES',
+        catLabel: 'Receivables Purchase',
+        name: 'Payables Finance (Risco Sacado)',
+        aka: 'Reverse Factoring / Confirming',
+        riskPriced: 'Risco de Crédito da Compradora (Âncora)',
+        legalMechanism: 'Cessão definitiva de crédito (True Sale) da fatura aprovada pelo sacado para o financiador, acompanhada de compromisso irrevogável de pagamento.',
+        balanceSheet: 'Preserva o caixa da compradora e permite extensão de DPO. Mantido em "Fornecedores" se respeitar padrões comerciais; reclassificado para Dívida se houver novação/extensão atípica (CPC 03/40).',
+        brazilContext: 'Instrumento dominante no Brasil. Opera via plataformas de leilão reverso (2,2%–2,3% a.m.) financiadas por bancos e FIDCs (CVM 175).'
+      },
+      {
+        id: 'receivables_discounting',
+        category: 'RECEIVABLES',
+        catLabel: 'Receivables Purchase',
+        name: 'Receivables Discounting',
+        aka: 'Desconto de Duplicatas / Antecipação de Recebíveis',
+        riskPriced: 'Risco do Cedente (Fornecedor) + Pulverização dos Sacados',
+        legalMechanism: 'Venda de carteira ou faturas individuais pelo fornecedor a um financiador com deságio, podendo ocorrer com ou sem direito de regresso (coobrigação).',
+        balanceSheet: 'Baixa do ativo "Contas a Receber" no balanço do fornecedor quando caracterizada transferência substancial de riscos e benefícios (CPC 48 / IFRS 9).',
+        brazilContext: 'Base histórica do mercado brasileiro de FIDCs multicedentes e duplicatas escriturais registradas em B3, CERC e Núclea.'
+      },
+      {
+        id: 'factoring',
+        category: 'RECEIVABLES',
+        catLabel: 'Receivables Purchase',
+        name: 'Factoring',
+        aka: 'Faturização Convencional',
+        riskPriced: 'Risco da Carteira de Sacados (geralmente sem regresso)',
+        legalMechanism: 'Compra contínua de contas a receber combinada a serviços agregados de gestão de crédito, cobrança e proteção contra inadimplência.',
+        balanceSheet: 'Desreconhecimento dos recebíveis vendidos no balanço do fornecedor; melhora imediata de liquidez corrente sem elevar endividamento bancário.',
+        brazilContext: 'Atendido por sociedades de fomento mercantil, ESCs e FIDCs comerciais, sujeitos à nova tributação sobre o deságio pela LC 214/2025.'
+      },
+      {
+        id: 'forfaiting',
+        category: 'RECEIVABLES',
+        catLabel: 'Receivables Purchase',
+        name: 'Forfaiting',
+        aka: 'Desconto Sem Regresso de Títulos de Comércio Exterior',
+        riskPriced: 'Risco do Banco Emissor/Avalista e Risco Soberano',
+        legalMechanism: 'Compra definitiva sem direito de regresso de instrumentos negociáveis de médio/longo prazo (letras de câmbio, notas promissórias, cartas de crédito).',
+        balanceSheet: 'Elimina exposição cambial, política e de crédito do balanço do exportador, convertendo vendas a prazo em caixa à vista.',
+        brazilContext: 'Utilizado por exportadores brasileiros de bens de capital e commodities em operações estruturadas de Trade Finance.'
+      },
+      {
+        id: 'dynamic_discounting',
+        category: 'PAYABLES',
+        catLabel: 'Advanced Payables',
+        name: 'Dynamic Discounting',
+        aka: 'Desconto Dinâmico com Caixa Próprio',
+        riskPriced: 'Sem risco de crédito externo (Risco operacional de entrega)',
+        legalMechanism: 'Acordo bilateral entre compradora e fornecedor pelo qual o pagamento antecipado gera um desconto financeiro proporcional aos dias antecipados.',
+        balanceSheet: 'Reduz "Caixa" e "Fornecedores" no balanço da âncora; reduz o Custo das Mercadorias Vendidas (COGS) e amplia diretamente o EBITDA.',
+        brazilContext: 'Com Selic a 13,75% a.a., exige descontos elevados (>2,1% em 60 dias) para superar o custo de oportunidade do caixa aplicado no CDI.'
+      },
+      {
+        id: 'cpu',
+        category: 'PAYABLES',
+        catLabel: 'Advanced Payables',
+        name: 'Corporate Payment Undertaking (CPU)',
+        aka: 'Obrigação Corporativa de Pagamento / Deep-Tier Token',
+        riskPriced: 'Risco de Crédito da Compradora Âncora',
+        legalMechanism: 'Promessa digital irrevogável e incondicional emitida pela empresa âncora, que pode ser fracionada e transferida ao longo da cadeia (Tier-1 -> Tier-2 -> Tier-3).',
+        balanceSheet: 'Reconhecida como obrigação de pagamento no passivo da âncora; permite liquidez sem exigir emissão de novas dívidas bancárias pelos subfornecedores.',
+        brazilContext: 'Fronteira tecnológica do SCF 3.0 para inclusão de micro e pequenos fornecedores indiretos em cadeias industriais e do agronegócio.'
+      },
+      {
+        id: 'bpu',
+        category: 'PAYABLES',
+        catLabel: 'Advanced Payables',
+        name: 'Bank Payment Undertaking (BPU)',
+        aka: 'Obrigação Bancária de Pagamento (ISO 20022)',
+        riskPriced: 'Risco do Banco Obrigado (Banco do Comprador)',
+        legalMechanism: 'Compromisso irrevogável de um banco pagar a outro banco após o cruzamento eletrônico automatizado de dados comerciais (TMA - Transaction Matching Application).',
+        balanceSheet: 'Consome limite de crédito do comprador junto ao seu banco, substituindo o custo documental das cartas de crédito tradicionais.',
+        brazilContext: 'Aplicável em cadeias globais de importação/exportação com alto grau de automação documental.'
+      },
+      {
+        id: 'loan_receivables',
+        category: 'LOAN',
+        catLabel: 'Loan / Advance-based',
+        name: 'Loan or Advance against Receivables',
+        aka: 'Empréstimo Garantido por Recebíveis (Cessão Fiduciária)',
+        riskPriced: 'Risco do Tomador (Fornecedor) mitigado pela garantia',
+        legalMechanism: 'Contrato de mútuo/empréstimo em que os recebíveis são dados em garantia (cessão fiduciária ou penhor), sem transferência definitiva da propriedade.',
+        balanceSheet: 'Não baixa o ativo; cria um passivo financeiro ("Empréstimos e Financiamentos") no balanço do fornecedor.',
+        brazilContext: 'Modalidade tradicional de capital de giro garantido por agenda de cartões ou duplicatas performadas.'
+      },
+      {
+        id: 'distributor_finance',
+        category: 'LOAN',
+        catLabel: 'Loan / Advance-based',
+        name: 'Distributor Finance',
+        aka: 'Financiamento a Distribuidores / Canal de Vendas',
+        riskPriced: 'Risco do Distribuidor + Suporte/Recompra da Fabricante',
+        legalMechanism: 'Linha de crédito concedida por financiador aos distribuidores de uma grande indústria para financiar a compra e manutenção de estoques para revenda.',
+        balanceSheet: 'Permite à fabricante reconhecer receita à vista e reduzir seu DSO sem sobrecarregar o capital de giro da rede de distribuição.',
+        brazilContext: 'Muito difundido nos setores de insumos agrícolas, bebidas, automotivo e materiais de construção.'
+      },
+      {
+        id: 'inventory_finance',
+        category: 'LOAN',
+        catLabel: 'Loan / Advance-based',
+        name: 'Loan or Advance against Inventory',
+        aka: 'Financiamento sobre Estoques / Warrantage',
+        riskPriced: 'Risco do Tomador + Liquidez e Custódia do Estoque',
+        legalMechanism: 'Financiamento lastreado em matérias-primas ou produtos acabados sob controle de fiel depositário, armazém geral ou monitoramento IoT.',
+        balanceSheet: 'Mantém o estoque no ativo circulante e registra dívida financeira garantida no passivo.',
+        brazilContext: 'Comum no agronegócio (CDA/WA) e em cadeias de commodities industriais.'
+      },
+      {
+        id: 'preshipment_finance',
+        category: 'LOAN',
+        catLabel: 'Loan / Advance-based',
+        name: 'Pre-shipment Finance',
+        aka: 'Financiamento Pré-Embarque / Sobre Pedido Firme',
+        riskPriced: 'Risco de Performance do Fornecedor + Qualidade da Âncora',
+        legalMechanism: 'Adiantamento de recursos antes do faturamento com base em ordem de compra (Purchase Order) firme emitida por uma compradora confiável.',
+        balanceSheet: 'Registra passivo financeiro transitório até a entrega do bem e geração da fatura definitiva (que pode migrar para Payables Finance).',
+        brazilContext: 'Essencial para fabricantes de bens de capital sob encomenda e cadeias industriais com ciclo longo de produção (ex.: ACC/ACE no comércio exterior).'
+      }
+    ];
+
+    let activeTaxCat = 'ALL';
+    let activeTaxId = 'payables_finance';
+
+    function renderTaxonomy() {
+      const filtered = activeTaxCat === 'ALL'
+        ? taxonomyData
+        : taxonomyData.filter(item => item.category === activeTaxCat);
+
+      if (!filtered.some(i => i.id === activeTaxId) && filtered.length > 0) {
+        activeTaxId = filtered[0].id;
+      }
+
+      const cardsEl = document.getElementById('taxonomyCards');
+      cardsEl.innerHTML = filtered.map(item => {
+        const isSelected = item.id === activeTaxId;
+        const catColors = {
+          RECEIVABLES: 'bg-teal-100 text-teal-900',
+          PAYABLES: 'bg-amber-100 text-amber-900',
+          LOAN: 'bg-sky-100 text-sky-900'
+        };
+        return `
+          <button onclick="selectTaxonomy('${item.id}')"
+            class="text-left p-4 rounded-xl border transition cursor-pointer flex flex-col justify-between ${
+              isSelected
+                ? 'bg-[#0f2942] text-white border-[#0f2942] shadow-md ring-2 ring-teal-400'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:shadow-sm'
+            }">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mb-2 ${
+                isSelected ? 'bg-teal-400 text-slate-950' : catColors[item.category]
+              }">
+                ${item.catLabel}
+              </span>
+              <h4 class="font-bold text-sm leading-snug">${item.name}</h4>
+              <p class="text-xs mt-1 ${isSelected ? 'text-slate-300' : 'text-slate-500'}">${item.aka}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t ${isSelected ? 'border-white/15 text-teal-300' : 'border-slate-100 text-slate-600'} text-[11px] font-medium flex items-center justify-between">
+              <span>Inspecionar estrutura</span>
+              <span>&rarr;</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const selected = taxonomyData.find(i => i.id === activeTaxId);
+      const inspector = document.getElementById('taxonomyInspector');
+      inspector.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0f2942] text-white">
+            ${selected.catLabel}
+          </span>
+          <span class="text-xs font-semibold text-teal-700">Padrão GSCFF</span>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900">${selected.name}</h3>
+        <p class="text-xs font-medium text-slate-500 mb-4">Também conhecido como: ${selected.aka}</p>
+
+        <div class="space-y-3.5 text-sm">
+          <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3">
+            <div class="text-[11px] font-bold uppercase text-teal-800 mb-0.5">Risco Precificado (Credit Anchor)</div>
+            <div class="font-semibold text-slate-900 text-xs sm:text-sm">${selected.riskPriced}</div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-[11px] font-bold uppercase text-slate-500 mb-0.5">Mecanismo Jurídico</div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${selected.legalMechanism}</p>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-[11px] font-bold uppercase text-slate-500 mb-0.5">Implicação Contábil &amp; Balanço</div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${selected.balanceSheet}</p>
+          </div>
+
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3">
+            <div class="text-[11px] font-bold uppercase text-amber-800 mb-0.5">Aplicação no Mercado Brasileiro</div>
+            <p class="text-xs sm:text-sm text-amber-950 leading-relaxed">${selected.brazilContext}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterTaxonomy(cat) {
+      activeTaxCat = cat;
+      document.querySelectorAll('.tax-filter-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-cat') === cat;
+        btn.className = isMatch
+          ? 'tax-filter-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0f2942] text-white cursor-pointer transition'
+          : 'tax-filter-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer transition';
+      });
+      renderTaxonomy();
+    }
+
+    function selectTaxonomy(id) {
+      activeTaxId = id;
+      renderTaxonomy();
+    }
+
+    // -------------------------------------------------------------------------
+    // DATA 3: FINANCIAL SIMULATOR (BRAZIL CALIBRATED)
+    // -------------------------------------------------------------------------
+    function formatBRL(val) {
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    }
+
+    function applyPreset(type) {
+      if (type === 'base') {
+        document.getElementById('inSpend').value = 500;
+        document.getElementById('inDpoOld').value = 30;
+        document.getElementById('inDpoNew').value = 75;
+        document.getElementById('inSelic').value = 13.75;
+        document.getElementById('inInvoice').value = 100000;
+        document.getElementById('inDays').value = 60;
+        document.getElementById('inRatePme').value = 4.5;
+        document.getElementById('inRateScf').value = 2.25;
+        document.getElementById('inDiscount').value = 2.0;
+      } else if (type === 'enterprise') {
+        document.getElementById('inSpend').value = 2000;
+        document.getElementById('inDpoOld').value = 45;
+        document.getElementById('inDpoNew').value = 90;
+        document.getElementById('inSelic').value = 13.75;
+        document.getElementById('inInvoice').value = 250000;
+        document.getElementById('inDays').value = 75;
+        document.getElementById('inRatePme').value = 4.8;
+        document.getElementById('inRateScf').value = 2.2;
+        document.getElementById('inDiscount').value = 2.2;
+      } else if (type === 'dd_viable') {
+        document.getElementById('inSpend').value = 600;
+        document.getElementById('inDpoOld').value = 45;
+        document.getElementById('inDpoNew').value = 45;
+        document.getElementById('inSelic').value = 13.75;
+        document.getElementById('inInvoice').value = 100000;
+        document.getElementById('inDays').value = 45;
+        document.getElementById('inRatePme').value = 5.0;
+        document.getElementById('inRateScf').value = 2.3;
+        document.getElementById('inDiscount').value = 2.8;
+      }
+      runSimulation();
+    }
+
+    function runSimulation() {
+      const spendMi = parseFloat(document.getElementById('inSpend').value);
+      const dpoOld = parseInt(document.getElementById('inDpoOld').value, 10);
+      const dpoNew = parseInt(document.getElementById('inDpoNew').value, 10);
+      const selicPct = parseFloat(document.getElementById('inSelic').value);
+
+      const invoice = parseFloat(document.getElementById('inInvoice').value);
+      const days = parseInt(document.getElementById('inDays').value, 10);
+      const ratePmeMonth = parseFloat(document.getElementById('inRatePme').value) / 100;
+      const rateScfMonth = parseFloat(document.getElementById('inRateScf').value) / 100;
+      const discountPct = parseFloat(document.getElementById('inDiscount').value) / 100;
+
+      // Update slider labels
+      document.getElementById('valSpend').textContent = `R$ ${spendMi.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} mi`;
+      document.getElementById('valDpoOld').textContent = `${dpoOld} dias`;
+      document.getElementById('valDpoNew').textContent = `${dpoNew} dias`;
+      document.getElementById('valSelic').textContent = `${selicPct.toFixed(2).replace('.', ',')}% a.a.`;
+      document.getElementById('valInvoice').textContent = formatBRL(invoice);
+      document.getElementById('valDays').textContent = `${days} dias`;
+      document.getElementById('valRatePme').textContent = `${(ratePmeMonth * 100).toFixed(2).replace('.', ',')}%`;
+      document.getElementById('valRateScf').textContent = `${(rateScfMonth * 100).toFixed(2).replace('.', ',')}%`;
+      document.getElementById('valDiscount').textContent = `${(discountPct * 100).toFixed(2).replace('.', ',')}%`;
+      document.getElementById('lblSelicRef').textContent = `${selicPct.toFixed(2).replace('.', ',')}%`;
+
+      // 1. Anchor FCF Release & Annual Gain
+      const dpoDiff = dpoNew - dpoOld;
+      const deltaFcfMi = (spendMi * dpoDiff) / 365;
+      const anchorGainMi = deltaFcfMi * (selicPct / 100);
+
+      document.getElementById('outDeltaFcf').textContent =
+        `${deltaFcfMi >= 0 ? 'R$ ' : '-R$ '}${Math.abs(deltaFcfMi).toFixed(2).replace('.', ',')} mi`;
+      document.getElementById('outDpoDelta').textContent =
+        `${dpoDiff >= 0 ? '+' : ''}${dpoDiff} dias no ciclo de pagamento`;
+
+      document.getElementById('outAnchorGain').textContent =
+        `${anchorGainMi >= 0 ? 'R$ ' : '-R$ '}${Math.abs(anchorGainMi).toFixed(2).replace('.', ',')} mi/ano`;
+
+      // 2. Supplier Credit Arbitrage on Single Invoice (Compound monthly -> days/30)
+      const costPme = invoice * (Math.pow(1 + ratePmeMonth, days / 30) - 1);
+      const costScf = invoice * (Math.pow(1 + rateScfMonth, days / 30) - 1);
+      const supplierSave = costPme - costScf;
+      const savePct = costPme > 0 ? (supplierSave / costPme) * 100 : 0;
+
+      document.getElementById('outSupplierSave').textContent = formatBRL(supplierSave);
+      document.getElementById('outSupplierPct').textContent = `Redução de ${savePct.toFixed(1).replace('.', ',')}% no custo financeiro`;
+      document.getElementById('badgeSpread').textContent =
+        `Arbitragem: -${((ratePmeMonth - rateScfMonth) * 100).toFixed(2).replace('.', ',')} p.p./mês`;
+
+      // Render SVG Bar Comparison
+      const maxCost = Math.max(costPme, costScf, 1);
+      const wPme = Math.max(20, (costPme / maxCost) * 320);
+      const wScf = Math.max(20, (costScf / maxCost) * 320);
+
+      document.getElementById('simChartSvg').innerHTML = `
+        <!-- Bar 1: PME Traditional -->
+        <text x="10" y="28" font-size="11" font-weight="700" fill="#334155">Giro Bancário PME (${(ratePmeMonth * 100).toFixed(2).replace('.', ',')}% a.m.)</text>
+        <rect x="10" y="36" width="${wPme}" height="24" rx="5" fill="#e11d48" />
+        <text x="${18 + wPme}" y="52" font-size="12" font-weight="800" fill="#be123c">${formatBRL(costPme)}</text>
+
+        <!-- Bar 2: Reverse Factoring -->
+        <text x="10" y="84" font-size="11" font-weight="700" fill="#334155">Leilão Risco Sacado (${(rateScfMonth * 100).toFixed(2).replace('.', ',')}% a.m.)</text>
+        <rect x="10" y="92" width="${wScf}" height="24" rx="5" fill="#0d9488" />
+        <text x="${18 + wScf}" y="108" font-size="12" font-weight="800" fill="#0f766e">${formatBRL(costScf)}</text>
+      `;
+
+      // 3. Dynamic Discounting: Simple APR vs Compound Return & Break-Even
+      const aprSimple = (discountPct / (1 - discountPct)) * (365 / days) * 100;
+      const aprCompound = (Math.pow(1 / (1 - discountPct), 365 / days) - 1) * 100;
+
+      // Minimum discount required so Compound Return == Selic
+      const selicDec = selicPct / 100;
+      const minDiscount = (1 - Math.pow(1 + selicDec, -days / 365)) * 100;
+
+      document.getElementById('outAprSimple').textContent = `${aprSimple.toFixed(2).replace('.', ',')}% a.a.`;
+      document.getElementById('outAprCompound').textContent = `${aprCompound.toFixed(2).replace('.', ',')}% a.a.`;
+      document.getElementById('outMinDiscount').textContent = `${minDiscount.toFixed(2).replace('.', ',')}%`;
+
+      const isDdViable = aprCompound > selicPct;
+      const badgeEl = document.getElementById('ddVerdictBadge');
+      if (isDdViable) {
+        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        badgeEl.textContent = `✓ Viável (+${(aprCompound - selicPct).toFixed(2).replace('.', ',')} p.p. acima da Selic)`;
+      } else {
+        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300';
+        badgeEl.textContent = `✕ Abaixo da Selic (-${(selicPct - aprCompound).toFixed(2).replace('.', ',')} p.p.)`;
+      }
+
+      const discountReais = invoice * discountPct;
+      const taxImpact = discountReais * 0.3707;
+      document.getElementById('ddFiscalExplanation').innerHTML = `
+        Na fatura de <strong>${formatBRL(invoice)}</strong> antecipada em <strong>${days} dias</strong> com desconto de <strong>${(discountPct * 100).toFixed(2).replace('.', ',')}%</strong> (${formatBRL(discountReais)}), o retorno composto anualizado é de <strong>${aprCompound.toFixed(2).replace('.', ',')}% a.a.</strong> (contra <strong>${aprSimple.toFixed(2).replace('.', ',')}% a.a.</strong> na fórmula linear). Em empresas no <strong>Lucro Real</strong>, o ganho do desconto ou redução de COGS sofre incidência tributária marginal combinada de até <strong>37,07%</strong> (IRPJ 25% + CSLL 9% + PIS/COFINS 9,25% sobre receitas financeiras conforme enquadramento), exigindo comparação em base líquida pós-impostos contra o CDI líquido.
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // DATA 4: 4-STAGE ARCHITECTURE & AUDIT CHECKLIST
+    // -------------------------------------------------------------------------
+    const archSteps = [
+      {
+        num: 1,
+        title: 'Originação & Elegibilidade',
+        subtitle: 'ERP & Three-Way Matching',
+        instruments: 'NF-e / NFS-e, Ordem de Compra (PO) e Comprovante de Entrega',
+        infra: 'Integração via API ou EDI com SAP S/4HANA, TOTVS Protheus/RM, Oracle NetSuite, Sankhya ou Omie.',
+        details: 'A empresa âncora aprova a fatura após validar fisicamente o recebimento da mercadoria/serviço (three-way matching), eliminando disputas comerciais posteriores e definindo limites e elegibilidade por fornecedor.'
+      },
+      {
+        num: 2,
+        title: 'Formalização Jurídica',
+        subtitle: 'PSA vs. RPA Separados',
+        instruments: 'CCB Digital (via SCD), Nota Comercial ou Cessão de Duplicata Escritural',
+        infra: 'Assinatura eletrônica qualificada e separação contratual entre PSA (Payment Services Agreement com a âncora) e RPA (Receivables Purchase Agreement com o fornecedor).',
+        details: 'Para evitar reclassificação contábil da obrigação como dívida bancária, o contrato com a âncora (PSA) não deve conter garantias reais ou extensão atípica de prazo, enquanto a cessão definitiva (True Sale) é pactuada entre fornecedor e financiador (RPA).'
+      },
+      {
+        num: 3,
+        title: 'Gestão, Leilão & Registro',
+        subtitle: 'Multi-Lender & Registradoras BC',
+        instruments: 'Registro de Recebíveis (Lei 13.775/18; Res. BCB 339/23) e Leilão Reverso',
+        infra: 'Registradoras autorizadas pelo Banco Central (B3, CERC e Núclea) + Plataformas Multi-Lender (bancos, FIDCs CVM 175 e SCDs).',
+        details: 'O título é averbado na registradora em até 2 dias úteis, bloqueando cessão duplicada e segregando o domicílio bancário. Financiadores disputam a taxa em leilão reverso em milissegundos, comprimindo o spread ao fornecedor.'
+      },
+      {
+        num: 4,
+        title: 'Liquidação & Cobrança',
+        subtitle: 'Conta Vinculada & Conciliação',
+        instruments: 'Boleto Dinâmico / TED / Liquidação via Câmara de Compensação',
+        infra: 'Conciliação automática no ERP da âncora e relatórios de auditoria conforme CPC 03 (R2) e CPC 40 (R1).',
+        details: 'Na data de vencimento original, a compradora âncora liquida o valor de face diretamente ao credor cessionário (banco ou FIDC) via conta vinculada, encerrando o ciclo sem impactar o fluxo operacional.'
+      }
+    ];
+
+    let activeArchStep = 1;
+
+    function renderArchitecture() {
+      const container = document.getElementById('archStepsContainer');
+      container.innerHTML = archSteps.map(step => {
+        const isSelected = step.num === activeArchStep;
+        return `
+          <button onclick="selectArchStep(${step.num})"
+            class="text-left p-4 rounded-xl border transition cursor-pointer flex flex-col justify-between ${
+              isSelected
+                ? 'bg-[#0f2942] text-white border-[#0f2942] shadow-md ring-2 ring-teal-400'
+                : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
+            }">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center ${
+                  isSelected ? 'bg-teal-400 text-slate-950' : 'bg-[#0f2942] text-white'
+                }">
+                  ${step.num}
+                </span>
+                <span class="text-[10px] font-bold uppercase tracking-wider ${isSelected ? 'text-teal-300' : 'text-slate-500'}">
+                  Etapa 0${step.num}
+                </span>
+              </div>
+              <h4 class="font-bold text-sm">${step.title}</h4>
+              <p class="text-xs mt-0.5 ${isSelected ? 'text-slate-300' : 'text-slate-500'}">${step.subtitle}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const current = archSteps.find(s => s.num === activeArchStep);
+      document.getElementById('archStepDetail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="text-base font-extrabold text-[#0f2942]">Etapa ${current.num}: ${current.title} (${current.subtitle})</h4>
+          <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-100 text-teal-900">Projeto típico TI: 10 a 24 semanas</span>
+        </div>
+        <p class="text-sm text-slate-700 leading-relaxed mb-4">${current.details}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="bg-white p-3 rounded-lg border border-slate-200">
+            <strong class="text-slate-900 block mb-0.5">Instrumentos Jurídicos / Documentais:</strong>
+            <span class="text-slate-600">${current.instruments}</span>
+          </div>
+          <div class="bg-white p-3 rounded-lg border border-slate-200">
+            <strong class="text-slate-900 block mb-0.5">Infraestrutura Tecnológica &amp; Regulatória:</strong>
+            <span class="text-slate-600">${current.infra}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectArchStep(num) {
+      activeArchStep = num;
+      renderArchitecture();
+    }
+
+    function evaluateAuditRisk() {
+      const checks = document.querySelectorAll('.audit-trigger:checked').length;
+      const box = document.getElementById('auditResultBox');
+      if (checks === 0) {
+        box.className = 'mt-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950';
+        box.innerHTML = '<strong>Risco Baixo (Passivo Comercial):</strong> Nenhum gatilho de dívida financeira marcado. Mantém-se em <em>Fornecedores</em>, exigindo divulgação completa em notas explicativas conforme CPC 03 (R2) e CPC 40 (R1).';
+      } else if (checks === 1) {
+        box.className = 'mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950';
+        box.innerHTML = '<strong>Zona Cinzenta (1 Gatilho Identificado):</strong> Exige julgamento formal documentado com a auditoria independente para avaliar a substância econômica sobre a forma jurídica e possível impacto em <em>covenants</em>.';
+      } else {
+        box.className = 'mt-5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-950';
+        box.innerHTML = `<strong>Alerta Crítico (${checks} Gatilhos Identificados):</strong> Alta probabilidade de reclassificação contábil para <em>Empréstimos e Financiamentos</em> (Dívida Bruta), alterando indicadores de Dívida Líquida/EBITDA e fluxo de caixa operacional vs. financiamento.`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // NAVIGATION & PRESENTATION MODE
+    // -------------------------------------------------------------------------
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const badge = btn.querySelector('span');
+        if (btn.id === `btn-${tabId}`) {
+          btn.className = 'tab-btn active-tab flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer bg-[#0f2942] text-white shadow-sm';
+          badge.className = 'w-5 h-5 rounded-full bg-teal-500 text-slate-950 text-xs font-bold flex items-center justify-center';
+        } else {
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-slate-100';
+          badge.className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center';
+        }
+      });
+    }
+
+    function togglePresentationMode() {
+      document.body.classList.toggle('presentation-mode');
+      const isPres = document.body.classList.contains('presentation-mode');
+      document.getElementById('presentationLabel').textContent = isPres ? 'Sair Modo Sala' : 'Modo Sala de Aula';
+    }
+
+    // Initialize all interactive views on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTimeline();
+      renderTaxonomy();
+      runSimulation();
+      renderArchitecture();
+      evaluateAuditRisk();
+    });
+  </script>
+</body>
+</html>

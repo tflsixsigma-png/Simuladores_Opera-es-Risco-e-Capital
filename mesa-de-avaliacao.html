@@ -1745,7 +1745,8 @@ function renderSide(o,v){const cur=k=>k===v?'aria-current="page"':'';
  <div class="sb-nav"><a class="it" href="#guia" ${cur('guia')}>Início</a><a class="it" href="#instalar" ${cur('instalar')}>Instalar o mentor</a><div class="sb-h">Para consultar</div><a class="it sub" href="#empresa" ${cur('empresa')}>A empresa</a>
  ${LENTES.filter(ehLente).map((g,i)=>`<a class="it sub" href="#lente${i+1}" ${cur('lente'+(i+1))}>Lente ${g[1]}</a>`).join('')}
  <div class="sb-h">Apoio</div><a class="it" href="#comparar" ${cur('comparar')}>Comparar as cinco</a><a class="it" href="#glossario" ${cur('glossario')}>Glossário</a>
- <div class="sb-h">O seminário</div><a class="it" href="#notas" ${cur('notas')}>Notas de Ensino e casos</a><a class="it" href="#apostila" ${cur('apostila')}>Apostila das lentes</a><a class="it" href="#atividades" ${cur('atividades')}>Atividades das sessões</a><a class="it" href="#memorias" ${cur('memorias')}>Memórias das aulas</a><a class="it" href="#livro" ${cur('livro')}>O livro do seminário</a></div>`;
+ <div class="sb-h">O seminário</div><a class="it" href="#notas" ${cur('notas')}>Notas de Ensino e casos</a><a class="it" href="#apostila" ${cur('apostila')}>Apostila das lentes</a><a class="it" href="#atividades" ${cur('atividades')}>Atividades das sessões</a><a class="it" href="#memorias" ${cur('memorias')}>Memórias das aulas</a><a class="it" href="#livro" ${cur('livro')}>O livro do seminário</a>
+ <div class="sb-h">Supply Chain Finance</div><a class="it" href="supply-chain-finance.html" target="_blank" rel="noopener">Evolução, taxonomia e arquitetura ↗</a></div>`;
  document.getElementById('side').innerHTML=h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="apoabrir"],[data-act="apoimprimir"]');if(!b)return;
  document.querySelectorAll('details.apo').forEach(d=>d.open=true);if(b.dataset.act==='apoimprimir'){try{window.print()}catch(err){}}});
