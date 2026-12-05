@@ -1637,7 +1637,7 @@ function renderSide(o,v){const cur=k=>k===v?'aria-current="page"':'';
  document.getElementById('side').innerHTML=h}
 
 /* ---------- seminário: apostila das lentes, atividades das sessões e memórias ---------- */
-Object.assign(NOME_F,{notas:'Notas de Ensino',livro:'O livro do seminário',apostila:'Apostila das lentes',atividades:'Atividades das sessões',memorias:'Memórias das aulas'});
+Object.assign(NOME_F,{notas:'Notas de Ensino e casos',livro:'O livro do seminário',apostila:'Apostila das lentes',atividades:'Atividades das sessões',memorias:'Memórias das aulas'});
 const APO={
  1:{olhar:'Onde a operação prende capital (ativo fixo, estoque, recebíveis, menos fornecedores) e se ele rende mais do que custa; quanto capital cada real de crescimento exige.',
     val:'O ROCE contra o custo de capital, o capital por real de receita na projeção e o retorno do capital novo: crescer pode destruir valor.',
@@ -1712,7 +1712,7 @@ function vAtividades(o){
  ATIV.forEach(s=>{h+=`<section class="card${s.n===4?' gold':''}"><div class="row" style="justify-content:space-between"><h3>Sessão ${s.n} · ${s.t}</h3><span class="chip">${s.data}</span></div>
   <p>${s.o}</p><p class="note"><b>Lentes:</b> ${s.lentes}</p>
   ${s.it.map(x=>`<div class="lin"><div><b>${x[0]}</b><br><span class="note">${x[1]}</span></div></div>`).join('')}
-  <div class="row">${(()=>{const m=NE[ATIV_NE[s.n]];return m&&m.ok?`<a class="btn" href="${m.arq}" target="_blank" rel="noopener">Notas de Ensino ${m.n} ↗</a>`:''})()}${s.links.map((l,j)=>`<a class="btn${j===0?' primary':''}" href="${l[1]}"${l[1][0]==='#'?'':' target="_blank" rel="noopener"'}>${l[0]}${l[1][0]==='#'?'':' ↗'}</a>`).join('')}</div></section>`});
+  <div class="row">${(()=>{const m=NE[ATIV_NE[s.n]];return (m&&m.ok?`<a class="btn" href="${m.arq}" target="_blank" rel="noopener">Notas de Ensino ${m.n} ↗</a>`:'')+(m&&m.caso?`<a class="btn" href="${m.caso[1]}" target="_blank" rel="noopener">${s.n===1?'Minicasos':'Caso'} (PDF) ↗</a>`:'')})()}${s.links.map((l,j)=>`<a class="btn${j===0?' primary':''}" href="${l[1]}"${l[1][0]==='#'?'':' target="_blank" rel="noopener"'}>${l[0]}${l[1][0]==='#'?'':' ↗'}</a>`).join('')}</div></section>`});
  return h+rodape('atividades')}
 const MEM=[
  {n:1,data:'10/10/2026',t:'Desenho da cadeia e capital',arq:'memorias/memoria-sessao-1.pdf',ok:false,r:'A abertura com o triângulo serviço, custo e caixa, o ROCE como árbitro, a reserva de segurança e o minicaso da Vitta apresentado em sala.'},
@@ -1725,13 +1725,13 @@ function vMemorias(o){
   <div class="row">${m.ok?`<a class="btn primary" href="${m.arq}" target="_blank" rel="noopener">Abrir a memória (PDF) ↗</a>`:'<span class="note">Em preparação.</span>'}</div></section>`});
  return h+rodape('memorias')}
 const NE=[
- {n:1,t:'Desenho da cadeia e capital',arq:'notas/notas-de-ensino-1.pdf',ok:false,r:'O triângulo serviço, custo e caixa; onde o capital fica preso; as esperas do estoque; o ciclo de caixa; a régua; o crescimento que cria ou destrói valor.'},
- {n:2,t:'Risco e resiliência',arq:'notas/notas-de-ensino-2.pdf',ok:true,r:'Os dois relógios e a exposição; o custo esperado de uma parada; evitar, adiar ou compensar; o ano ruim e a folga com os bancos.'},
- {n:3,t:'Quem financia a cadeia',arq:'notas/notas-de-ensino-3.pdf',ok:true,r:'O ciclo de caixa e quem espera pelo dinheiro; prazo é empréstimo; trocar o financiador ou reduzir o ciclo; quando o prazo vira dívida; o painel de acompanhamento.'}];
+ {n:1,t:'Desenho da cadeia e capital',arq:'notas/notas-de-ensino-1.pdf',ok:true,caso:['Minicasos em grupo','casos/sessao-1-minicasos.pdf'],r:'O triângulo serviço, custo e caixa; onde o capital fica preso; as esperas do estoque; o ciclo de caixa; a régua; o crescimento que cria ou destrói valor.'},
+ {n:2,t:'Risco e resiliência',arq:'notas/notas-de-ensino-2.pdf',ok:true,caso:['Caso Vitta Cosméticos: o que a conta não vê','casos/sessao-2-caso-vitta.pdf'],r:'Os dois relógios e a exposição; o custo esperado de uma parada; evitar, adiar ou compensar; o ano ruim e a folga com os bancos.'},
+ {n:3,t:'Quem financia a cadeia',arq:'notas/notas-de-ensino-3.pdf',ok:true,caso:['Caso Vitta Cosméticos: quem paga a fila','casos/sessao-3-caso-vitta.pdf'],r:'O ciclo de caixa e quem espera pelo dinheiro; prazo é empréstimo; trocar o financiador ou reduzir o ciclo; quando o prazo vira dívida; o painel de acompanhamento.'}];
 function vNotas(o){
- let h=`<div class="eyebrow">O seminário</div><h1>Notas de Ensino</h1><p class="lead">A leitura prévia de cada sessão: os conceitos, com exemplos do dia a dia da empresa.</p>`;
+ let h=`<div class="eyebrow">O seminário</div><h1>Notas de Ensino e casos</h1><p class="lead">A leitura prévia de cada sessão e o caso discutido em sala.</p>`;
  NE.forEach(m=>{h+=`<section class="card"><h3>Notas de Ensino ${m.n} · ${m.t}</h3><p>${m.r}</p>
-  <div class="row">${m.ok?`<a class="btn primary" href="${m.arq}" target="_blank" rel="noopener">Abrir (PDF) ↗</a>`:'<span class="note">Em preparação.</span>'}</div></section>`});
+  <div class="row">${m.ok?`<a class="btn primary" href="${m.arq}" target="_blank" rel="noopener">Notas de Ensino ${m.n} (PDF) ↗</a>`:'<span class="note">Em preparação.</span>'}${m.caso?`<a class="btn" href="${m.caso[1]}" target="_blank" rel="noopener">${m.caso[0]} (PDF) ↗</a>`:''}</div></section>`});
  return h+rodape('notas')}
 function vLivro(o){
  let h=`<div class="eyebrow">O seminário</div><h1>O livro do seminário</h1>`+cardLivro();
@@ -1745,7 +1745,7 @@ function renderSide(o,v){const cur=k=>k===v?'aria-current="page"':'';
  <div class="sb-nav"><a class="it" href="#guia" ${cur('guia')}>Início</a><a class="it" href="#instalar" ${cur('instalar')}>Instalar o mentor</a><div class="sb-h">Para consultar</div><a class="it sub" href="#empresa" ${cur('empresa')}>A empresa</a>
  ${LENTES.filter(ehLente).map((g,i)=>`<a class="it sub" href="#lente${i+1}" ${cur('lente'+(i+1))}>Lente ${g[1]}</a>`).join('')}
  <div class="sb-h">Apoio</div><a class="it" href="#comparar" ${cur('comparar')}>Comparar as cinco</a><a class="it" href="#glossario" ${cur('glossario')}>Glossário</a>
- <div class="sb-h">O seminário</div><a class="it" href="#notas" ${cur('notas')}>Notas de Ensino</a><a class="it" href="#apostila" ${cur('apostila')}>Apostila das lentes</a><a class="it" href="#atividades" ${cur('atividades')}>Atividades das sessões</a><a class="it" href="#memorias" ${cur('memorias')}>Memórias das aulas</a><a class="it" href="#livro" ${cur('livro')}>O livro do seminário</a></div>`;
+ <div class="sb-h">O seminário</div><a class="it" href="#notas" ${cur('notas')}>Notas de Ensino e casos</a><a class="it" href="#apostila" ${cur('apostila')}>Apostila das lentes</a><a class="it" href="#atividades" ${cur('atividades')}>Atividades das sessões</a><a class="it" href="#memorias" ${cur('memorias')}>Memórias das aulas</a><a class="it" href="#livro" ${cur('livro')}>O livro do seminário</a></div>`;
  document.getElementById('side').innerHTML=h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="apoabrir"],[data-act="apoimprimir"]');if(!b)return;
  document.querySelectorAll('details.apo').forEach(d=>d.open=true);if(b.dataset.act==='apoimprimir'){try{window.print()}catch(err){}}});
